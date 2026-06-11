@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Oral Patho Detective — Home UI Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#710193;
+    --purple-soft:#8b1fb0;
+    --purple-glow:#b14fd8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'IBM Plex Sans','IBM Plex Sans Thai',sans-serif;background:#1e1b22;color:#222}
+
+  /* ---------- top switcher ---------- */
+  .switcher{
+    position:fixed;top:0;left:0;right:0;height:60px;z-index:100;
+    background:#15131a;display:flex;align-items:center;gap:8px;
+    padding:0 18px;box-shadow:0 2px 12px rgba(0,0,0,.4)
+  }
+  .switcher b{color:#fff;font-size:14px;margin-right:12px;letter-spacing:.5px}
+  .switcher button{
+    font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    border:1px solid #3a3540;background:#241f2b;color:#cbb8d6;
+    padding:8px 16px;border-radius:8px;transition:.15s
+  }
+  .switcher button:hover{border-color:var(--purple-glow);color:#fff}
+  .switcher button.active{background:var(--purple);border-color:var(--purple);color:#fff}
+  .stage{padding-top:60px;height:100vh;overflow:hidden}
+  .panel{display:none;height:calc(100vh - 60px);width:100%}
+  .panel.show{display:block}
+
+  /* ============================================================
+     STYLE A — CASE FILE / DETECTIVE NOIR
+     ============================================================ */
+  .A{
+    height:100%;background:
+      radial-gradient(900px 500px at 50% -10%, rgba(177,79,216,.18), transparent 60%),
+      linear-gradient(160deg,#15121b 0%,#1c1726 55%,#120f18 100%);
+    color:#e9e2f0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:relative;overflow:hidden
+  }
+  .A::before{content:"";position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:22px 22px;opacity:.5}
+  .A .badge-rank{position:absolute;top:30px;right:34px;display:flex;align-items:center;gap:12px;
+    background:rgba(36,31,43,.75);border:1px solid #3a3445;border-radius:14px;padding:10px 16px;backdrop-filter:blur(6px)}
+  .A .badge-rank .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--purple-glow));display:flex;align-items:center;justify-content:center;font-weight:700}
+  .A .badge-rank small{display:block;color:#9a8fa8;font-size:11px;letter-spacing:.5px}
+  .A .badge-rank .pts{font-weight:700;font-size:15px;color:#e9c6ff}
+  .A .kicker{font-family:'IBM Plex Mono';letter-spacing:6px;font-size:13px;color:var(--purple-glow);margin-bottom:14px;z-index:1}
+  .A h1{font-size:58px;font-weight:700;letter-spacing:1px;z-index:1;text-align:center;line-height:1.05}
+  .A h1 span{color:var(--purple-glow)}
+  .A .sub{color:#a99cb8;margin-top:14px;font-size:16px;z-index:1}
+  .A .lens{font-size:40px;margin-bottom:8px;z-index:1;filter:drop-shadow(0 0 16px rgba(177,79,216,.6))}
+  .A .actions{display:flex;gap:14px;margin-top:40px;z-index:1}
+  .A .btn-main{background:linear-gradient(135deg,var(--purple),var(--purple-glow));color:#fff;border:none;
+    padding:16px 42px;border-radius:12px;font-size:17px;font-weight:600;cursor:pointer;font-family:inherit;
+    box-shadow:0 8px 30px rgba(113,1,147,.5)}
+  .A .btn-ghost{background:transparent;color:#cbb8d6;border:1px solid #4a4255;padding:16px 26px;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit}
+  .A .foot{position:absolute;bottom:26px;display:flex;gap:26px;font-size:13px;color:#7c7088;z-index:1}
+  .A .foot span{cursor:pointer}.A .foot span:hover{color:var(--purple-glow)}
+
+  /* ============================================================
+     STYLE B — CLINICAL CLEAN (white + purple)
+     ============================================================ */
+  .B{height:100%;background:#f6f4f8;color:#2a2630;display:flex;align-items:stretch}
+  .B .side{width:320px;background:linear-gradient(180deg,var(--purple),#4d0066);color:#fff;padding:40px 30px;display:flex;flex-direction:column}
+  .B .side .logo{font-weight:700;font-size:22px;display:flex;align-items:center;gap:10px}
+  .B .side .logo .dot{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+  .B .side .tag{margin-top:8px;color:#e3c6f0;font-size:13px;letter-spacing:1px}
+  .B .side .score-card{margin-top:auto;background:rgba(255,255,255,.12);border-radius:16px;padding:20px}
+  .B .side .score-card small{color:#e3c6f0;font-size:12px;letter-spacing:.5px}
+  .B .side .score-card .n{font-size:30px;font-weight:700;margin-top:4px}
+  .B .side .score-card .rk{margin-top:10px;font-size:13px;color:#f0d8fa}
+  .B .main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;position:relative}
+  .B .main .top{position:absolute;top:28px;right:36px;display:flex;gap:10px}
+  .B .chip{background:#fff;border:1px solid #e6dced;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:500;color:var(--purple);cursor:pointer;box-shadow:0 2px 8px rgba(113,1,147,.06)}
+  .B h1{font-size:46px;font-weight:700;text-align:center;line-height:1.1}
+  .B h1 span{color:var(--purple)}
+  .B .sub{color:#6d6577;margin-top:14px;font-size:16px;text-align:center;max-width:440px}
+  .B .btn-main{margin-top:38px;background:var(--purple);color:#fff;border:none;padding:17px 48px;border-radius:14px;font-size:18px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 10px 28px rgba(113,1,147,.28)}
+  .B .row{display:flex;gap:14px;margin-top:18px}
+  .B .row .lk{font-size:14px;color:var(--purple);font-weight:500;cursor:pointer;padding:10px 18px;border-radius:10px}
+  .B .row .lk:hover{background:#efe6f4}
+
+  /* ============================================================
+     STYLE C — GAMIFIED
+     ============================================================ */
+  .C{height:100%;background:radial-gradient(1000px 600px at 80% 20%,#9b27c9,transparent 55%),linear-gradient(135deg,#5a0a73,#2c0540);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .C .rankbar{position:absolute;top:26px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:center}
+  .C .rankbar .me{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.25);padding:10px 16px;border-radius:40px}
+  .C .rankbar .me .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffd86b,#ff9a3c);display:flex;align-items:center;justify-content:center;color:#5a0a73;font-weight:700}
+  .C .rankbar .me b{font-size:15px}.C .rankbar .me small{display:block;color:#e7c8f5;font-size:11px}
+  .C .rankbar .lead{background:rgba(255,255,255,.14);padding:10px 18px;border-radius:40px;font-size:13px;font-weight:600;cursor:pointer}
+  .C .crest{width:96px;height:96px;border-radius:26px;background:linear-gradient(135deg,#ffd86b,#ff7ac0);display:flex;align-items:center;justify-content:center;font-size:46px;box-shadow:0 14px 40px rgba(255,122,192,.5);margin-bottom:22px}
+  .C h1{font-size:52px;font-weight:700;text-align:center;line-height:1.05;text-shadow:0 4px 20px rgba(0,0,0,.3)}
+  .C h1 span{color:#ffd86b}
+  .C .sub{margin-top:12px;color:#eccffb;font-size:16px}
+  .C .stars{margin-top:20px;font-size:20px;letter-spacing:6px;color:#ffd86b}
+  .C .btn-main{margin-top:34px;background:linear-gradient(135deg,#ffd86b,#ff9a3c);color:#5a0a73;border:none;padding:18px 56px;border-radius:50px;font-size:19px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 12px 34px rgba(255,154,60,.45)}
+  .C .pills{display:flex;gap:14px;margin-top:22px}
+  .C .pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:13px 24px;border-radius:40px;font-size:14px;font-weight:600;cursor:pointer}
+
+  /* ============================================================
+     LOADING SCREEN
+     ============================================================ */
+  .L{height:100%;background:linear-gradient(160deg,#15121b,#241733);color:#e9e2f0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+  .L .ring{width:90px;height:90px;border-radius:50%;border:5px solid rgba(177,79,216,.18);border-top-color:var(--purple-glow);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .L .ico{position:absolute;font-size:34px;filter:drop-shadow(0 0 12px rgba(177,79,216,.6))}
+  .L .wrap{position:relative;display:flex;align-items:center;justify-content:center}
+  .L .t{font-size:20px;font-weight:600;letter-spacing:1px}
+  .L .s{color:#9a8fa8;font-size:14px;font-family:'IBM Plex Mono'}
+  .L .bar{width:240px;height:6px;background:rgba(255,255,255,.08);border-radius:10px;overflow:hidden}
+  .L .bar i{display:block;height:100%;width:45%;background:linear-gradient(90deg,var(--purple),var(--purple-glow));border-radius:10px;animation:load 1.6s ease-in-out infinite}
+  @keyframes load{0%{margin-left:-45%}100%{margin-left:100%}}
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <b>HOME UI CONCEPTS</b>
+  <button class="active" data-t="A">A · Detective Noir</button>
+  <button data-t="B">B · Clinical Clean</button>
+  <button data-t="C">C · Gamified</button>
+  <button data-t="L">⏳ Loading</button>
+</div>
+
+<div class="stage">
+
+  <!-- ===== STYLE A ===== -->
+  <div class="panel show" id="A">
+    <div class="A">
+      <div class="badge-rank">
+        <div class="av">DK</div>
+        <div><small>RANK · GOLD</small><span class="pts">1,240 pts</span></div>
+      </div>
+      <div class="lens">🔍</div>
+      <div class="kicker">CLINICAL PATHOLOGY CASE FILES</div>
+      <h1>Oral Patho <span>Detective</span></h1>
+      <div class="sub">Investigate · Diagnose · Master oral pathology</div>
+      <div class="actions">
+        <button class="btn-main">▶  Start Investigation</button>
+        <button class="btn-ghost">Example Case</button>
+      </div>
+      <div class="foot"><span>📖 How to Play</span><span>🏆 Leaderboard</span><span>⚙ Settings</span></div>
+    </div>
+  </div>
+
+  <!-- ===== STYLE B ===== -->
+  <div class="panel" id="B">
+    <div class="B">
+      <div class="side">
+        <div class="logo"><span class="dot">🔬</span> OPD</div>
+        <div class="tag">PATHOLOGY SIMULATION</div>
+        <div class="score-card">
+          <small>YOUR TOTAL SCORE</small>
+          <div class="n">1,240</div>
+          <div class="rk">🏅 Rank: Gold · #12 of 340</div>
+        </div>
+      </div>
+      <div class="main">
+        <div class="top">
+          <div class="chip">📖 How to Play</div>
+          <div class="chip">🏆 Leaderboard</div>
+        </div>
+        <h1>Oral Pathology <span>Detective</span></h1>
+        <div class="sub">A clinical diagnosis simulation. Examine, investigate, and reach the correct diagnosis.</div>
+        <button class="btn-main">Start Investigation</button>
+        <div class="row"><span class="lk">▶ Example Case</span><span class="lk">📊 My Progress</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STYLE C ===== -->
+  <div class="panel" id="C">
+    <div class="C">
+      <div class="rankbar">
+        <div class="me"><div class="av">DK</div><div><b>1,240 pts</b><small>Gold · #12</small></div></div>
+        <div class="lead">🏆 Leaderboard</div>
+      </div>
+      <div class="crest">🔬</div>
+      <h1>Oral Patho <span>Detective</span></h1>
+      <div class="sub">Solve the case. Earn your rank.</div>
+      <div class="stars">★ ★ ★ ☆ ☆</div>
+      <button class="btn-main">▶  PLAY</button>
+      <div class="pills"><span class="pill">📖 How to Play</span><span class="pill">🎯 Example Case</span></div>
+    </div>
+  </div>
+
+  <!-- ===== LOADING ===== -->
+  <div class="panel" id="L">
+    <div class="L">
+      <div class="wrap"><div class="ring"></div><div class="ico">🧬</div></div>
+      <div class="t">Preparing Case File…</div>
+      <div class="bar"><i></i></div>
+      <div class="s">loading patient records</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const btns=document.querySelectorAll('.switcher button');
+  const panels=document.querySelectorAll('.panel');
+  btns.forEach(b=>b.addEventListener('click',()=>{
+    btns.forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    panels.forEach(p=>p.classList.remove('show'));
+    document.getElementById(b.dataset.t).classList.add('show');
+  }));
+</script>
+</body>
+</html>

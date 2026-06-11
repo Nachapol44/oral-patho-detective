@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cute Teeth — Incisor / Canine / Premolar / Molar</title>
+<link href="https://fonts.googleapis.com/css2?family=Francois+One&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{ --c:#710193; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Francois One','IBM Plex Sans Thai',sans-serif;background:#faf6fd;color:#3b2a44;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:36px 20px}
+  h1{font-size:30px;color:var(--c);letter-spacing:.5px}
+  .note{font-family:'IBM Plex Sans Thai';color:#7c6a88;margin-top:6px;font-size:15px;text-align:center}
+  .arch{font-family:'IBM Plex Sans Thai';color:#9c2fbf;margin-top:4px;font-size:13px}
+
+  .controls{margin:22px 0 32px;display:flex;align-items:center;gap:14px;background:#fff;
+    padding:14px 20px;border-radius:14px;border:2px solid #ecdff4;box-shadow:0 6px 18px rgba(113,1,147,.1)}
+  .controls label{font-family:'IBM Plex Sans Thai';font-size:14px;color:#7c6a88}
+  .swatch{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 2px #ecdff4}
+  .swatch:hover{transform:scale(1.1)}
+  input[type=color]{width:42px;height:34px;border:none;background:none;cursor:pointer}
+
+  .grid{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+  .card{background:#fff;border:2px solid #ecdff4;border-radius:20px;padding:22px 18px;width:200px;
+    display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 10px 26px rgba(113,1,147,.10)}
+  .card svg{width:118px;height:165px}
+  .card .cap{font-size:18px;color:var(--c);text-align:center}
+  .card .cap small{display:block;font-family:'IBM Plex Sans Thai';color:#9a8aa6;font-size:13px;margin-top:2px}
+</style>
+</head>
+<body>
+  <h1>CUTE TOOTH SET — 4 TYPES</h1>
+  <div class="note">ฟันน่ารัก 4 ชนิด · ตามภาพอ้างอิง · มุมมอง buccal · กดเปลี่ยนสีได้ 👇</div>
+  <div class="arch">ราก 1 / 1 / 1 / 2</div>
+
+  <div class="controls">
+    <label>สี:</label>
+    <span class="swatch" style="background:#710193" data-c="#710193"></span>
+    <span class="swatch" style="background:#2563eb" data-c="#2563eb"></span>
+    <span class="swatch" style="background:#e0509a" data-c="#e0509a"></span>
+    <span class="swatch" style="background:#16a37b" data-c="#16a37b"></span>
+    <span class="swatch" style="background:#f0820e" data-c="#f0820e"></span>
+    <label style="margin-left:8px">เลือกเอง:</label>
+    <input type="color" id="pick" value="#710193">
+  </div>
+
+  <div class="grid">
+
+    <!-- ============ INCISOR (ฟันตัด): old rounded mascot, 1 root ============ -->
+    <div class="card">
+      <svg viewBox="0 0 100 135" fill="none">
+        <path d="M50 12 C30 12 20 26 20 50 C20 68 25 88 37 108 C42 118 50 120 50 120 C50 120 58 118 63 108 C75 88 80 68 80 50 C80 26 70 12 50 12 Z" fill="#fff" stroke="var(--c)" stroke-width="4.5"/>
+        <circle cx="42" cy="50" r="4" fill="var(--c)"/>
+        <circle cx="58" cy="50" r="4" fill="var(--c)"/>
+        <path d="M42 61 Q50 70 58 61" stroke="var(--c)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="34" cy="59" r="3.8" fill="#f3c6e8"/>
+        <circle cx="66" cy="59" r="3.8" fill="#f3c6e8"/>
+      </svg>
+      <div class="cap">Incisor<small>ฟันตัด · ราก 1</small></div>
+    </div>
+
+    <!-- ============ CANINE (ฟันเขี้ยว): pointed crown, 1 long root ============ -->
+    <div class="card">
+      <svg viewBox="0 0 100 135" fill="none">
+        <path d="M50 8 C42 18 33 30 31 48 L31 60 C31 82 38 106 47 122 C49 127 51 127 53 122 C62 106 69 82 69 60 L69 48 C67 30 58 18 50 8 Z" fill="#fff" stroke="var(--c)" stroke-width="4.5"/>
+        <circle cx="43" cy="56" r="4" fill="var(--c)"/>
+        <circle cx="57" cy="56" r="4" fill="var(--c)"/>
+        <path d="M43 67 Q50 75 57 67" stroke="var(--c)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="37" cy="64" r="3.6" fill="#f3c6e8"/>
+        <circle cx="63" cy="64" r="3.6" fill="#f3c6e8"/>
+      </svg>
+      <div class="cap">Canine<small>ฟันเขี้ยว · ราก 1 (ยาวสุด)</small></div>
+    </div>
+
+    <!-- ============ PREMOLAR (ฟันกรามน้อย): molar-like crown (2 cusps), 1 root ============ -->
+    <div class="card">
+      <svg viewBox="0 0 100 135" fill="none">
+        <path d="M28 32 C28 22 34 18 40 18 C46 18 49 24 50 30 C51 24 54 18 60 18 C66 18 72 22 72 32 L72 56 C72 78 63 102 54 118 C52 122 48 122 46 118 C37 102 28 78 28 56 Z" fill="#fff" stroke="var(--c)" stroke-width="4.5"/>
+        <circle cx="42" cy="58" r="4" fill="var(--c)"/>
+        <circle cx="58" cy="58" r="4" fill="var(--c)"/>
+        <path d="M42 68 Q50 76 58 68" stroke="var(--c)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="35" cy="66" r="3.6" fill="#f3c6e8"/>
+        <circle cx="65" cy="66" r="3.6" fill="#f3c6e8"/>
+      </svg>
+      <div class="cap">Premolar<small>ฟันกรามน้อย · ราก 1 (buccal)</small></div>
+    </div>
+
+    <!-- ============ MOLAR (ฟันกราม): wide fat crown, 2 roots ============ -->
+    <div class="card">
+      <svg viewBox="0 0 100 135" fill="none">
+        <path d="M18 32 C18 22 24 18 31 18 C38 18 41 24 43 30 C45 23 48 19 50 19 C52 19 55 23 57 30 C59 24 62 18 69 18 C76 18 82 22 82 32 L82 56 C82 74 78 92 72 108 C70 116 63 117 60 108 C57 100 53 92 50 92 C47 92 43 100 40 108 C37 117 30 116 28 108 C22 92 18 74 18 56 Z" fill="#fff" stroke="var(--c)" stroke-width="4.5"/>
+        <circle cx="42" cy="56" r="4" fill="var(--c)"/>
+        <circle cx="58" cy="56" r="4" fill="var(--c)"/>
+        <path d="M42 66 Q50 74 58 66" stroke="var(--c)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="34" cy="64" r="3.8" fill="#f3c6e8"/>
+        <circle cx="66" cy="64" r="3.8" fill="#f3c6e8"/>
+      </svg>
+      <div class="cap">Molar<small>ฟันกราม · ราก 2 (อ้วนสุด)</small></div>
+    </div>
+
+  </div>
+
+<script>
+  function setColor(c){ document.documentElement.style.setProperty('--c', c); document.getElementById('pick').value=c; }
+  document.querySelectorAll('.swatch').forEach(s=>s.addEventListener('click',()=>setColor(s.dataset.c)));
+  document.getElementById('pick').addEventListener('input',e=>document.documentElement.style.setProperty('--c', e.target.value));
+</script>
+</body>
+</html>

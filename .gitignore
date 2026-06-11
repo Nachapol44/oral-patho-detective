@@ -1,0 +1,21 @@
+.vercel
+
+# Local Netlify folder
+.netlify
+node_modules
+
+# Next.js build output
+/.next/
+/out/
+next-env.d.ts
+
+# Environment & secrets (DO NOT COMMIT)
+.env
+.env.local
+.env*.local
+
+# OS / editor / logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
