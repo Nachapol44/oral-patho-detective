@@ -34,6 +34,8 @@ export default function Interphase() {
       sessionStorage.removeItem(`opd:${id}:deadline`);
       sessionStorage.removeItem(`opd:${id}:fileSeen`);
       sessionStorage.removeItem(`opd:${id}:evSeen`);
+      const m = new URLSearchParams(window.location.search).get("mode") === "b" ? "b" : "a";
+      sessionStorage.setItem(`opd:${id}:mode`, m);
     } catch {}
   }, [id]);
 

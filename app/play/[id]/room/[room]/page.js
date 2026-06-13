@@ -31,6 +31,9 @@ export default function Room() {
   const [histoOpen, setHistoOpen] = useState(false);
   const [taskDone, setTaskDone] = useState(false);
   const [quizPhase, setQuizPhase] = useState(false);
+  const [mode, setMode] = useState("a");
+  const [paper, setPaper] = useState(null);
+  const [flying, setFlying] = useState(false);
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [modal, setModal] = useState(null);
   const [evCount, setEvCount] = useState(0);
@@ -54,6 +57,7 @@ export default function Room() {
       setEvCount(a.length + f.length);
       setEvSeen(Number(sessionStorage.getItem(`opd:${id}:evSeen`)) || 0);
       setFileSeen(sessionStorage.getItem(`opd:${id}:fileSeen`) === "1");
+      setMode(sessionStorage.getItem(`opd:${id}:mode`) === "b" ? "b" : "a");
     } catch {}
   }, [id]);
 
@@ -100,7 +104,8 @@ export default function Room() {
     } catch {}
     setEvCount((c) => c + 1);
     setExamined(false);
-    setTaskDone(true);
+    if (mode === "b") setPaper({ label: "Clinical Examination", text: data.clinical_desc || "", img: clinicalImg });
+    else setTaskDone(true);
   }
   function startAction() {
     if (room === "clinical") setExamined(true);
@@ -118,7 +123,9 @@ export default function Room() {
     } catch {}
     setEvCount((c) => c + 1);
     setXrayOpen(false);
-    if (xrayQuiz.length) setQuizPhase(true); else setTaskDone(true);
+    if (mode === "b") setPaper({ label: "Radiograph", text: data.xray_desc || "", img: xrayImg });
+    else if (xrayQuiz.length) setQuizPhase(true);
+    else setTaskDone(true);
   }
   function histoDone() {
     try {
@@ -131,7 +138,9 @@ export default function Room() {
     } catch {}
     setEvCount((c) => c + 1);
     setHistoOpen(false);
-    if (histoQuiz.length) setQuizPhase(true); else setTaskDone(true);
+    if (mode === "b") setPaper({ label: "Histopathology", text: data.histo_desc || "", img: histoImg });
+    else if (histoQuiz.length) setQuizPhase(true);
+    else setTaskDone(true);
   }
   function openFile() { setModal("case"); setFileSeen(true); try { sessionStorage.setItem(`opd:${id}:fileSeen`, "1"); } catch {} }
   function openEvidence() { setEvidenceOpen(true); setEvSeen(evCount); try { sessionStorage.setItem(`opd:${id}:evSeen`, String(evCount)); } catch {} }
@@ -233,6 +242,31 @@ export default function Room() {
               <div style={{ marginTop: 6 }}>{data.histo_desc || "No histopathology description available."}</div>
             </div>
             <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 34px", fontSize: 19 }} onClick={histoDone}>Done ▸</button>
+          </div>
+        </div>
+      )}
+
+      {/* Mode B — finding paper that flies into the evidence log */}
+      {paper && (
+        <div style={overlay}>
+          <div
+            className={flying ? "paper-fly" : ""}
+            onAnimationEnd={() => { if (flying) { setPaper(null); setFlying(false); setTaskDone(true); } }}
+            style={{ background: "#fff", borderRadius: 16, border: "2px solid var(--opd-line)", boxShadow: "0 22px 55px rgba(0,0,0,.35)", maxWidth: 480, width: "90%", maxHeight: "86vh", overflow: "hidden", display: "flex", flexDirection: "column" }}
+          >
+            <div style={{ background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", padding: "12px 18px", display: "flex", alignItems: "center", gap: 9 }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
+              <span style={{ letterSpacing: 1, fontSize: 15 }}>{String(paper.label).toUpperCase()} REPORT</span>
+            </div>
+            <div style={{ padding: 18, overflowY: "auto" }}>
+              {paper.img && <img src={paper.img} alt={paper.label} onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ width: "100%", borderRadius: 10, marginBottom: 12, border: "1px solid var(--opd-line)" }} />}
+              <p style={{ color: "#5a4a66", fontSize: 14, lineHeight: 1.55, textAlign: "left" }}>{paper.text || "—"}</p>
+            </div>
+            {!flying && (
+              <div style={{ padding: "0 18px 18px", textAlign: "center" }}>
+                <button className="opd-btn btn-play" style={{ width: "auto", padding: "12px 32px", fontSize: 18, margin: "0 auto" }} onClick={() => setFlying(true)}>Collect ▸</button>
+              </div>
+            )}
           </div>
         </div>
       )}
