@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Detective UI — prototype (blue/white)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#c3eefa;
+    --blue:#2f86d6;
+    --blue-d:#1f5fa8;
+    --navy:#15314f;
+    --line:#cfe6f5;
+    --paper:#ffffff;
+    --muted:#5b7088;
+    --stamp:#d8443c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'IBM Plex Sans',sans-serif;color:var(--navy);background:#eef6fb;padding:30px 20px 80px}
+  h1{font-family:'Oswald';font-size:30px;letter-spacing:1px;text-align:center;color:var(--navy)}
+  .sub{text-align:center;color:var(--muted);margin:4px 0 26px;font-size:14px}
+  .mono{font-family:'IBM Plex Mono'}
+  .disp{font-family:'Oswald';letter-spacing:.5px}
+  .section{max-width:1080px;margin:0 auto 34px}
+  .label{font-family:'IBM Plex Mono';font-size:12px;letter-spacing:2px;color:var(--blue-d);margin-bottom:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+  .row{display:flex;gap:18px;flex-wrap:wrap}
+
+  /* ---- palette ---- */
+  .swatch{width:90px;height:64px;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;font-family:'IBM Plex Mono';font-size:11px;padding-bottom:4px;border:1px solid rgba(0,0,0,.06)}
+
+  /* ===== BACKGROUNDS ===== */
+  .bg{height:200px;border-radius:14px;flex:1;min-width:300px;position:relative;overflow:hidden;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .bg .tag{font-family:'IBM Plex Mono';font-size:12px;color:var(--blue-d);background:rgba(255,255,255,.8);padding:4px 10px;border-radius:20px;z-index:2}
+  /* A: blueprint grid + magnifier */
+  .bgA{background:#fff;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:26px 26px;}
+  .bgA svg{position:absolute;right:-20px;bottom:-30px;width:200px;height:200px;color:#dcefff;opacity:.5}
+  /* B: sky gradient + dots */
+  .bgB{background:radial-gradient(120% 120% at 50% 0%,var(--sky),#fff 70%);
+    background-image:radial-gradient(rgba(47,134,214,.12) 1.5px,transparent 1.5px);background-size:20px 20px;}
+  /* C: file-folder beige-blue */
+  .bgC{background:linear-gradient(160deg,#eaf6fd,#fff);}
+  .bgC::before{content:"";position:absolute;top:0;left:0;right:0;height:42px;background:var(--blue);}
+  .bgC::after{content:"CASE FILE";font-family:'IBM Plex Mono';position:absolute;top:11px;left:20px;color:#fff;letter-spacing:3px;font-size:13px}
+
+  /* ===== BOXES ===== */
+  .box{flex:1;min-width:300px}
+  /* case file box */
+  .file{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(21,49,79,.08)}
+  .file .top{background:var(--navy);color:#fff;padding:10px 16px;font-family:'IBM Plex Mono';letter-spacing:2px;font-size:13px;display:flex;justify-content:space-between}
+  .file .body{padding:16px;font-size:15px;line-height:1.6;color:var(--navy)}
+  /* report box (blue accent) */
+  .report{background:#fff;border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:16px 18px;box-shadow:0 8px 24px rgba(21,49,79,.08)}
+  .report .h{font-family:'Oswald';font-size:18px;color:var(--blue-d);margin-bottom:6px}
+  .report p{font-size:15px;line-height:1.6;color:var(--navy)}
+  /* speech/info box (sky) */
+  .info{background:var(--sky);border:1px solid #a9dcf0;border-radius:14px;padding:16px 18px}
+  .info .h{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:2px;color:var(--blue-d);margin-bottom:6px}
+  .info p{font-size:15px;line-height:1.55;color:var(--navy)}
+
+  /* ===== PATIENT DOSSIER ===== */
+  .dossier{display:flex;gap:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:520px;box-shadow:0 10px 30px rgba(21,49,79,.1);position:relative}
+  .dossier .photo{width:150px;background:linear-gradient(160deg,#dcefff,#b9e6f7);display:flex;align-items:center;justify-content:center;flex:none}
+  .dossier .photo svg{width:84px;height:84px;color:#7fb6dd}
+  .dossier .info2{padding:16px 18px;flex:1}
+  .dossier .info2 .tag{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:2px;color:#fff;background:var(--blue);padding:3px 10px;border-radius:4px;display:inline-block;margin-bottom:8px}
+  .dossier .info2 .nm{font-family:'Oswald';font-size:24px;color:var(--navy)}
+  .dossier .info2 .meta{color:var(--muted);font-size:13px;margin:2px 0 12px;font-family:'IBM Plex Mono'}
+  .dossier .info2 .cc{font-size:14px;line-height:1.55}
+  .dossier .info2 .cc b{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:1px;color:var(--blue-d);display:block;margin-bottom:2px}
+  .dossier .stamp{position:absolute;right:14px;bottom:10px;border:2px solid var(--stamp);color:var(--stamp);font-family:'Oswald';font-size:13px;letter-spacing:2px;padding:2px 8px;border-radius:4px;transform:rotate(-8deg);opacity:.8}
+
+  /* ===== GAME CARD (quiz) ===== */
+  .quiz{max-width:440px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(21,49,79,.12)}
+  .quiz .top{background:linear-gradient(135deg,var(--blue),var(--blue-d));color:#fff;padding:13px 18px;font-family:'IBM Plex Mono';letter-spacing:2px;font-size:13px;display:flex;justify-content:space-between}
+  .quiz .body{padding:18px}
+  .quiz .q{font-size:16px;line-height:1.5;margin-bottom:14px}
+  .quiz .opt{display:block;width:100%;text-align:left;padding:11px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;margin-bottom:9px;cursor:pointer;font-size:14px;color:var(--navy)}
+  .quiz .opt:hover{border-color:var(--blue);background:#f3faff}
+  .quiz .opt.correct{border-color:#2bbf7b;background:#e9faf0;color:#138a55}
+
+  /* ===== LOADING ===== */
+  .load{height:220px;border-radius:14px;background:radial-gradient(120% 120% at 50% 0%,var(--sky),#fff 70%);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+  .scanner{width:90px;height:90px;border-radius:50%;border:6px solid #dcefff;border-top-color:var(--blue);animation:spin 1s linear infinite;position:relative;display:flex;align-items:center;justify-content:center}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .scanner svg{width:38px;height:38px;color:var(--blue-d)}
+  .load .t{font-family:'IBM Plex Mono';letter-spacing:3px;color:var(--blue-d);font-size:14px}
+  .load .bar{width:240px;height:8px;border-radius:10px;background:#dcefff;overflow:hidden}
+  .load .bar i{display:block;height:100%;width:45%;background:linear-gradient(90deg,var(--blue),var(--blue-d));border-radius:10px;animation:ld 1.5s ease-in-out infinite}
+  @keyframes ld{0%{margin-left:-45%}100%{margin-left:100%}}
+</style>
+</head>
+<body>
+  <h1>ORAL PATHO DETECTIVE — UI PROTOTYPE</h1>
+  <div class="sub">Detective theme · blue / white (#c3eefa) · no mascots</div>
+
+  <!-- palette -->
+  <div class="section">
+    <div class="label">PALETTE & FONTS</div>
+    <div class="row">
+      <div class="swatch" style="background:#c3eefa">#c3eefa</div>
+      <div class="swatch" style="background:#2f86d6;color:#fff">#2f86d6</div>
+      <div class="swatch" style="background:#1f5fa8;color:#fff">#1f5fa8</div>
+      <div class="swatch" style="background:#15314f;color:#fff">#15314f</div>
+      <div class="swatch" style="background:#fff">#ffffff</div>
+      <div style="align-self:center;margin-left:14px">
+        <div class="disp" style="font-size:22px">Oswald — titles</div>
+        <div style="font-size:15px">IBM Plex Sans — body</div>
+        <div class="mono" style="font-size:14px">IBM Plex Mono — file labels</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- backgrounds -->
+  <div class="section">
+    <div class="label">BACKGROUNDS</div>
+    <div class="row">
+      <div class="bg bgA"><span class="tag">A · Blueprint grid</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></div>
+      <div class="bg bgB"><span class="tag">B · Sky gradient + dots</span></div>
+      <div class="bg bgC"><span class="tag" style="margin-top:30px">C · File folder</span></div>
+    </div>
+  </div>
+
+  <!-- boxes -->
+  <div class="section">
+    <div class="label">TEXT / DIALOGUE BOXES</div>
+    <div class="row">
+      <div class="box file">
+        <div class="top"><span>CASE FILE — #001</span><span>📎</span></div>
+        <div class="body">A 45-year-old female presents with a slow-growing, painless swelling of the hard palate, present for ~1 year.</div>
+      </div>
+      <div class="box report">
+        <div class="h">Radiographic Finding</div>
+        <p>Well-defined, corticated radiolucency. No bony destruction. Lesion becomes more radiopaque as it matures.</p>
+      </div>
+      <div class="box info">
+        <div class="h">NOTE</div>
+        <p>Collect findings from each examination, then submit your final diagnosis before time runs out.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- dossier -->
+  <div class="section">
+    <div class="label">PATIENT PROFILE (shows on enter)</div>
+    <div class="dossier">
+      <div class="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></div>
+      <div class="info2">
+        <span class="tag">SUBJECT FILE</span>
+        <div class="nm">Ms. A</div>
+        <div class="meta">45 · FEMALE · PT-0451</div>
+        <div class="cc"><b>CHIEF COMPLAINT</b>Slow-growing painless swelling on the hard palate for ~1 year.</div>
+      </div>
+      <div class="stamp">OPEN</div>
+    </div>
+  </div>
+
+  <!-- game card + loading -->
+  <div class="section">
+    <div class="label">GAME CARD (quiz) & LOADING</div>
+    <div class="row">
+      <div class="quiz">
+        <div class="top"><span>LAB INTERPRETATION</span><span>Q1/3</span></div>
+        <div class="body">
+          <div class="q">The border of the lesion is typically:</div>
+          <button class="opt correct">Well-defined and corticated ✓</button>
+          <button class="opt">Ragged / ill-defined</button>
+          <button class="opt">Moth-eaten</button>
+        </div>
+      </div>
+      <div class="load" style="flex:1;min-width:300px">
+        <div class="scanner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></div>
+        <div class="t">ANALYZING CASE…</div>
+        <div class="bar"><i></i></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

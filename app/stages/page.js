@@ -75,7 +75,6 @@ export default function Stages() {
   const [cases, setCases] = useState(null);
   const [scores, setScores] = useState({}); // { case_id: bestScore }
   const [played, setPlayed] = useState(new Set()); // case_ids with a progress record
-  const [mode, setMode] = useState("a"); // a = with quizzes, b = paper-only
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -132,19 +131,11 @@ export default function Stages() {
     <main className="opd" style={{ minHeight: "100vh", position: "relative" }}>
       <StarDefs />
 
-      {/* top bar — Home + mode toggle */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "22px 28px" }}>
+      {/* top bar — Home */}
+      <div style={{ padding: "22px 28px" }}>
         <Link href="/" title="Home" className="opd-card" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", textDecoration: "none" }}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l9-8 9 8" /><path d="M5 10v10h5v-6h4v6h5V10" /></svg>
         </Link>
-        <div className="opd-card" style={{ display: "flex", padding: 5, gap: 5 }}>
-          {[["a", "Mode A"], ["b", "Mode B"]].map(([m, label]) => (
-            <button key={m} onClick={() => setMode(m)}
-              style={{ fontFamily: "inherit", fontSize: 14, padding: "8px 14px", borderRadius: 9, border: "none", cursor: "pointer", background: mode === m ? "var(--opd-purple)" : "transparent", color: mode === m ? "#fff" : "var(--opd-purple)" }}>
-              {label}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* title */}
@@ -200,7 +191,7 @@ export default function Stages() {
             );
 
             return unlocked ? (
-              <Link key={c.id} href={`/play/${c.id}?mode=${mode}`} style={{ textDecoration: "none" }}>
+              <Link key={c.id} href={`/play/${c.id}`} style={{ textDecoration: "none" }}>
                 {node}
               </Link>
             ) : (

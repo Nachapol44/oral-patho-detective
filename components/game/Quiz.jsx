@@ -1,12 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import DialogueBox from "@/components/ui/DialogueBox";
-import ToothMascot from "@/components/ui/ToothMascot";
 
-// Ms. Prae asks MCQ questions. questions: [{ q, choices[], answer(index) }]
+// Plain "Lab Interpretation" MCQ card (no NPC). questions: [{ q, choices[], answer }]
 export default function Quiz({ questions, onDone }) {
-  const [intro, setIntro] = useState(true);
   const [qi, setQi] = useState(0);
   const [picked, setPicked] = useState(null);
   const [correct, setCorrect] = useState(0);
@@ -14,28 +11,10 @@ export default function Quiz({ questions, onDone }) {
   const q = questions[qi];
   const answered = picked != null;
 
-  // intro pop-up announcing the quiz
-  if (intro) {
-    return (
-      <div style={{ position: "fixed", inset: 0, zIndex: 70, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(28,24,55,.55)", backdropFilter: "blur(3px)", padding: 16 }}>
-        <div style={{ background: "linear-gradient(160deg,#5b9bf0,#2563eb)", border: "6px solid #fff", borderRadius: 28, boxShadow: "0 22px 55px rgba(15,40,90,.5)", padding: "28px 30px", maxWidth: 420, width: "90%", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, animation: "opd-pop .25s ease-out both" }}>
-          <ToothMascot type="premolar" ears="cat" color="#2563eb" size={120} />
-          <div style={{ fontSize: 30, color: "#fff", letterSpacing: 1, textShadow: "0 2px 4px rgba(0,0,0,.3)" }}>POP QUIZ!</div>
-          <div style={{ color: "#eaf2ff", fontSize: 15, fontFamily: "'IBM Plex Sans Thai',sans-serif", marginBottom: 16 }}>
-            Hi doctor! I&apos;m <b>Ms. Prae</b> — I have {questions.length} quick questions for you.
-          </div>
-          <button onClick={() => setIntro(false)} style={{ fontFamily: "inherit", fontSize: 19, padding: "13px 36px", borderRadius: 13, border: "none", background: "#fff", color: "#2563eb", cursor: "pointer", boxShadow: "0 6px 16px rgba(0,0,0,.25)" }}>
-            Start ▸
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  function pick(idx) {
+  function pick(i) {
     if (answered) return;
-    setPicked(idx);
-    if (idx === q.answer) setCorrect((c) => c + 1);
+    setPicked(i);
+    if (i === q.answer) setCorrect((c) => c + 1);
   }
   function next() {
     if (qi < questions.length - 1) { setQi(qi + 1); setPicked(null); }
@@ -43,40 +22,42 @@ export default function Quiz({ questions, onDone }) {
   }
 
   return (
-    <>
-      <div className="patient-enter" style={{ position: "fixed", bottom: "24vh", left: "50%", zIndex: 25 }}>
-        <ToothMascot type="premolar" ears="cat" color="#3f7be0" size={160} />
-      </div>
-
-      <DialogueBox speaker={`Ms. Prae · Q${qi + 1}/${questions.length}`} tone="blue">
-        {!answered ? q.q : picked === q.answer ? "Correct — nicely done!" : `Not quite. The answer is "${q.choices[q.answer]}".`}
-      </DialogueBox>
-
-      <div className="qpanel" style={{ maxHeight: "80vh", overflowY: "auto" }}>
-        {!answered
-          ? q.choices.map((c, idx) => (
-              <button key={idx} className="qbar" onClick={() => pick(idx)}><span className="qtext">{c}</span></button>
-            ))
-          : (
-            <>
-              {q.choices.map((c, idx) => {
-                const isAns = idx === q.answer;
-                const isPicked = idx === picked;
-                const st = isAns
-                  ? { background: "#e9faf0", borderColor: "#2bd67b", color: "#15803d" }
-                  : isPicked
-                  ? { background: "#fdeef2", borderColor: "#e0356b", color: "#b91c4b" }
-                  : { opacity: 0.6 };
-                return (
-                  <button key={idx} className="qbar" style={st} disabled>
-                    <span className="qtext">{c}</span>{isAns ? " ✓" : isPicked ? " ✗" : ""}
-                  </button>
-                );
-              })}
-              <button className="qbar begin" onClick={next}>{qi < questions.length - 1 ? "Next ▸" : "Finish ▸"}</button>
-            </>
+    <div style={{ position: "fixed", inset: 0, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(40,28,55,.55)", backdropFilter: "blur(3px)", padding: 16 }}>
+      <div className="opd-card" style={{ maxWidth: 480, width: "92%", padding: 0, overflow: "hidden", border: "3px solid var(--opd-line)", maxHeight: "88vh", display: "flex", flexDirection: "column" }}>
+        <div style={{ background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", padding: "14px 18px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ letterSpacing: 1, fontSize: 16, display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h6M10 3v5l-4 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-9V3" /></svg>
+            LAB INTERPRETATION
+          </span>
+          <span style={{ fontSize: 14, opacity: 0.85 }}>Q{qi + 1}/{questions.length}</span>
+        </div>
+        <div style={{ padding: 20, overflowY: "auto" }}>
+          <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 17, color: "var(--opd-ink)", marginBottom: 18, lineHeight: 1.5 }}>{q.q}</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {q.choices.map((c, i) => {
+              let st = {};
+              if (answered) {
+                if (i === q.answer) st = { background: "#e9faf0", borderColor: "#2bd67b", color: "#15803d" };
+                else if (i === picked) st = { background: "#fdeef2", borderColor: "#e0356b", color: "#b91c4b" };
+                else st = { opacity: 0.55 };
+              }
+              return (
+                <button key={i} onClick={() => pick(i)} disabled={answered}
+                  style={{ textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 15, padding: "12px 14px", borderRadius: 12, border: "2px solid var(--opd-line)", background: "#fff", color: "var(--opd-ink)", cursor: answered ? "default" : "pointer", transition: "0.12s", ...st }}>
+                  {c}{answered && i === q.answer ? "  ✓" : answered && i === picked ? "  ✗" : ""}
+                </button>
+              );
+            })}
+          </div>
+          {answered && (
+            <div style={{ marginTop: 18, textAlign: "right" }}>
+              <button className="opd-btn btn-play" style={{ width: "auto", padding: "11px 28px", fontSize: 17, margin: 0 }} onClick={next}>
+                {qi < questions.length - 1 ? "Next ▸" : "Finish ▸"}
+              </button>
+            </div>
           )}
+        </div>
       </div>
-    </>
+    </div>
   );
 }

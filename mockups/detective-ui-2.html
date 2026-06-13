@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Detective UI v2 — game · friendly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#c3eefa; --blue:#2f86d6; --blue-d:#1f5fa8; --navy:#163a5c;
+    --line:#cfe6f5; --amber:#ffc857; --amber-d:#f0a92e; --muted:#5b7088;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'IBM Plex Sans',sans-serif;color:var(--navy);
+    background:radial-gradient(120% 90% at 50% 0%,#dff3fc,#eef6fb 60%);
+    background-image:radial-gradient(rgba(47,134,214,.08) 1.4px,transparent 1.4px);background-size:22px 22px;
+    padding:28px 18px 80px}
+  .fred{font-family:'Fredoka'}
+  .mono{font-family:'IBM Plex Mono'}
+  h1{font-family:'Fredoka';font-weight:700;font-size:34px;text-align:center;color:var(--navy);letter-spacing:.5px}
+  h1 span{color:var(--blue)}
+  .sub{text-align:center;color:var(--muted);margin:2px 0 24px;font-size:14px}
+  .section{max-width:1000px;margin:0 auto 30px}
+  .lbl{font-family:'IBM Plex Mono';font-size:12px;letter-spacing:2px;color:var(--blue-d);margin-bottom:12px}
+  .row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .card{background:#fff;border:3px solid #fff;border-radius:20px;box-shadow:0 10px 30px rgba(22,58,92,.12),0 0 0 1px var(--line)}
+
+  /* chunky game buttons */
+  .gbtn{background:linear-gradient(180deg,#46a6ec,#2f86d6);color:#fff;border:3px solid #fff;border-radius:16px;
+    padding:14px 24px;font-family:'Fredoka';font-weight:600;font-size:19px;cursor:pointer;
+    box-shadow:0 8px 20px rgba(47,134,214,.4);display:inline-flex;align-items:center;gap:10px;transition:.15s}
+  .gbtn:hover{transform:translateY(-2px)}
+  .gbtn.amber{background:linear-gradient(180deg,#ffd56b,#f0a92e);color:#5a3d00;box-shadow:0 8px 20px rgba(240,169,46,.4)}
+  .gbtn.ghost{background:#fff;color:var(--blue-d);border:3px solid var(--line);box-shadow:0 5px 14px rgba(22,58,92,.08)}
+  .ic{width:22px;height:22px}
+
+  /* magnifier point coin + timer + rank */
+  .pill{display:inline-flex;align-items:center;gap:10px;background:#fff;border:3px solid #fff;border-radius:16px;padding:8px 16px 8px 8px;box-shadow:0 8px 20px rgba(22,58,92,.12),0 0 0 1px var(--line)}
+  .coin{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5fb0ee,#2f86d6 70%);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 4px rgba(255,255,255,.4)}
+  .coin svg{width:22px;height:22px;color:#fff}
+  .pill .num{font-family:'Fredoka';font-size:24px;color:var(--blue-d)}
+  .pill .l{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:1px;color:var(--muted)}
+  .rank{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(180deg,#ffd56b,#f0a92e);border:3px solid #fff;border-radius:14px;padding:7px 14px;box-shadow:0 8px 18px rgba(240,169,46,.35);font-family:'Fredoka';color:#5a3d00}
+  .stars{color:var(--amber-d);font-size:22px;letter-spacing:3px}
+
+  /* patient dossier (friendly, pinned) */
+  .dossier{position:relative;display:flex;gap:0;max-width:520px;overflow:hidden}
+  .dossier .tape{position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-3deg);width:120px;height:26px;background:rgba(47,134,214,.25);border:1px dashed rgba(31,95,168,.4);border-radius:3px}
+  .dossier .photo{width:140px;background:linear-gradient(160deg,#dcefff,#bfe7f8);display:flex;align-items:center;justify-content:center;flex:none}
+  .dossier .photo svg{width:78px;height:78px;color:#7fb6dd}
+  .dossier .d2{padding:18px 18px 18px 18px;flex:1}
+  .dossier .tag{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:2px;color:#fff;background:var(--blue);padding:3px 10px;border-radius:6px;display:inline-block;margin-bottom:8px}
+  .dossier .nm{font-family:'Fredoka';font-size:24px;color:var(--navy)}
+  .dossier .meta{font-family:'IBM Plex Mono';font-size:12px;color:var(--muted);margin:2px 0 12px}
+  .dossier .cc b{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:1px;color:var(--blue-d);display:block;margin-bottom:3px}
+  .dossier .cc{font-size:14px;line-height:1.5}
+
+  /* clue / evidence card (pinned) */
+  .clue{position:relative;width:230px;padding:16px;background:#fff;border:3px solid #fff;border-radius:16px;box-shadow:0 10px 26px rgba(22,58,92,.14),0 0 0 1px var(--line)}
+  .clue .pin{position:absolute;top:-9px;left:18px;width:18px;height:18px;border-radius:50%;background:var(--amber);border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+  .clue .h{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:1px;color:var(--blue-d);margin-bottom:6px}
+  .clue p{font-size:13px;line-height:1.5;color:var(--navy)}
+
+  /* dialogue / report box */
+  .report{max-width:520px;background:#fff;border:3px solid #fff;border-radius:18px;box-shadow:0 10px 30px rgba(22,58,92,.12),0 0 0 1px var(--line);overflow:hidden}
+  .report .top{background:linear-gradient(135deg,#46a6ec,#1f5fa8);color:#fff;padding:12px 18px;font-family:'IBM Plex Mono';letter-spacing:2px;font-size:13px;display:flex;align-items:center;gap:9}
+  .report .b{padding:16px 18px;font-size:15px;line-height:1.6}
+
+  /* loading */
+  .load{height:210px;border-radius:20px;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);background:radial-gradient(120% 120% at 50% 0%,var(--sky),#fff 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+  .scan{width:90px;height:90px;position:relative;display:flex;align-items:center;justify-content:center}
+  .scan .ring{position:absolute;inset:0;border-radius:50%;border:6px solid #dcefff;border-top-color:var(--blue);border-right-color:#9fd0f2;animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .scan svg{width:40px;height:40px;color:var(--blue-d)}
+  .load .t{font-family:'Fredoka';letter-spacing:1px;color:var(--blue-d);font-size:18px}
+</style>
+</head>
+<body>
+  <h1>ORAL PATHO <span>DETECTIVE</span> 🔍</h1>
+  <div class="sub">v2 · game + detective + friendly · blue / white</div>
+
+  <!-- buttons + HUD -->
+  <div class="section">
+    <div class="lbl">GAME BUTTONS & HUD</div>
+    <div class="row" style="align-items:center">
+      <button class="gbtn"><svg class="ic" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg> PLAY</button>
+      <button class="gbtn amber"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg> Investigate</button>
+      <button class="gbtn ghost">Case File</button>
+      <span class="pill"><span class="coin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span><span><span class="num">1,240</span><div class="l">CLUE POINTS</div></span></span>
+      <span class="rank">🏅 ACE DETECTIVE</span>
+      <span class="stars">★★★</span>
+    </div>
+  </div>
+
+  <!-- patient + report -->
+  <div class="section">
+    <div class="lbl">PATIENT FILE (on enter) & REPORT BOX</div>
+    <div class="row">
+      <div class="card dossier">
+        <span class="tape"></span>
+        <div class="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></div>
+        <div class="d2">
+          <span class="tag">SUBJECT FILE</span>
+          <div class="nm">Ms. A</div>
+          <div class="meta">45 · FEMALE · PT-0451</div>
+          <div class="cc"><b>CHIEF COMPLAINT</b>Slow-growing painless swelling on the hard palate for ~1 year.</div>
+        </div>
+      </div>
+      <div class="report">
+        <div class="top"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg> RADIOGRAPH REPORT</div>
+        <div class="b">Well-defined, corticated radiolucency. No bony destruction. Becomes more radiopaque as it matures.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- clue board + loading -->
+  <div class="section">
+    <div class="lbl">EVIDENCE / CLUE CARDS & LOADING</div>
+    <div class="row">
+      <div class="clue"><span class="pin"></span><div class="h">CLINICAL</div><p>Firm, painless solitary mass, ~2 cm, hard palate. Overlying mucosa normal.</p></div>
+      <div class="clue"><span class="pin" style="background:#5fb0ee"></span><div class="h">RADIOGRAPH</div><p>Corticated radiolucency, no osteolysis.</p></div>
+      <div class="clue"><span class="pin" style="background:#2bbf7b"></span><div class="h">HISTOLOGY</div><p>Duct-like structures + myoepithelial cells in chondromyxoid stroma.</p></div>
+      <div class="load" style="flex:1;min-width:280px">
+        <div class="scan"><div class="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></div>
+        <div class="t">Investigating the case…</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

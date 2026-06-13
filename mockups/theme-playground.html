@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Theme Playground</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bd:#2f86d6;     /* border colour */
+    --fl:#ffffff;     /* inner fill colour */
+    --navy:#163a5c; --muted:#5b7088;
+    --shadow:0 12px 30px rgba(22,58,92,.16);   /* soft shadow like the first style */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'IBM Plex Sans',sans-serif;color:var(--navy);background:#eef6fb;padding:0 0 60px}
+  .fred{font-family:'Fredoka'}
+
+  /* ---- controls ---- */
+  .controls{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #d6e6f2;padding:16px 22px;box-shadow:0 4px 16px rgba(22,58,92,.08)}
+  .controls h2{font-family:'Fredoka';font-size:20px;margin-bottom:12px}
+  .ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .ctl > span.k{font-family:'IBM Plex Mono';font-size:12px;letter-spacing:1px;color:var(--muted);width:90px}
+  .sw{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 2px #d6e6f2}
+  .sw:hover{transform:scale(1.12)}
+  input[type=color]{width:40px;height:30px;border:none;background:none;cursor:pointer}
+  .bgopt{padding:8px 14px;border-radius:10px;border:2px solid #d6e6f2;background:#fff;cursor:pointer;font-family:'IBM Plex Mono';font-size:12px;color:var(--navy)}
+  .bgopt.active{background:var(--bd);color:#fff;border-color:var(--bd)}
+
+  /* ---- preview area (bg switchable) ---- */
+  .stage{min-height:560px;padding:40px 22px;transition:.2s}
+  .bg-sky{background:radial-gradient(120% 90% at 50% 0%,#dff3fc,#eef6fb 60%);background-image:radial-gradient(rgba(47,134,214,.08) 1.4px,transparent 1.4px);background-size:22px 22px}
+  .bg-white{background:#fff}
+  .bg-grid{background:#fff;background-image:linear-gradient(#e3eef8 1px,transparent 1px),linear-gradient(90deg,#e3eef8 1px,transparent 1px);background-size:26px 26px}
+  .bg-soft{background:linear-gradient(160deg,#c3eefa,#fff 70%)}
+  .bg-folder{background:linear-gradient(160deg,#eaf6fd,#fff)}
+
+  .wrap{max-width:880px;margin:0 auto;display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+
+  /* elements driven by --bd / --fl */
+  .pbtn{font-family:'Fredoka';font-size:19px;font-weight:600;padding:14px 26px;border-radius:16px;cursor:pointer;
+    background:var(--bd);color:#fff;border:3px solid var(--fl);box-shadow:var(--shadow)}
+  .pcard{background:var(--fl);border:3px solid var(--bd);border-radius:20px;box-shadow:var(--shadow);padding:20px 22px;width:300px}
+  .pcard .h{font-family:'Fredoka';font-size:20px;color:var(--navy);margin-bottom:6px}
+  .pcard p{font-size:14px;line-height:1.55;color:var(--navy);opacity:.85}
+  .pbox{width:320px;background:var(--fl);border:3px solid var(--bd);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+  .pbox .top{background:var(--bd);color:#fff;padding:11px 16px;font-family:'IBM Plex Mono';letter-spacing:2px;font-size:13px}
+  .pbox .b{padding:16px;font-size:14px;line-height:1.6}
+  .pclue{position:relative;width:220px;background:var(--fl);border:3px solid var(--bd);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+  .pclue .pin{position:absolute;top:-9px;left:18px;width:18px;height:18px;border-radius:50%;background:var(--bd);border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+  .pclue .h{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:1px;color:var(--bd);margin-bottom:6px}
+  .pclue p{font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+  <div class="controls">
+    <h2>🎨 Theme Playground — เล่นสีขอบ / เนื้อใน / พื้นหลัง</h2>
+    <div class="ctl">
+      <span class="k">BORDER</span>
+      <span class="sw" style="background:#2f86d6" data-bd="#2f86d6"></span>
+      <span class="sw" style="background:#163a5c" data-bd="#163a5c"></span>
+      <span class="sw" style="background:#1fa98a" data-bd="#1fa98a"></span>
+      <span class="sw" style="background:#f0a92e" data-bd="#f0a92e"></span>
+      <span class="sw" style="background:#7a5cff" data-bd="#7a5cff"></span>
+      <span class="sw" style="background:#e0568f" data-bd="#e0568f"></span>
+      <input type="color" id="bdc" value="#2f86d6">
+    </div>
+    <div class="ctl">
+      <span class="k">FILL</span>
+      <span class="sw" style="background:#ffffff" data-fl="#ffffff"></span>
+      <span class="sw" style="background:#c3eefa" data-fl="#c3eefa"></span>
+      <span class="sw" style="background:#eaf6fd" data-fl="#eaf6fd"></span>
+      <span class="sw" style="background:#fff6e0" data-fl="#fff6e0"></span>
+      <span class="sw" style="background:#eafaf2" data-fl="#eafaf2"></span>
+      <span class="sw" style="background:#f3eefe" data-fl="#f3eefe"></span>
+      <input type="color" id="flc" value="#ffffff">
+    </div>
+    <div class="ctl">
+      <span class="k">BACKGROUND</span>
+      <button class="bgopt active" data-bg="bg-sky">Sky + dots</button>
+      <button class="bgopt" data-bg="bg-soft">Soft blue</button>
+      <button class="bgopt" data-bg="bg-grid">Blueprint</button>
+      <button class="bgopt" data-bg="bg-white">Plain white</button>
+      <button class="bgopt" data-bg="bg-folder">Folder</button>
+    </div>
+  </div>
+
+  <div class="stage bg-sky" id="stage">
+    <div class="wrap">
+      <button class="pbtn">▶ PLAY</button>
+      <div class="pcard"><div class="h">Patient File</div><p>Ms. A · 45 · Female. Slow-growing painless palatal swelling, ~1 year.</p></div>
+      <div class="pbox"><div class="top">RADIOGRAPH REPORT</div><div class="b">Well-defined corticated radiolucency, no bony destruction.</div></div>
+      <div class="pclue"><span class="pin"></span><div class="h">CLINICAL</div><p>Firm painless mass, hard palate, ~2 cm.</p></div>
+    </div>
+  </div>
+
+<script>
+  const root=document.documentElement, stage=document.getElementById("stage");
+  document.querySelectorAll(".sw[data-bd]").forEach(s=>s.onclick=()=>{root.style.setProperty("--bd",s.dataset.bd);document.getElementById("bdc").value=s.dataset.bd;});
+  document.querySelectorAll(".sw[data-fl]").forEach(s=>s.onclick=()=>{root.style.setProperty("--fl",s.dataset.fl);document.getElementById("flc").value=s.dataset.fl;});
+  document.getElementById("bdc").oninput=e=>root.style.setProperty("--bd",e.target.value);
+  document.getElementById("flc").oninput=e=>root.style.setProperty("--fl",e.target.value);
+  document.querySelectorAll(".bgopt").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".bgopt").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    stage.className="stage "+b.dataset.bg;
+  });
+</script>
+</body>
+</html>

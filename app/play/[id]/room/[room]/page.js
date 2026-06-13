@@ -4,20 +4,18 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
+import Modal from "@/components/ui/Modal";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import GameTimer from "@/components/ui/GameTimer";
-import ToothMascot from "@/components/ui/ToothMascot";
-import DialogueBox from "@/components/ui/DialogueBox";
-import Modal, { modalBtn } from "@/components/ui/Modal";
 import EvidenceLog from "@/components/ui/EvidenceLog";
 import XrayJigsaw from "@/components/game/XrayJigsaw";
 import HistoViewer from "@/components/game/HistoViewer";
 import Quiz from "@/components/game/Quiz";
 
 const ROOM = {
-  clinical: { title: "DENTAL ROOM", intro: "Go ahead, doctor — please take a look.", action: "Examine ▸" },
-  xray: { title: "X-RAY ROOM", intro: "Alright doctor — let's take the X-ray and look at the film.", action: "View X-Ray ▸" },
-  histo: { title: "HISTOLOGY LAB", intro: "Let's check the slides under the microscope.", action: "Start ▸" },
+  clinical: { title: "DENTAL ROOM", desc: "Examine the patient to collect clinical findings.", action: "Examine ▸" },
+  xray: { title: "X-RAY ROOM", desc: "Reassemble the radiograph to read the film.", action: "View X-Ray ▸" },
+  histo: { title: "HISTOLOGY LAB", desc: "Review the slide under the microscope.", action: "View Slide ▸" },
 };
 
 export default function Room() {
@@ -25,15 +23,14 @@ export default function Room() {
   const router = useRouter();
   const { id, room } = useParams();
   const [data, setData] = useState(null);
-  const [examined, setExamined] = useState(false);
   const [xrayOpen, setXrayOpen] = useState(false);
   const [xraySolved, setXraySolved] = useState(false);
   const [histoOpen, setHistoOpen] = useState(false);
-  const [taskDone, setTaskDone] = useState(false);
   const [quizPhase, setQuizPhase] = useState(false);
-  const [mode, setMode] = useState("a");
   const [paper, setPaper] = useState(null);
+  const [pending, setPending] = useState(null);
   const [flying, setFlying] = useState(false);
+  const [taskDone, setTaskDone] = useState(false);
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [modal, setModal] = useState(null);
   const [evCount, setEvCount] = useState(0);
@@ -46,18 +43,16 @@ export default function Room() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("cases").select("clinical_desc, histo_desc, xray_desc, patient_name, patient_age, patient_gender, chief_complaint, xray_quiz, histo_quiz").eq("id", id).single().then(({ data }) => setData(data || {}));
+    supabase.from("cases").select("clinical_desc, histo_desc, xray_desc, patient_name, patient_age, patient_gender, chief_complaint, history, xray_quiz, histo_quiz").eq("id", id).single().then(({ data }) => setData(data || {}));
   }, [user, id]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const a = JSON.parse(sessionStorage.getItem(`opd:${id}:asked`) || "[]");
-      const f = JSON.parse(sessionStorage.getItem(`opd:${id}:findings`) || "[]");
-      setEvCount(a.length + f.length);
+      const a = JSON.parse(sessionStorage.getItem(`opd:${id}:findings`) || "[]");
+      setEvCount(a.length);
       setEvSeen(Number(sessionStorage.getItem(`opd:${id}:evSeen`)) || 0);
       setFileSeen(sessionStorage.getItem(`opd:${id}:fileSeen`) === "1");
-      setMode(sessionStorage.getItem(`opd:${id}:mode`) === "b" ? "b" : "a");
     } catch {}
   }, [id]);
 
@@ -66,24 +61,43 @@ export default function Room() {
   const info = ROOM[room];
   if (!info) { router.replace(`/play/${id}/clinic`); return <LoadingScreen />; }
 
-  const bg = `/bg/room-${room}.png`;
-  const patientName = data.patient_name || "Patient";
   const clinicalImg = supabase.storage.from("image").getPublicUrl(`clinical/${id}_clinical.png`).data.publicUrl;
   const xrayImg = supabase.storage.from("image").getPublicUrl(`xray/${id}_xray.png`).data.publicUrl;
   const histoImg = supabase.storage.from("image").getPublicUrl(`histo/${id}_histo.png`).data.publicUrl;
   const xrayQuiz = Array.isArray(data.xray_quiz) ? data.xray_quiz : [];
   const histoQuiz = Array.isArray(data.histo_quiz) ? data.histo_quiz : [];
+  const history = Array.isArray(data.history) ? data.history : [];
   const fileUnseen = !fileSeen;
   const historyUnseen = evCount > evSeen;
+  const idle = !xrayOpen && !histoOpen && !quizPhase && !paper && !taskDone;
 
-  // shared game popup styles (purple box, white border)
-  const gamePanel = { background: "linear-gradient(160deg,#9c2fbf,#560172)", border: "6px solid #fff", borderRadius: 26, boxShadow: "0 22px 55px rgba(50,1,80,.55)", padding: 22, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, maxWidth: 540, width: "92%", maxHeight: "90vh", overflowY: "auto" };
-  const descBox = { background: "rgba(0,0,0,.28)", borderRadius: 14, padding: "12px 14px", color: "#f3e9fa", fontSize: 14, lineHeight: 1.55, textAlign: "left", maxHeight: "26vh", overflowY: "auto", width: "100%" };
-  const popTitle = { color: "#fff", fontSize: 22, letterSpacing: 1, textShadow: "0 2px 4px rgba(0,0,0,.35)" };
-  const overlay = { position: "fixed", inset: 0, zIndex: 60, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, background: "rgba(40,28,55,.6)", backdropFilter: "blur(3px)", padding: 16 };
-  const closeBtn = { position: "fixed", top: 22, right: 22, width: 44, height: 44, borderRadius: 12, border: "none", background: "#fff", color: "var(--opd-purple)", fontSize: 22, cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,.25)", zIndex: 61 };
+  const FIND = {
+    clinical: { label: "Clinical Examination", text: data.clinical_desc || "", img: clinicalImg },
+    radiograph: { label: "Radiograph", text: data.xray_desc || "", img: xrayImg },
+    histo: { label: "Histopathology", text: data.histo_desc || "", img: histoImg },
+  };
 
-  function backToClinic() { router.push(`/play/${id}/clinic`); }
+  function logFinding(f) {
+    try {
+      const key = `opd:${id}:findings`;
+      const arr = JSON.parse(sessionStorage.getItem(key) || "[]");
+      if (!arr.find((x) => x.label === f.label)) { arr.push(f); sessionStorage.setItem(key, JSON.stringify(arr)); setEvCount((c) => c + 1); }
+    } catch {}
+  }
+  function startAction() {
+    if (room === "clinical") { logFinding(FIND.clinical); setPaper(FIND.clinical); }
+    else if (room === "xray") setXrayOpen(true);
+    else setHistoOpen(true);
+  }
+  function xrayComplete() {
+    logFinding(FIND.radiograph); setXrayOpen(false);
+    if (xrayQuiz.length) { setPending(FIND.radiograph); setQuizPhase(true); } else setPaper(FIND.radiograph);
+  }
+  function histoComplete() {
+    logFinding(FIND.histo); setHistoOpen(false);
+    if (histoQuiz.length) { setPending(FIND.histo); setQuizPhase(true); } else setPaper(FIND.histo);
+  }
+  function quizDone() { setQuizPhase(false); setPaper(pending); }
   function complete() {
     try {
       const key = `opd:${id}:done`;
@@ -91,69 +105,20 @@ export default function Room() {
       d[room] = true;
       sessionStorage.setItem(key, JSON.stringify(d));
     } catch {}
-    backToClinic();
-  }
-  function examineDone() {
-    try {
-      const key = `opd:${id}:findings`;
-      const arr = JSON.parse(sessionStorage.getItem(key) || "[]");
-      if (!arr.find((f) => f.label === "Clinical Examination")) {
-        arr.push({ label: "Clinical Examination", text: data.clinical_desc || "", img: clinicalImg });
-        sessionStorage.setItem(key, JSON.stringify(arr));
-      }
-    } catch {}
-    setEvCount((c) => c + 1);
-    setExamined(false);
-    if (mode === "b") setPaper({ label: "Clinical Examination", text: data.clinical_desc || "", img: clinicalImg });
-    else setTaskDone(true);
-  }
-  function startAction() {
-    if (room === "clinical") setExamined(true);
-    else if (room === "xray") { setXraySolved(false); setXrayOpen(true); }
-    else setHistoOpen(true);
-  }
-  function xrayDone() {
-    try {
-      const key = `opd:${id}:findings`;
-      const arr = JSON.parse(sessionStorage.getItem(key) || "[]");
-      if (!arr.find((f) => f.label === "Radiograph")) {
-        arr.push({ label: "Radiograph", text: data.xray_desc || "", img: xrayImg });
-        sessionStorage.setItem(key, JSON.stringify(arr));
-      }
-    } catch {}
-    setEvCount((c) => c + 1);
-    setXrayOpen(false);
-    if (mode === "b") setPaper({ label: "Radiograph", text: data.xray_desc || "", img: xrayImg });
-    else if (xrayQuiz.length) setQuizPhase(true);
-    else setTaskDone(true);
-  }
-  function histoDone() {
-    try {
-      const key = `opd:${id}:findings`;
-      const arr = JSON.parse(sessionStorage.getItem(key) || "[]");
-      if (!arr.find((f) => f.label === "Histopathology")) {
-        arr.push({ label: "Histopathology", text: data.histo_desc || "", img: histoImg });
-        sessionStorage.setItem(key, JSON.stringify(arr));
-      }
-    } catch {}
-    setEvCount((c) => c + 1);
-    setHistoOpen(false);
-    if (mode === "b") setPaper({ label: "Histopathology", text: data.histo_desc || "", img: histoImg });
-    else if (histoQuiz.length) setQuizPhase(true);
-    else setTaskDone(true);
+    router.push(`/play/${id}/clinic`);
   }
   function openFile() { setModal("case"); setFileSeen(true); try { sessionStorage.setItem(`opd:${id}:fileSeen`, "1"); } catch {} }
   function openEvidence() { setEvidenceOpen(true); setEvSeen(evCount); try { sessionStorage.setItem(`opd:${id}:evSeen`, String(evCount)); } catch {} }
 
   return (
     <main className="opd" style={{ position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div className="clinic-backdrop" style={{ backgroundImage: `url(${bg})` }} />
-      <div className="clinic-scene" style={{ backgroundImage: `url(${bg})`, zIndex: 1 }} />
+      <div className="clinic-backdrop" style={{ backgroundImage: `url(/bg/room-${room}.png)` }} />
+      <div className="clinic-scene" style={{ backgroundImage: `url(/bg/room-${room}.png)`, zIndex: 1 }} />
       <div className="flash-out" />
 
-      {/* HUD — vertical: back '<' / File / Evidence */}
+      {/* HUD — back '<' / File / Evidence (vertical) */}
       <div style={{ position: "fixed", top: 22, left: 22, zIndex: 20, display: "flex", flexDirection: "column", gap: 12 }}>
-        <button className="hud-btn" title="Back to clinic" onClick={backToClinic}>
+        <button className="hud-btn" title="Back to clinic" onClick={() => router.push(`/play/${id}/clinic`)}>
           <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </button>
         <button className="hud-btn" title="Case file" onClick={openFile} style={{ position: "relative" }}>
@@ -175,45 +140,21 @@ export default function Room() {
         <GameTimer id={id} active={true} />
       </div>
 
-      {/* quiz phase — Ms. Prae */}
-      {quizPhase && (
-        <Quiz
-          questions={room === "xray" ? xrayQuiz : histoQuiz}
-          onDone={() => { setQuizPhase(false); setTaskDone(true); }}
-        />
+      {/* idle — action card */}
+      {idle && (
+        <div className="opd-card" style={{ position: "relative", zIndex: 5, maxWidth: 420, width: "88%", padding: "30px 28px", textAlign: "center", border: "3px solid var(--opd-line)" }}>
+          <h2 style={{ fontSize: 28, color: "var(--opd-purple)", marginBottom: 8 }}>{info.title}</h2>
+          <p style={{ color: "#6d6577", fontSize: 15, marginBottom: 24, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{info.desc}</p>
+          <button className="opd-btn btn-play" style={{ width: "auto", padding: "14px 34px", fontSize: 20, margin: "0 auto" }} onClick={startAction}>{info.action}</button>
+        </div>
       )}
 
-      {/* task phase — patient (not in histo) + dialogue + action / next */}
-      {!quizPhase && (
-        <>
-          {room !== "histo" && (
-            <div className="patient-enter" style={{ position: "fixed", bottom: "24vh", left: "50%", zIndex: 25 }}>
-              <ToothMascot type="incisor" size={160} />
-            </div>
-          )}
-          <DialogueBox speaker={room === "histo" ? null : patientName}>
-            {taskDone ? (room === "histo" ? "Slides reviewed. Where to next?" : "All done here, doctor. Where to next?") : info.intro}
-          </DialogueBox>
-          <div className="qpanel">
-            {taskDone ? (
-              <button className="qbar begin" onClick={complete}>Next ▸</button>
-            ) : (
-              <button className="qbar begin" onClick={startAction}>{info.action}</button>
-            )}
-          </div>
-        </>
-      )}
-
-      {/* clinical finding popup (purple game box) */}
-      {examined && (
-        <div style={overlay}>
-          <button style={closeBtn} title="Close" onClick={() => setExamined(false)}>×</button>
-          <div style={gamePanel}>
-            <div style={popTitle}>CLINICAL FINDING</div>
-            <img src={clinicalImg} alt="Clinical view" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ width: "100%", borderRadius: 14, border: "3px solid #fff" }} />
-            <div style={descBox}>{data.clinical_desc || "No clinical description available."}</div>
-            <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 34px", fontSize: 19 }} onClick={examineDone}>Done ▸</button>
-          </div>
+      {/* task done — next */}
+      {taskDone && (
+        <div className="opd-card" style={{ position: "relative", zIndex: 5, maxWidth: 380, width: "86%", padding: "30px 28px", textAlign: "center", border: "3px solid var(--opd-line)" }}>
+          <div style={{ fontSize: 40, color: "#16a37b" }}>✓</div>
+          <h2 style={{ fontSize: 24, color: "var(--opd-purple)", margin: "4px 0 20px" }}>Evidence collected</h2>
+          <button className="opd-btn btn-play" style={{ width: "auto", padding: "14px 34px", fontSize: 20, margin: "0 auto" }} onClick={complete}>Next ▸</button>
         </div>
       )}
 
@@ -223,32 +164,29 @@ export default function Room() {
           <button onClick={() => setXrayOpen(false)} title="Close" style={{ position: "fixed", top: 22, right: 22, width: 44, height: 44, borderRadius: 12, border: "none", background: "#fff", color: "var(--opd-purple)", fontSize: 22, cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,.25)" }}>×</button>
           <XrayJigsaw imgUrl={xrayImg} onSolved={() => setXraySolved(true)} />
           {xraySolved ? (
-            <button className="opd-btn btn-play" style={{ width: "auto", padding: "14px 36px", fontSize: 20 }} onClick={xrayDone}>Complete ▸</button>
+            <button className="opd-btn btn-play" style={{ width: "auto", padding: "14px 36px", fontSize: 20 }} onClick={xrayComplete}>Complete ▸</button>
           ) : (
             <div className="opd-hint">Tap a tilted piece to rotate it, then drag pieces onto the board.</div>
           )}
         </div>
       )}
 
-      {/* histo slide viewer popup (purple game box) */}
+      {/* histo viewer popup */}
       {histoOpen && (
-        <div style={overlay}>
-          <button style={closeBtn} title="Close" onClick={() => setHistoOpen(false)}>×</button>
-          <div style={gamePanel}>
-            <div style={popTitle}>MICROSCOPE</div>
-            <HistoViewer imgUrl={histoImg} />
-            <div style={descBox}>
-              <span style={{ fontSize: 11, letterSpacing: 1, color: "#ffd9a8" }}>HISTOPATHOLOGY</span>
-              <div style={{ marginTop: 6 }}>{data.histo_desc || "No histopathology description available."}</div>
-            </div>
-            <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 34px", fontSize: 19 }} onClick={histoDone}>Done ▸</button>
-          </div>
+        <div style={{ position: "fixed", inset: 0, zIndex: 60, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, background: "rgba(40,28,55,.6)", backdropFilter: "blur(3px)", padding: 16 }}>
+          <button onClick={() => setHistoOpen(false)} title="Close" style={{ position: "fixed", top: 22, right: 22, width: 44, height: 44, borderRadius: 12, border: "none", background: "#fff", color: "var(--opd-purple)", fontSize: 22, cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,.25)" }}>×</button>
+          <div style={{ color: "#fff", fontSize: 22, letterSpacing: 1 }}>MICROSCOPE</div>
+          <HistoViewer imgUrl={histoImg} />
+          <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 34px", fontSize: 19 }} onClick={histoComplete}>Done ▸</button>
         </div>
       )}
 
-      {/* Mode B — finding paper that flies into the evidence log */}
+      {/* quiz */}
+      {quizPhase && <Quiz questions={room === "xray" ? xrayQuiz : histoQuiz} onDone={quizDone} />}
+
+      {/* finding paper → flies into evidence */}
       {paper && (
-        <div style={overlay}>
+        <div style={{ position: "fixed", inset: 0, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(40,28,55,.6)", backdropFilter: "blur(3px)", padding: 16 }}>
           <div
             className={flying ? "paper-fly" : ""}
             onAnimationEnd={() => { if (flying) { setPaper(null); setFlying(false); setTaskDone(true); } }}
@@ -260,7 +198,7 @@ export default function Room() {
             </div>
             <div style={{ padding: 18, overflowY: "auto" }}>
               {paper.img && <img src={paper.img} alt={paper.label} onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ width: "100%", borderRadius: 10, marginBottom: 12, border: "1px solid var(--opd-line)" }} />}
-              <p style={{ color: "#5a4a66", fontSize: 14, lineHeight: 1.55, textAlign: "left" }}>{paper.text || "—"}</p>
+              <p style={{ color: "#5a4a66", fontSize: 14, lineHeight: 1.55, textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{paper.text || "—"}</p>
             </div>
             {!flying && (
               <div style={{ padding: "0 18px 18px", textAlign: "center" }}>
@@ -272,10 +210,20 @@ export default function Room() {
       )}
 
       {/* case file */}
-      <Modal open={modal === "case"} onClose={() => setModal(null)} title={`Case ${id}`} size="md">
-        <div style={{ textAlign: "left" }}>
-          <b>{[data.patient_name, data.patient_age, data.patient_gender].filter(Boolean).join(" · ")}</b>
-          <p style={{ marginTop: 8 }}>Chief complaint: {data.chief_complaint || "—"}</p>
+      <Modal open={modal === "case"} onClose={() => setModal(null)} title="CASE FILE" size="md">
+        <div style={{ textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "2px solid var(--opd-line)", paddingBottom: 8, marginBottom: 10 }}>
+            <b style={{ color: "var(--opd-purple)" }}>{data.patient_name || "Patient"}</b>
+            <span style={{ color: "#8a7a98" }}>{[data.patient_age, data.patient_gender].filter(Boolean).join(" · ")}</span>
+          </div>
+          <div style={{ fontSize: 12, letterSpacing: 1, color: "var(--opd-purple)", marginBottom: 4 }}>CHIEF COMPLAINT</div>
+          <div style={{ marginBottom: 12 }}>{data.chief_complaint || "—"}</div>
+          {history.length > 0 && (
+            <>
+              <div style={{ fontSize: 12, letterSpacing: 1, color: "var(--opd-purple)", marginBottom: 4 }}>HISTORY</div>
+              <ul style={{ margin: 0, paddingLeft: 18 }}>{history.map((h, i) => <li key={i} style={{ marginBottom: 4 }}>{h.answer || h.question}</li>)}</ul>
+            </>
+          )}
         </div>
       </Modal>
 
