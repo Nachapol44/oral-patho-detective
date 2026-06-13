@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import ToothMascot from "@/components/ui/ToothMascot";
 
 export default function LoginPage() {
   const { signIn, signUp, user, loading } = useAuth();
@@ -20,104 +21,116 @@ export default function LoginPage() {
 
   async function submit() {
     if (!studentId || password.length < 6) {
-      setMsg("กรุณากรอกรหัสนักศึกษาและรหัสผ่าน (อย่างน้อย 6 ตัวอักษร)");
+      setMsg("Enter your student ID and a password (at least 6 characters).");
       return;
     }
     setBusy(true);
     setMsg("");
     setOk("");
 
-    const formattedEmail = studentId.includes("@") 
-      ? studentId 
+    const formattedEmail = studentId.includes("@")
+      ? studentId
       : `${studentId}@student.chula.ac.th`;
 
     const fn = mode === "login" ? signIn : signUp;
     const { error, needsConfirm } = await fn(formattedEmail, password);
-    
+
     setBusy(false);
-    
+
     if (error) {
-      setMsg(error.message || "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
+      setMsg(error.message || "Something went wrong. Please try again.");
       return;
     }
-    
     if (needsConfirm) {
-      setOk("สมัครสมาชิกสำเร็จ!");
+      setOk("Account created! Please check your email to confirm, then log in.");
       return;
     }
-    
     router.replace("/");
   }
 
   return (
-    // 🎨 [1] ปรับพื้นหลังเป็นสีฟ้าพาสเทล #89CFF0 (ผ่านสไตล์ inline เพื่อความชัวร์ของค่าสี)
-    <main 
-      className="grid min-h-screen place-items-center px-4" 
-      style={{ backgroundColor: "#89CFF0" }}
-    >
-      {/* ⬜️ [2] ปรับกล่องเป็นสีขาวสะอาด (bg-white) และขอบเส้นเดี่ยวสีดำเข้มชัดเจน (border-2 border-black) */}
-      <div className="w-full max-w-sm rounded-2xl border-2 border-black bg-white p-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-        
-        <div className="mb-6 text-center">
-          {/* ⚕️ ปรับแต่งไอคอนให้ตัดกับขอบดำแบบเท่ๆ */}
-          <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-xl border-2 border-black bg-purple text-xl text-white font-bold">
-            ⚕
-          </span>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">
-            Oral Patho <span className="text-purple">Detective</span>
-          </h1>
-          <p className="mt-1.5 text-xs font-medium text-slate-500">
-            {mode === "login" ? "กรุณาเข้าสู่ระบบเพื่อเริ่มสืบคดี" : "ลงทะเบียนรหัสนักศึกษาใหม่"}
+    <main className="opd" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 20 }}>
+      <div className="teeth-bg" />
+
+      <div className="opd-card" style={{ width: "100%", maxWidth: 380, padding: 32 }}>
+        <div style={{ textAlign: "center", marginBottom: 22 }}>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}>
+            <ToothMascot type="incisor" size={70} />
+          </div>
+          <div style={{ fontSize: 26, color: "var(--opd-purple)", lineHeight: 1 }}>
+            ORAL PATHO DETECTIVE
+          </div>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "#9a8aa6", fontSize: 13, marginTop: 8 }}>
+            {mode === "login" ? "Log in to start investigating" : "Register a new student account"}
           </p>
         </div>
 
-        <>
-          {/* ช่องกรอกรหัสนักศึกษา */}
-          <label className="mb-1 block font-semibold text-slate-800 text-sm">รหัสนักศึกษา</label>
-          <input
-            type="text"
-            value={studentId}
-            onChange={(e) => setStudentId(e.target.value)}
-            placeholder="เช่น 6510123"
-            className="mb-4 w-full rounded-lg border-2 border-black bg-white px-3 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:bg-slate-50 focus:ring-2 focus:ring-purple/20"
-          />
-          
-          {/* ช่องกรอกรหัสผ่าน */}
-          <label className="mb-1 block font-semibold text-slate-800 text-sm">รหัสผ่าน</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && submit()}
-            placeholder="อย่างน้อย 6 ตัวอักษร"
-            className="mb-5 w-full rounded-lg border-2 border-black bg-white px-3 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:bg-slate-50 focus:ring-2 focus:ring-purple/20"
-          />
+        <label style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#6d6577", display: "block", marginBottom: 6 }}>
+          Student ID
+        </label>
+        <input
+          type="text"
+          value={studentId}
+          onChange={(e) => setStudentId(e.target.value)}
+          placeholder="e.g. 6510123"
+          className="opd-input"
+          style={{ marginBottom: 14 }}
+        />
 
-          {/* กล่องข้อความแจ้งเตือนสถานะ */}
-          {msg && <p className="mb-4 text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-lg">⚠ {msg}</p>}
-          {ok && <p className="mb-4 text-sm font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg">✓ {ok}</p>}
+        <label style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#6d6577", display: "block", marginBottom: 6 }}>
+          Password
+        </label>
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && submit()}
+          placeholder="At least 6 characters"
+          className="opd-input"
+          style={{ marginBottom: 18 }}
+        />
 
-          {/* ปุ่มหลัก - เพิ่มขอบดำให้เข้าเซ็ตกับกล่อง */}
-          <button
-            onClick={submit}
-            disabled={busy}
-            className="w-full rounded-lg border-2 border-black bg-purple py-3 font-bold text-white transition hover:translate-y-[-1px] active:translate-y-[1px] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
-          >
-            {busy ? "กำลังดำเนินการ…" : mode === "login" ? "เข้าสู่ระบบ" : "สมัครสมาชิก"}
-          </button>
+        {msg && (
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#b91c4b", background: "#fdeef2", border: "1px solid #f6c9d6", padding: 10, borderRadius: 10, marginBottom: 14 }}>
+            ⚠ {msg}
+          </p>
+        )}
+        {ok && (
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#15803d", background: "#eafaf0", border: "1px solid #bfe8cf", padding: 10, borderRadius: 10, marginBottom: 14 }}>
+            ✓ {ok}
+          </p>
+        )}
 
-          {/* ปุ่มสลับโหมด ล็อกอิน / สมัครสมาชิก */}
-          <button
-            onClick={() => {
-              setMode(mode === "login" ? "register" : "login");
-              setMsg("");
-              setOk("");
-            }}
-            className="mt-5 w-full text-center text-xs font-bold text-slate-500 underline decoration-2 underline-offset-4 transition hover:text-black"
-          >
-            {mode === "login" ? "ยังไม่มีบัญชี? สมัครสมาชิกนักศึกษา" : "มีบัญชีอยู่แล้ว? กลับไปหน้าเข้าสู่ระบบ"}
-          </button>
-        </>
+        <button
+          onClick={submit}
+          disabled={busy}
+          className="opd-btn btn-play"
+          style={{ fontSize: 18, padding: 14, opacity: busy ? 0.7 : 1 }}
+        >
+          {busy ? "Please wait…" : mode === "login" ? "Log In" : "Sign Up"}
+        </button>
+
+        <button
+          onClick={() => {
+            setMode(mode === "login" ? "register" : "login");
+            setMsg("");
+            setOk("");
+          }}
+          style={{
+            marginTop: 16,
+            width: "100%",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            fontFamily: "'IBM Plex Sans Thai',sans-serif",
+            fontSize: 13,
+            color: "#9a8aa6",
+            textDecoration: "underline",
+            textUnderlineOffset: 3,
+          }}
+        >
+          {mode === "login" ? "No account yet? Register here" : "Already have an account? Log in"}
+        </button>
       </div>
     </main>
   );
