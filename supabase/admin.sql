@@ -1,0 +1,210 @@
+-- ============================================================================
+-- Oral Patho Detective — Admin backend (uses profiles.role)
+-- Run ONCE in Supabase SQL Editor (top to bottom).
+-- Adds a `role` column to profiles (default 'User'), an is_admin() helper, a
+-- trigger that stops users from escalating their own role, and RLS so ONLY
+-- admins can write cases / images / other users' roles. Reads stay public.
+-- ============================================================================
+
+-- 1) role + avatar columns on the existing profiles table --------------------
+alter table public.profiles add column if not exists role text not null default 'User';
+alter table public.profiles add column if not exists avatar text;
+
+-- 2) admin check (SECURITY DEFINER → bypasses RLS, no recursion) --------------
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+stable
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and lower(role) = 'admin'
+  );
+$$;
+grant execute on function public.is_admin() to anon, authenticated;
+
+-- editor OR admin → may build/edit cases & upload images (but not manage roles)
+create or replace function public.is_editor()
+returns boolean
+language sql
+security definer
+stable
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and lower(role) in ('admin', 'editor')
+  );
+$$;
+grant execute on function public.is_editor() to anon, authenticated;
+
+-- 3) prevent non-admins from changing role (self-escalation guard) -----------
+create or replace function public.protect_profile_role()
+returns trigger
+language plpgsql
+security definer
+as $$
+begin
+  -- only restrict real signed-in end-users; privileged contexts (SQL editor /
+  -- service role, where auth.uid() is null) and admins may set roles freely
+  if auth.uid() is not null and not public.is_admin() then
+    if tg_op = 'INSERT' then
+      new.role := 'User';            -- new accounts are always plain users
+    else
+      new.role := old.role;          -- users cannot change their own role
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_protect_profile_role on public.profiles;
+create trigger trg_protect_profile_role
+  before insert or update on public.profiles
+  for each row execute function public.protect_profile_role();
+
+-- 4) profiles RLS: public read, self-or-admin write --------------------------
+alter table public.profiles enable row level security;
+
+drop policy if exists "profiles public read" on public.profiles;
+create policy "profiles public read" on public.profiles
+  for select to anon, authenticated using (true);
+
+drop policy if exists "profiles self insert" on public.profiles;
+create policy "profiles self insert" on public.profiles
+  for insert to authenticated with check (id = auth.uid() or public.is_admin());
+
+drop policy if exists "profiles self or admin update" on public.profiles;
+create policy "profiles self or admin update" on public.profiles
+  for update to authenticated using (id = auth.uid() or public.is_admin()) with check (id = auth.uid() or public.is_admin());
+
+-- 5) cases: public read, admin-only write ------------------------------------
+-- histo_crossword : crossword puzzle that unlocks the histology slide (per case)
+alter table public.cases add column if not exists histo_crossword jsonb;
+
+alter table public.cases enable row level security;
+
+drop policy if exists "cases public read" on public.cases;
+create policy "cases public read" on public.cases
+  for select to anon, authenticated using (true);
+
+drop policy if exists "cases admin insert" on public.cases;
+create policy "cases admin insert" on public.cases
+  for insert to authenticated with check (public.is_editor());
+
+drop policy if exists "cases admin update" on public.cases;
+create policy "cases admin update" on public.cases
+  for update to authenticated using (public.is_editor()) with check (public.is_editor());
+
+drop policy if exists "cases admin delete" on public.cases;
+create policy "cases admin delete" on public.cases
+  for delete to authenticated using (public.is_editor());
+
+-- 6) storage (bucket 'image'): public read, editor/admin write ---------------
+drop policy if exists "image public read" on storage.objects;
+create policy "image public read" on storage.objects
+  for select to anon, authenticated using (bucket_id = 'image');
+
+drop policy if exists "image admin write" on storage.objects;
+create policy "image admin write" on storage.objects
+  for all to authenticated
+  using (bucket_id = 'image' and public.is_editor())
+  with check (bucket_id = 'image' and public.is_editor());
+
+-- any signed-in user may upload/replace THEIR OWN profile picture at avatar/<uid>.png
+drop policy if exists "avatar self write" on storage.objects;
+create policy "avatar self write" on storage.objects
+  for all to authenticated
+  using (bucket_id = 'image' and name = 'avatar/' || auth.uid()::text || '.png')
+  with check (bucket_id = 'image' and name = 'avatar/' || auth.uid()::text || '.png');
+
+-- 6b) progress bookkeeping columns --------------------------------------------
+-- suspicious  : anti-cheat flag (tab/app switch during the exam) — y/n
+-- updated_at  : last write time (the app sets this on every save)
+-- time        : seconds the player took to finish the case (for the leaderboard)
+alter table public.student_progress add column if not exists suspicious boolean not null default false;
+alter table public.student_progress add column if not exists updated_at timestamptz not null default now();
+alter table public.student_progress add column if not exists "time" integer;
+
+-- 6c) student_progress writes — let each player save THEIR OWN progress --------
+alter table public.student_progress enable row level security;
+
+drop policy if exists "progress read all" on public.student_progress;
+create policy "progress read all" on public.student_progress
+  for select to anon, authenticated using (true);
+
+drop policy if exists "progress self insert" on public.student_progress;
+create policy "progress self insert" on public.student_progress
+  for insert to authenticated with check (user_id = auth.uid());
+
+drop policy if exists "progress self update" on public.student_progress;
+create policy "progress self update" on public.student_progress
+  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- admins may delete any progress rows (used by the admin Statistics page to clear test data)
+drop policy if exists "progress admin delete" on public.student_progress;
+create policy "progress admin delete" on public.student_progress
+  for delete to authenticated using (public.is_admin());
+
+-- 6d) Trash — soft-delete recovery for cases & progress (admin only) ----------
+create table if not exists public.trash (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null,                 -- 'case' | 'progress'
+  label text,                         -- human-readable description
+  payload jsonb not null,             -- full snapshot used to restore
+  deleted_by uuid,
+  deleted_at timestamptz not null default now()
+);
+alter table public.trash enable row level security;
+drop policy if exists "trash admin all" on public.trash;
+create policy "trash admin all" on public.trash
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- admins may insert/update progress rows (needed to RESTORE trashed progress)
+drop policy if exists "progress admin insert all" on public.student_progress;
+create policy "progress admin insert all" on public.student_progress
+  for insert to authenticated with check (public.is_admin());
+drop policy if exists "progress admin update all" on public.student_progress;
+create policy "progress admin update all" on public.student_progress
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 6e) stage ordering & visibility --------------------------------------------
+alter table public.cases add column if not exists sort_order int;
+alter table public.cases add column if not exists published boolean not null default true;
+update public.cases set sort_order = id where sort_order is null;
+
+-- 6f) scoring config (single row) — admin-editable weights & star thresholds --
+create table if not exists public.game_config (
+  id int primary key default 1,
+  dx_with_tx int not null default 50,   -- diagnosis points when a treatment quiz exists
+  dx_no_tx   int not null default 70,   -- diagnosis points when there's no treatment quiz
+  tx_max     int not null default 30,   -- max treatment-quiz points
+  time_with_tx int not null default 20, -- time-bonus cap when a treatment quiz exists
+  time_no_tx   int not null default 30, -- time-bonus cap when there's no treatment quiz
+  star1 int not null default 40, star2 int not null default 60, star3 int not null default 80,
+  updated_at timestamptz not null default now(),
+  constraint game_config_singleton check (id = 1)
+);
+insert into public.game_config (id) values (1) on conflict (id) do nothing;
+alter table public.game_config enable row level security;
+drop policy if exists "config read" on public.game_config;
+create policy "config read" on public.game_config for select to anon, authenticated using (true);
+drop policy if exists "config admin write" on public.game_config;
+create policy "config admin write" on public.game_config for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 6g) admin audit log ---------------------------------------------------------
+create table if not exists public.admin_audit (
+  id uuid primary key default gen_random_uuid(),
+  actor uuid, actor_name text,
+  action text not null, target text, detail jsonb,
+  at timestamptz not null default now()
+);
+alter table public.admin_audit enable row level security;
+drop policy if exists "audit admin read" on public.admin_audit;
+create policy "audit admin read" on public.admin_audit for select to authenticated using (public.is_admin());
+drop policy if exists "audit admin insert" on public.admin_audit;
+create policy "audit admin insert" on public.admin_audit for insert to authenticated with check (public.is_admin());
+
+-- 7) make yourself the first admin (edit the email if needed) ----------------
+update public.profiles set role = 'admin'
+where id in (select id from auth.users where email = '6730130721@student.chula.ac.th');

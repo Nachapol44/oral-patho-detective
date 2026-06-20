@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Background patterns</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Fredoka',sans-serif;color:#163a5c;background:#eef6fb;padding:28px 20px 70px}
+  h1{text-align:center;font-size:28px}
+  .sub{text-align:center;color:#5b7088;font-size:14px;margin:4px 0 24px;font-family:'IBM Plex Mono'}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;max-width:1000px;margin:0 auto}
+  .tile{height:200px;border-radius:16px;border:3px solid #fff;box-shadow:0 10px 26px rgba(22,58,92,.12),0 0 0 1px #cfe6f5;position:relative;overflow:hidden}
+  .name{position:absolute;left:12px;bottom:12px;background:#fff;border:1px solid #cfe6f5;border-radius:20px;padding:5px 12px;font-family:'IBM Plex Mono';font-size:12px;color:#1f5fa8}
+  .sky{background:radial-gradient(120% 90% at 50% 0%,#dff3fc,#eef6fb 60%)}
+
+  .p-dots{background-image:radial-gradient(rgba(47,134,214,.10) 1.4px,transparent 1.4px);background-size:22px 22px}
+  .p-grid{background-image:linear-gradient(#dcecf8 1px,transparent 1px),linear-gradient(90deg,#dcecf8 1px,transparent 1px);background-size:26px 26px}
+  .p-tooth{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='86' height='86' viewBox='0 0 86 86'%3E%3Cpath d='M43 16 C32 16 25 23 25 34 C25 47 28 60 33 72 C35 78 40 79 42 72 C43 67 43 58 43 58 C43 58 43 67 44 72 C46 79 51 78 53 72 C58 60 61 47 61 34 C61 23 54 16 43 16 Z' fill='none' stroke='%23b6d7ef' stroke-width='2.4'/%3E%3C/svg%3E");background-size:74px 74px}
+  .p-tools{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23b6d7ef' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='30' cy='24' r='9'/%3E%3Cpath d='M34 32 L54 74'/%3E%3Cpath d='M64 22 L44 62 Q42 70 50 68'/%3E%3C/g%3E%3C/svg%3E");background-size:84px 84px}
+  .p-mag{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23b6d7ef' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='14'/%3E%3Cpath d='M43 43 L58 58'/%3E%3C/g%3E%3C/svg%3E");background-size:72px 72px}
+  .p-print{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23b6d7ef' stroke-width='2'%3E%3Cpath d='M40 22 a18 18 0 0 1 18 18'/%3E%3Cpath d='M40 30 a12 12 0 0 1 12 12'/%3E%3Cpath d='M40 38 a6 6 0 0 1 6 6'/%3E%3C/g%3E%3C/svg%3E");background-size:74px 74px}
+  .p-mix{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23b6d7ef' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='26' cy='26' r='11'/%3E%3Cpath d='M35 35 L46 46'/%3E%3Cpath d='M82 70 C75 70 70 75 70 83 C70 92 72 100 76 108 C78 112 81 112 82 108 C83 104 83 99 83 99 C83 99 83 104 84 108 C85 112 88 112 90 108 C94 100 96 92 96 83 C96 75 91 70 84 70 Z'/%3E%3C/g%3E%3C/svg%3E");background-size:104px 104px}
+</style>
+</head>
+<body>
+  <h1>BACKGROUND PATTERNS</h1>
+  <div class="sub">บนพื้นฟ้าไล่เฉด · เลือกลายที่ชอบ</div>
+  <div class="grid">
+    <div class="tile sky p-dots"><span class="name">1 · Dots (ปัจจุบัน)</span></div>
+    <div class="tile sky p-tooth"><span class="name">2 · Tooth (สมจริง)</span></div>
+    <div class="tile sky p-tools"><span class="name">3 · Dental tools</span></div>
+    <div class="tile sky p-mag"><span class="name">4 · Magnifier</span></div>
+    <div class="tile sky p-print"><span class="name">5 · Fingerprint</span></div>
+    <div class="tile sky p-mix"><span class="name">6 · Magnifier + Tooth</span></div>
+    <div class="tile sky p-grid"><span class="name">7 · Blueprint grid</span></div>
+  </div>
+</body>
+</html>

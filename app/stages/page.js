@@ -74,6 +74,7 @@ export default function Stages() {
   const router = useRouter();
   const [cases, setCases] = useState(null);
   const [scores, setScores] = useState({}); // { case_id: bestScore }
+  const [ranks, setRanks] = useState({});   // { case_id: myRankForThatCase }
   const [played, setPlayed] = useState(new Set()); // case_ids with a progress record
 
   useEffect(() => {
@@ -87,25 +88,48 @@ export default function Stages() {
     (async () => {
       const { data: caseRows } = await supabase
         .from("cases")
-        .select("id, name")
+        .select("id, name, sort_order, published")
+        .gt("id", 0)
+        .eq("published", true)
+        .order("sort_order", { ascending: true, nullsFirst: false })
         .order("id", { ascending: true });
 
-      const { data: progRows } = await supabase
-        .from("student_progress")
-        .select("case_id, score")
-        .eq("user_id", user.id);
+      // every player's rows (real cases only) → my best score + my rank per case
+      const [{ data: progRows }, { data: profRows }] = await Promise.all([
+        supabase.from("student_progress").select("case_id, user_id, score").gt("case_id", 0),
+        supabase.from("profiles").select("id, role"),
+      ]);
 
       if (!alive) return;
 
-      const map = {};
-      const playedSet = new Set();
+      // ranks count only students (role "User") — exclude admins / editors
+      const blocked = new Set();
+      (profRows || []).forEach((p) => { if (["admin", "editor"].includes((p.role || "").toLowerCase())) blocked.add(p.id); });
+
+      // best score per (case, user)
+      const bestByCase = {}; // { case_id: { user_id: bestScore } }
       (progRows || []).forEach((p) => {
-        playedSet.add(p.case_id);
-        const prev = map[p.case_id];
-        if (prev == null || p.score > prev) map[p.case_id] = p.score;
+        if (blocked.has(p.user_id) && p.user_id !== user.id) return; // keep my own row so I still see my record
+        const c = (bestByCase[p.case_id] ||= {});
+        const s = Number(p.score) || 0;
+        if (c[p.user_id] == null || s > c[p.user_id]) c[p.user_id] = s;
+      });
+
+      const map = {};
+      const rankMap = {};
+      const playedSet = new Set();
+      (caseRows || []).forEach((c) => {
+        const per = bestByCase[c.id] || {};
+        if (per[user.id] != null) {
+          playedSet.add(c.id);
+          const mine = per[user.id];
+          map[c.id] = mine;
+          rankMap[c.id] = Object.values(per).filter((v) => v > mine).length + 1;
+        }
       });
 
       setScores(map);
+      setRanks(rankMap);
       setPlayed(playedSet);
       setCases(caseRows || []);
     })();
@@ -129,6 +153,7 @@ export default function Stages() {
 
   return (
     <main className="opd" style={{ minHeight: "100vh", position: "relative" }}>
+      <div className="teeth-bg" />
       <StarDefs />
 
       {/* top bar — Home */}
@@ -177,26 +202,45 @@ export default function Stages() {
                   {unlocked ? c.id : <LockIcon />}
                 </div>
                 <Stars n={unlocked ? starsFromScore(scores[c.id]) : 0} />
-                <div
-                  style={{
-                    fontSize: 14,
-                    fontFamily: "'IBM Plex Sans Thai',sans-serif",
-                    color: unlocked ? "#6d6577" : "#b9a6c7",
-                    textAlign: "center",
-                  }}
-                >
-                  {unlocked ? c.name || `Case ${c.id}` : "Locked"}
-                </div>
+                {played.has(c.id) ? (
+                  /* completed → best record chip (same look as the result screen): #rank · pts */
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "6px 14px", borderRadius: 20, background: "#fff", border: "1px solid var(--opd-line)", boxShadow: "0 4px 10px rgba(31,95,168,.12)" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-purple)", fontSize: 14 }}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
+                      #{ranks[c.id] ?? "—"}
+                    </span>
+                    <span style={{ width: 1, height: 14, background: "var(--opd-line)" }} />
+                    <span style={{ color: "var(--opd-amber-d)", fontSize: 14 }}>{(scores[c.id] || 0).toLocaleString()} pts</span>
+                  </div>
+                ) : c.id === currentId ? (
+                  /* the case to play next */
+                  <div className="stage-cur">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                    PLAY NOW
+                  </div>
+                ) : !unlocked ? (
+                  /* locked → keep the word, as before */
+                  <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "#b9a6c7" }}>Locked</div>
+                ) : (
+                  <div style={{ height: 30 }} />
+                )}
               </div>
             );
 
-            return unlocked ? (
-              <Link key={c.id} href={`/play/${c.id}`} style={{ textDecoration: "none" }}>
-                {node}
-              </Link>
-            ) : (
-              <div key={c.id} style={{ cursor: "not-allowed" }}>
-                {node}
+            return (
+              <div key={c.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                {unlocked ? (
+                  <Link href={`/play/${c.id}`} style={{ textDecoration: "none" }}>{node}</Link>
+                ) : (
+                  <div style={{ cursor: "not-allowed" }}>{node}</div>
+                )}
+                {unlocked && (
+                  <Link href={`/leaderboard?case=${c.id}`} title="Case leaderboard"
+                    style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none", fontSize: 13, color: "var(--opd-purple)", background: "#fff", border: "2px solid var(--opd-line)", borderRadius: 20, padding: "5px 12px", boxShadow: "0 3px 8px rgba(31,95,168,.12)" }}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
+                    Ranking
+                  </Link>
+                )}
               </div>
             );
           })}

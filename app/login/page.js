@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import ToothMascot from "@/components/ui/ToothMascot";
 
 export default function LoginPage() {
   const { signIn, signUp, user, loading } = useAuth();
@@ -55,7 +54,9 @@ export default function LoginPage() {
       <div className="opd-card" style={{ width: "100%", maxWidth: 380, padding: 32 }}>
         <div style={{ textAlign: "center", marginBottom: 22 }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}>
-            <ToothMascot type="incisor" size={70} />
+            <span style={{ width: 72, height: 72, borderRadius: "50%", background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(47,134,214,.4)" }}>
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
+            </span>
           </div>
           <div style={{ fontSize: 26, color: "var(--opd-purple)", lineHeight: 1 }}>
             ORAL PATHO DETECTIVE

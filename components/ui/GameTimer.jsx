@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-// Countdown shared across clinic & rooms via sessionStorage deadline.
-// When it hits 0 → force the diagnosis page.
-export default function GameTimer({ id, active = true, minutes = 6 }) {
+// Countdown shared across the dental room & sub-rooms via a sessionStorage deadline.
+// ≤ 3:00 → amber, ≤ 1:30 → red (+pulse +warning box). At 0 → force the diagnosis.
+export default function GameTimer({ id, active = true, minutes = 6, onTimeUp }) {
   const router = useRouter();
   const [left, setLeft] = useState(minutes * 60);
 
@@ -22,26 +22,38 @@ export default function GameTimer({ id, active = true, minutes = 6 }) {
       setLeft(rem);
       if (rem <= 0) {
         clearInterval(iv);
-        router.replace(`/play/${id}/diagnosis`);
+        try { sessionStorage.setItem(`opd:${id}:timeup`, "1"); } catch {}
+        if (onTimeUp) onTimeUp(); else router.replace(`/play/${id}/diagnosis`);
       }
     };
     tick();
     iv = setInterval(tick, 1000);
     return () => clearInterval(iv);
-  }, [active, id, minutes, router]);
+  }, [active, id, minutes, router, onTimeUp]);
 
   const mm = Math.floor(left / 60);
   const ss = String(left % 60).padStart(2, "0");
-  const low = left <= 60;
-  const color = low ? "#e0356b" : "var(--opd-purple)";
+  const danger = left <= 90;            // ≤ 1:30
+  const warn = left <= 180;             // ≤ 3:00
+  const color = danger ? "#e0356b" : warn ? "var(--opd-amber-d)" : "var(--opd-purple)";
+  const showWarn = active && warn && left > 0;
+  const warnText = danger ? "Hurry — time's almost up!" : "Time is running low!";
 
   return (
-    <div className="hud-score" style={{ gap: 9, animation: low ? "opd-pulse 1s ease-in-out infinite" : "none" }}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="13" r="8" />
-        <path d="M12 9v4l2.5 2M9 2h6" />
-      </svg>
-      <span className="num" style={{ color, fontVariantNumeric: "tabular-nums" }}>{mm}:{ss}</span>
+    <div style={{ position: "relative", display: "inline-flex" }}>
+      {showWarn && (
+        <div style={{ position: "absolute", bottom: "calc(100% + 12px)", left: "50%", whiteSpace: "nowrap", background: "#fff", border: `2px solid ${color}`, color, fontSize: 13, padding: "6px 14px", borderRadius: 16, boxShadow: "0 6px 16px rgba(0,0,0,.16)", animation: "bubble-bob 1.1s ease-in-out infinite" }}>
+          ⏳ {warnText}
+          <span style={{ position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)", width: 0, height: 0, borderLeft: "7px solid transparent", borderRight: "7px solid transparent", borderTop: `8px solid ${color}` }} />
+        </div>
+      )}
+      <div className="hud-score" style={{ gap: 9, borderColor: warn ? color : "var(--opd-line)", animation: danger ? "opd-pulse 1s ease-in-out infinite" : "none" }}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="13" r="8" />
+          <path d="M12 9v4l2.5 2M9 2h6" />
+        </svg>
+        <span className="num" style={{ color, fontVariantNumeric: "tabular-nums", display: "inline-block", width: "2.5em", textAlign: "center" }}>{mm}:{ss}</span>
+      </div>
     </div>
   );
 }

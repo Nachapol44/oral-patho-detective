@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Modal from "@/components/ui/Modal";
-import ToothMascot from "@/components/ui/ToothMascot";
 
 // Reusable Evidence Log popup — reads collected data from sessionStorage.
 export default function EvidenceLog({ id, open, onClose }) {
@@ -51,10 +50,7 @@ export default function EvidenceLog({ id, open, onClose }) {
                 <span style={{ fontSize: 11, letterSpacing: 1, color: "var(--opd-purple)", background: "#f1e3fa", padding: "3px 9px", borderRadius: 20 }}>HISTORY</span>
               </div>
               <div style={{ color: "var(--opd-ink)", fontSize: 15, marginBottom: 9 }}>{a.question}</div>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 9 }}>
-                <ToothMascot type="incisor" size={30} />
-                <div style={{ background: "#f4ecfa", borderRadius: "4px 14px 14px 14px", padding: "8px 12px", color: "#5a4a66", fontSize: 14, lineHeight: 1.45, flex: 1 }}>{a.answer}</div>
-              </div>
+              <div style={{ background: "#eef6fb", borderRadius: 10, padding: "8px 12px", color: "#4a5d72", fontSize: 14, lineHeight: 1.45 }}>{a.answer}</div>
             </div>
           ))}
         </div>
