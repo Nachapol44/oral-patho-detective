@@ -8,11 +8,12 @@ import CrosswordPuzzle from "./CrosswordPuzzle";
 //   firstStep : opened as the step before the histo quiz (Skip → quiz)
 //   allowSkip : false in the tutorial → must solve all words to continue
 //   onContinue: proceed to the quiz (first-step only); onClose: just close (later opens)
-export default function CrosswordOverlay({ open, onClose, onContinue, id, data, isTutorial = false, firstStep = false, allowSkip = true, onPoints, onChange }) {
+export default function CrosswordOverlay({ open, onClose, onContinue, id, data, isTutorial = false, firstStep = false, allowSkip = true, wordPts = 0, onPoints, onChange }) {
   const [allDone, setAllDone] = useState(false);
   if (!open || !data || !Array.isArray(data.entries) || !data.entries.length) return null;
 
   const gated = firstStep && !allowSkip;   // tutorial: no skipping
+  const per = wordPts || (15 / data.entries.length); // points per word
   const initSolved = (() => { try { return JSON.parse(sessionStorage.getItem(`opd:${id}:cwsolved`) || "[]"); } catch { return []; } })();
 
   function addPoints(n) {
@@ -20,19 +21,19 @@ export default function CrosswordOverlay({ open, onClose, onContinue, id, data, 
   }
   function handleWord(arr) {
     try { sessionStorage.setItem(`opd:${id}:cwsolved`, JSON.stringify(arr)); } catch {}
-    addPoints(10);
+    addPoints(per);
     if (onChange) onChange();
   }
   function handleAll() {
-    addPoints(20); setAllDone(true); if (onChange) onChange();
+    setAllDone(true); if (onChange) onChange();
     if (firstStep && onContinue) setTimeout(() => onContinue(), 1700); // celebrate, then into the quiz
   }
 
   const desc = gated
     ? "Let's learn the crossword — solve every word to continue. (In real cases you can Skip this and come back from Quests.)"
     : firstStep
-      ? "Solve any words for +10 each, or Skip straight to the quiz. You can finish it later from Quests."
-      : "Bonus puzzle — solve any words for +10 each. Finish it anytime; close when you're done.";
+      ? "Solve words for points, or Skip straight to the quiz. You can finish it later from Quests."
+      : "Bonus puzzle — solve words for points. Finish it anytime; close when you're done.";
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(8,28,52,.62)", backdropFilter: "blur(3px)", overflowY: "auto", display: "flex", padding: "24px 12px", animation: "opd-fade .25s ease both" }}>
@@ -52,7 +53,7 @@ export default function CrosswordOverlay({ open, onClose, onContinue, id, data, 
         {allDone && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 9, background: "#e9faf0", border: "2px solid #2bd67b", color: "#15803d", borderRadius: 12, padding: "10px 14px", marginBottom: 16, fontSize: 16, animation: "opd-pop .25s ease-out both" }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
-            <b>All solved! +20 bonus</b>
+            <b>All words solved!</b>
           </div>
         )}
 

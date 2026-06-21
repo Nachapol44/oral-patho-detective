@@ -589,6 +589,18 @@ body {
 /* gentle sideways nudge for an attention hint bubble */
 @keyframes hint-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
 
+/* floating "+N" coin-gain pop */
+.coin-pop {
+  position: absolute; top: -8px; right: 16px; font-size: 19px; font-weight: 700;
+  color: var(--opd-amber-d); text-shadow: 0 2px 4px rgba(255,255,255,.8); pointer-events: none;
+  animation: coin-pop 0.9s ease-out forwards;
+}
+@keyframes coin-pop {
+  0% { opacity: 0; transform: translateY(2px) scale(0.8); }
+  25% { opacity: 1; transform: translateY(-6px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-32px) scale(1); }
+}
+
 /* "lure" pulse — bobs up & emits an amber ring to draw the eye to a button */
 .zoom-lure { animation: zoom-lure 1.6s ease-in-out infinite; }
 @keyframes zoom-lure {

@@ -17,6 +17,8 @@ import AwayWatch from "@/components/game/AwayWatch";
 import BlockBack from "@/components/game/BlockBack";
 import QuestPanel from "@/components/game/QuestPanel";
 import CrosswordOverlay from "@/components/game/CrosswordOverlay";
+import CoinCounter from "@/components/game/CoinCounter";
+import { cfgWith, addPoints, getPoints, timeBonus as calcTimeBonus, starsFor } from "@/lib/score";
 
 const TOTAL_SEC = 6 * 60;
 
@@ -50,6 +52,7 @@ export default function Diagnosis() {
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
   const [showLb, setShowLb] = useState(false); // case leaderboard popup
+  const [leaveOpen, setLeaveOpen] = useState(false); // confirm before leaving the case
   const [caseRank, setCaseRank] = useState(null); // own rank for this case
   const [caseScore, setCaseScore] = useState(0);
   const [cut, setCut] = useState(false); // reveal-shutter when cutting into the report
@@ -63,6 +66,8 @@ export default function Diagnosis() {
   const txLiveRef = useRef(0);     // current treatment correct count (for time-up finish)
   const finishedRef = useRef(false);
   const [cfg, setCfg] = useState(null); // admin-configurable scoring weights
+  const [points, setPoints] = useState(0); // running coin (carried over from the rooms)
+  const award = (amt) => { const v = addPoints(id, amt); setPoints(v); };
   const savedRef = useRef(false);
 
   useEffect(() => {
@@ -86,7 +91,8 @@ export default function Diagnosis() {
 
   useEffect(() => {
     supabase.from("game_config").select("*").eq("id", 1).maybeSingle().then(({ data }) => { if (data) setCfg(data); });
-  }, []);
+    setPoints(getPoints(id)); // carry the coin total over from the rooms
+  }, [id]);
 
   // tutorial: pre-fill & lock the answer so a first-timer can just press Submit
   useEffect(() => {
@@ -212,36 +218,49 @@ export default function Diagnosis() {
     const ok = !!c && (a === c || a.includes(c));
     setDxCorrect(ok);
     setDxChecked(true);
+    if (ok) award(cfgWith(cfg).pts_dx); // +points for the correct diagnosis
   }
 
   function onTreatmentDone(correct) {
     setTxCorrect(correct);
     txLiveRef.current = correct;
     try { sessionStorage.setItem(`opd:${id}:q:treatment`, JSON.stringify({ answered: txQuiz.length, correct, total: txQuiz.length })); } catch {} bumpQuest();
-    finish(correct);
+    finish();
   }
-  function finish(txc) {
+  // build the per-activity breakdown shown on the report (sums to the score)
+  function breakdownOf(w, tBonus) {
+    const j = (k) => { try { return JSON.parse(sessionStorage.getItem(`opd:${id}:${k}`) || "null"); } catch { return null; } };
+    const g = (k) => { try { return sessionStorage.getItem(`opd:${id}:${k}`); } catch { return null; } };
+    const qx = j("q:xray") || {}, qh = j("q:histo") || {}, qt = j("q:treatment") || {};
+    const xN = (data.xray_quiz || []).length, hN = (data.histo_quiz || []).length, tN = (data.treatment_quiz || []).length;
+    const cwN = crossword ? crossword.entries.length : 0;
+    const cwS = (j("cwsolved") || []).length;
+    const rows = [];
+    rows.push(["X-ray reassembly", g("jig") === "1" ? w.pts_jigsaw : 0]);
+    if (xN) rows.push([`X-ray quiz (${qx.correct || 0}/${xN})`, Math.round(w.pts_xray_quiz * (qx.correct || 0) / xN)]);
+    if (cwN) rows.push([`Crossword (${cwS}/${cwN})`, Math.round(w.pts_crossword * cwS / cwN)]);
+    if (hN) rows.push([`Histology quiz (${qh.correct || 0}/${hN})`, Math.round(w.pts_histo_quiz * (qh.correct || 0) / hN)]);
+    rows.push(["Diagnosis", dxCorrect ? w.pts_dx : 0]);
+    if (tN) rows.push([`Treatment (${qt.correct || 0}/${tN})`, Math.round(w.pts_treatment * (qt.correct || 0) / tN)]);
+    rows.push(["Time bonus", tBonus]);
+    return rows;
+  }
+  function finish() {
     if (finishedRef.current && phase === "report") return; // guard double-finish
     finishedRef.current = true;
-    const w = cfg || {};
-    const dxPts = dxCorrect ? (hasTx ? (w.dx_with_tx ?? 50) : (w.dx_no_tx ?? 70)) : 0;
-    const txPts = hasTx ? Math.round((txc / txQuiz.length) * (w.tx_max ?? 30)) : 0;
-    const timeBonus = Math.round(timeFraction() * (hasTx ? (w.time_with_tx ?? 20) : (w.time_no_tx ?? 30)));
-    const score = Math.min(100, dxPts + txPts + timeBonus);
-    const s1 = w.star1 ?? 40, s2 = w.star2 ?? 60, s3 = w.star3 ?? 80;
-    const stars = score >= s3 ? 3 : score >= s2 ? 2 : score >= s1 ? 1 : 0;
-    let suspicious = false;
-    try { suspicious = sessionStorage.getItem(`opd:${id}:suspicious`) === "1"; } catch {}
-    // how long the player took (only meaningful when there was a timer, i.e. not the tutorial)
+    const w = cfgWith(cfg);
     let timeUsed = null;
     try {
       const dl = Number(sessionStorage.getItem(`opd:${id}:deadline`));
-      if (dl && !Number.isNaN(dl)) {
-        const remaining = Math.max(0, (dl - Date.now()) / 1000);
-        timeUsed = Math.max(0, Math.min(TOTAL_SEC, Math.round(TOTAL_SEC - remaining)));
-      }
+      if (dl && !Number.isNaN(dl)) { const remaining = Math.max(0, (dl - Date.now()) / 1000); timeUsed = Math.max(0, Math.min(TOTAL_SEC, Math.round(TOTAL_SEC - remaining))); }
     } catch {}
-    setResult({ score, dxPts, txPts, timeBonus, stars, suspicious, timeUsed });
+    const tBonus = isTutorial ? 0 : calcTimeBonus(w, timeUsed == null ? TOTAL_SEC : timeUsed, TOTAL_SEC);
+    const total = tBonus ? addPoints(id, tBonus) : getPoints(id); // fold time into the coin
+    setPoints(total);
+    const score = Math.round(total);
+    let suspicious = false;
+    try { suspicious = sessionStorage.getItem(`opd:${id}:suspicious`) === "1"; } catch {}
+    setResult({ score, stars: starsFor(score, w), suspicious, timeUsed, timeBonus: tBonus, breakdown: breakdownOf(w, tBonus) });
     setPhase("report");
     setCut(true);   // shutter closes over the switch, then opens onto the report
     clearRun(id);   // run consumed — block deep-linking back into this case
@@ -265,7 +284,7 @@ export default function Diagnosis() {
       {/* TOP-LEFT — Home / Patient File / Evidence Log in a frosted dock (hidden on the result screen) */}
       {phase !== "report" && (
       <div className="hud-dock" style={{ position: "fixed", top: 22, left: 22, zIndex: 20 }}>
-        <button className="hud-btn" title="Home" onClick={() => { clearRun(id); router.push("/stages"); }}>
+        <button className="hud-btn" title="Home" onClick={() => setLeaveOpen(true)}>
           <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></svg>
         </button>
         <span className="hud-divider" />
@@ -303,6 +322,13 @@ export default function Diagnosis() {
       {!isTutorial && phase !== "report" && !timedOut && (
         <div style={{ position: "fixed", top: 22, right: 22, zIndex: 20 }}>
           <GameTimer id={id} active onTimeUp={() => setTimedOut(true)} />
+        </div>
+      )}
+
+      {/* running coin (carried from the rooms; dx/treatment add to it) */}
+      {!isTutorial && phase !== "report" && (
+        <div style={{ position: "fixed", bottom: 22, left: 22, zIndex: 20 }}>
+          <CoinCounter value={points} />
         </div>
       )}
 
@@ -395,6 +421,7 @@ export default function Diagnosis() {
             </div>
           </div>
           <Quiz inline compact title="TREATMENT PLAN" questions={txQuiz} onDone={onTreatmentDone} highlight={isTutorial}
+            onCorrect={() => award(cfgWith(cfg).pts_treatment / (txQuiz.length || 1))}
             onProgress={(p) => { txLiveRef.current = p.correct; try { sessionStorage.setItem(`opd:${id}:q:treatment`, JSON.stringify({ answered: p.answered, correct: p.correct, total: p.total })); } catch {} bumpQuest(); }} />
         </div>
       )}
@@ -450,11 +477,11 @@ export default function Diagnosis() {
             </div>
           )}
 
-          {/* breakdown */}
+          {/* full activity breakdown (sums to the score) */}
           <div style={{ textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif", background: "#eef6fb", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14, color: "var(--opd-ink)" }}>
-            <Row label="Diagnosis" value={`${result.dxPts} pts`} ok={dxCorrect} />
-            {hasTx && <Row label={`Treatment (${txCorrect}/${txQuiz.length})`} value={`${result.txPts} pts`} />}
-            <Row label="Time bonus" value={`${result.timeBonus} pts`} />
+            {(result.breakdown || []).map(([label, val]) => (
+              <Row key={label} label={label} value={`${val} pts`} />
+            ))}
           </div>
 
           {data.description && (
@@ -495,6 +522,12 @@ export default function Diagnosis() {
       <ModalUI open={showLb} onClose={() => setShowLb(false)} title={`${data.name || `Case ${id}`} — Ranking`} size="md"
         footer={<button style={mBtn.primary} onClick={() => setShowLb(false)}>Close</button>}>
         <CaseLeaderboard caseId={id} meId={user.id} meEmailPrefix={user.email ? user.email.split("@")[0] : null} />
+      </ModalUI>
+
+      {/* confirm before leaving the case (same as the rooms' Home button) */}
+      <ModalUI open={leaveOpen} onClose={() => setLeaveOpen(false)} size="sm" title="Leave Case?"
+        footer={<><button style={mBtn.ghost} onClick={() => setLeaveOpen(false)}>Stay</button><button style={mBtn.primary} onClick={() => { clearRun(id); router.push("/stages"); }}>Leave</button></>}>
+        Your progress in this case will not be saved.
       </ModalUI>
 
       {/* tutorial coach */}

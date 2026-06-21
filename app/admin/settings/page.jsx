@@ -9,14 +9,17 @@ const lbl = { fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, letterSpaci
 const field = { fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 15, padding: "10px 12px", borderRadius: 10, border: "2px solid var(--opd-line)", background: "#fff", color: "var(--opd-ink)", width: "100%", outline: "none" };
 
 const FIELDS = [
-  ["dx_with_tx", "Diagnosis pts (with treatment quiz)", 50],
-  ["dx_no_tx", "Diagnosis pts (no treatment quiz)", 70],
-  ["tx_max", "Treatment quiz max pts", 30],
-  ["time_with_tx", "Time bonus cap (with treatment)", 20],
-  ["time_no_tx", "Time bonus cap (no treatment)", 30],
-  ["star1", "★ 1 star ≥ score", 40],
-  ["star2", "★★ 2 stars ≥ score", 60],
-  ["star3", "★★★ 3 stars ≥ score", 80],
+  ["pts_jigsaw", "X-ray reassembly (jigsaw)", 5],
+  ["pts_xray_quiz", "X-ray quiz — total", 15],
+  ["pts_crossword", "Histo crossword — total", 15],
+  ["pts_histo_quiz", "Histo quiz — total", 15],
+  ["pts_dx", "Diagnosis (correct)", 30],
+  ["pts_treatment", "Treatment — total", 10],
+  ["pts_time", "Time bonus — max", 10],
+  ["time_grace", "Time grace (0–1: full pts if used ≤ this)", 0.5],
+  ["star_pct1", "★ 1 star ≥ % of max", 40],
+  ["star_pct2", "★★ 2 stars ≥ % of max", 65],
+  ["star_pct3", "★★★ 3 stars ≥ % of max", 85],
 ];
 
 const fmtWhen = (s) => { try { return new Date(s).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); } catch { return "—"; } };
@@ -68,7 +71,7 @@ export default function AdminSettings() {
 
       <div className="opd-card" style={{ padding: 18, marginBottom: 18 }}>
         <div style={{ fontSize: 16, color: "var(--opd-ink)", marginBottom: 4 }}>Scoring</div>
-        <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#8a98a8", marginBottom: 14 }}>Final score = Diagnosis + Treatment + Time bonus (capped at 100). Quiz / crossword coins are display-only and don't affect the saved score.</p>
+        <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#8a98a8", marginBottom: 14 }}>Score = sum of every activity (jigsaw + quizzes + crossword + diagnosis + treatment + time). Quizzes/crossword award their pool split across questions/words. Stars are a % of the max possible.</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 14 }}>
           {FIELDS.map(([k, label]) => (
             <div key={k}>

@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { logAudit } from "@/lib/audit";
 import QuizEditor from "@/components/admin/QuizEditor";
 import CrosswordEditor from "@/components/admin/CrosswordEditor";
+import CasePreview from "@/components/admin/CasePreview";
 
 const IMAGES = [
   { folder: "clinical", suffix: "_clinical", label: "Clinical photo" },
@@ -97,6 +98,7 @@ export default function CaseEditor() {
 
   const { user } = useAuth();
   const [form, setForm] = useState(blank);
+  const [preview, setPreview] = useState(false);
   const [loaded, setLoaded] = useState(isNew);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
@@ -161,8 +163,15 @@ export default function CaseEditor() {
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
         <Link href="/admin" style={{ textDecoration: "none", color: "var(--opd-purple)", fontSize: 15 }}>← Cases</Link>
         <h1 style={{ fontSize: 26, color: "var(--opd-purple)" }}>{isNew ? "New Case" : `Edit Case #${caseId}`}</h1>
-        <button onClick={save} disabled={saving} className="opd-btn btn-play" style={{ width: "auto", marginLeft: "auto", padding: "11px 26px", fontSize: 16 }}>{saving ? "Saving…" : "Save"}</button>
+        {effId !== "" && effId != null && (
+          <button onClick={() => setPreview(true)} className="opd-btn btn-2" style={{ width: "auto", marginLeft: "auto", padding: "11px 20px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
+            Preview
+          </button>
+        )}
+        <button onClick={save} disabled={saving} className="opd-btn btn-play" style={{ width: "auto", marginLeft: effId !== "" && effId != null ? 0 : "auto", padding: "11px 26px", fontSize: 16 }}>{saving ? "Saving…" : "Save"}</button>
       </div>
+      {preview && <CasePreview id={effId} form={form} onClose={() => setPreview(false)} />}
       {msg && <div style={{ background: msg[0] === "✓" ? "#eafaf0" : "#fdeef2", border: `1px solid ${msg[0] === "✓" ? "#bfe8cf" : "#f6c9d6"}`, color: msg[0] === "✓" ? "#15803d" : "#b91c4b", borderRadius: 12, padding: "10px 14px", marginBottom: 16, fontSize: 14 }}>{msg}</div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 18 }}>

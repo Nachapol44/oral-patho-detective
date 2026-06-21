@@ -15,6 +15,8 @@ import HistoViewer from "@/components/game/HistoViewer";
 import Quiz from "@/components/game/Quiz";
 import CrosswordOverlay from "@/components/game/CrosswordOverlay";
 import QuestPanel from "@/components/game/QuestPanel";
+import CoinCounter from "@/components/game/CoinCounter";
+import { cfgWith, addPoints } from "@/lib/score";
 import AwayWatch from "@/components/game/AwayWatch";
 import BlockBack from "@/components/game/BlockBack";
 
@@ -59,7 +61,9 @@ export default function Room() {
   const [questOpen, setQuestOpen] = useState(false);
   const [questSeen, setQuestSeen] = useState(false); // tutorial: opened Quests at least once
   const [questTick, setQuestTick] = useState(0);
+  const [cfg, setCfg] = useState(null); // scoring weights
   const bumpQuest = () => setQuestTick((t) => t + 1);
+  const award = (amt) => { const v = addPoints(id, amt); setPoints(v); };
   const [leaving, setLeaving] = useState(false);     // flash transition out
   const [leaveTo, setLeaveTo] = useState(null);      // where the flash navigates
   const [paper, setPaper] = useState(null);
@@ -113,6 +117,10 @@ export default function Room() {
     if (!user) return;
     supabase.from("cases").select("clinical_desc, histo_desc, patient_name, patient_age, patient_gender, chief_complaint, history, xray_quiz, histo_quiz, treatment_quiz, histo_crossword").eq("id", id).single().then(({ data }) => setData(data || {}));
   }, [user, id]);
+
+  useEffect(() => {
+    supabase.from("game_config").select("*").eq("id", 1).maybeSingle().then(({ data }) => setCfg(cfgWith(data)));
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -220,13 +228,13 @@ export default function Room() {
   function xrayComplete() {
     logFinding(FIND.radiograph); setXrayOpen(false);
     try { sessionStorage.setItem(`opd:${id}:jig`, "1"); } catch {} bumpQuest();
+    award(cfgWith(cfg).pts_jigsaw); // +points for reassembling the film
     if (xrayQuiz.length) setQuizIntro(true); else flashTo(`/play/${id}/room/clinical`, "xray");
   }
   // Start → cut into the first question with a reveal-shutter
   function startQuiz() { setQuizIntro(false); setQuizPhase(true); setCut(true); }
   function quizDone(correct = 0) {
-    const earned = correct * 10; // 10 pts per correct answer
-    setPoints((p) => { const v = p + earned; try { sessionStorage.setItem(`opd:${id}:points`, String(v)); } catch {} return v; });
+    // points are awarded per correct answer (onCorrect) as you go
     const total = activeTask === "xray" ? xrayQuiz.length : histoQuiz.length;
     try { sessionStorage.setItem(`opd:${id}:q:${activeTask}`, JSON.stringify({ answered: total, correct, total })); } catch {} bumpQuest();
     setQuizPhase(false);
@@ -350,10 +358,7 @@ export default function Room() {
 
       {/* score + timer */}
       <div style={{ position: "fixed", bottom: 22, left: 22, zIndex: 70, display: "flex", gap: 12 }}>
-        <div className="hud-score">
-          <span className="coin"><svg viewBox="0 0 100 100"><path d="M50 8 C30 8 16 20 16 40 C16 55 20 70 26 86 C29 95 36 96 39 88 C42 80 44 70 50 70 C56 70 58 80 61 88 C64 96 71 95 74 86 C80 70 84 55 84 40 C84 20 70 8 50 8 Z" fill="#fff" /></svg></span>
-          <span className="meta"><span className="num">{points}</span><span className="lbl">POINTS</span></span>
-        </div>
+        <CoinCounter value={points} />
         <GameTimer id={id} active={started} />
       </div>
 
@@ -442,6 +447,7 @@ export default function Room() {
       {/* histo crossword — shown before the quiz (skippable; tutorial must solve), resumable via Quests */}
       <CrosswordOverlay open={cwOpen} id={id} data={crossword} isTutorial={isTutorial}
         firstStep={cwFirst} allowSkip={!isTutorial}
+        wordPts={crossword ? cfgWith(cfg).pts_crossword / crossword.entries.length : 0}
         onContinue={() => { setCwOpen(false); setCwFirst(false); enterHistoQuiz(); }}
         onClose={() => { setCwOpen(false); setCwFirst(false); }}
         onPoints={(v) => setPoints(v)} onChange={bumpQuest} />
@@ -516,6 +522,7 @@ export default function Room() {
             <Quiz inline questions={activeQuiz} onDone={quizDone} highlight={isTutorial}
               lockConfirm={isTutorial && activeTask === "histo" && !histoViewed}
               lockHint={isTutorial && activeTask === "histo" && !histoViewed ? "Zoom into the slide first — tap “View fullscreen”." : ""}
+              onCorrect={() => { const w = cfgWith(cfg); award((activeTask === "xray" ? w.pts_xray_quiz : w.pts_histo_quiz) / (activeQuiz.length || 1)); }}
               onProgress={(p) => { try { sessionStorage.setItem(`opd:${id}:q:${activeTask}`, JSON.stringify({ answered: p.answered, correct: p.correct, total: p.total })); } catch {} bumpQuest(); }} />
           </div>
         </div>

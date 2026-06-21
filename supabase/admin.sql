@@ -173,19 +173,46 @@ alter table public.cases add column if not exists sort_order int;
 alter table public.cases add column if not exists published boolean not null default true;
 update public.cases set sort_order = id where sort_order is null;
 
--- 6f) scoring config (single row) — admin-editable weights & star thresholds --
+-- 6f) scoring config (one row, weights sum to 100) — admin-editable -----------
+--   jigsaw 5 + xray-quiz 15 + crossword 15 + histo-quiz 15 + dx 30 + treatment 10 + time 10 = 100
 create table if not exists public.game_config (
   id int primary key default 1,
-  dx_with_tx int not null default 50,   -- diagnosis points when a treatment quiz exists
-  dx_no_tx   int not null default 70,   -- diagnosis points when there's no treatment quiz
-  tx_max     int not null default 30,   -- max treatment-quiz points
-  time_with_tx int not null default 20, -- time-bonus cap when a treatment quiz exists
-  time_no_tx   int not null default 30, -- time-bonus cap when there's no treatment quiz
-  star1 int not null default 40, star2 int not null default 60, star3 int not null default 80,
+  pts_jigsaw     int not null default 5,
+  pts_xray_quiz  int not null default 15,
+  pts_crossword  int not null default 15,
+  pts_histo_quiz int not null default 15,
+  pts_dx         int not null default 30,
+  pts_treatment  int not null default 10,
+  pts_time       int not null default 10,
+  time_grace numeric not null default 0.5,  -- finish within this fraction of the timer → full time pts
+  star_pct1 int not null default 40, star_pct2 int not null default 65, star_pct3 int not null default 85,
   updated_at timestamptz not null default now(),
   constraint game_config_singleton check (id = 1)
 );
 insert into public.game_config (id) values (1) on conflict (id) do nothing;
+-- migrate older installs: ensure the per-activity columns exist, drop the unused ones
+alter table public.game_config add column if not exists pts_jigsaw int not null default 5;
+alter table public.game_config add column if not exists pts_xray_quiz int not null default 15;
+alter table public.game_config add column if not exists pts_crossword int not null default 15;
+alter table public.game_config add column if not exists pts_histo_quiz int not null default 15;
+alter table public.game_config add column if not exists pts_dx int not null default 30;
+alter table public.game_config add column if not exists pts_treatment int not null default 10;
+alter table public.game_config add column if not exists pts_time int not null default 10;
+alter table public.game_config add column if not exists time_grace numeric not null default 0.5;
+alter table public.game_config add column if not exists star_pct1 int not null default 40;
+alter table public.game_config add column if not exists star_pct2 int not null default 65;
+alter table public.game_config add column if not exists star_pct3 int not null default 85;
+alter table public.game_config drop column if exists dx_with_tx;
+alter table public.game_config drop column if exists dx_no_tx;
+alter table public.game_config drop column if exists tx_max;
+alter table public.game_config drop column if exists time_with_tx;
+alter table public.game_config drop column if exists time_no_tx;
+alter table public.game_config drop column if exists star1;
+alter table public.game_config drop column if exists star2;
+alter table public.game_config drop column if exists star3;
+-- normalize a row created by an earlier version (dx 40 / crossword 5) → 100-point model
+update public.game_config set pts_dx = 30 where id = 1 and pts_dx = 40;
+update public.game_config set pts_crossword = 15 where id = 1 and pts_crossword = 5;
 alter table public.game_config enable row level security;
 drop policy if exists "config read" on public.game_config;
 create policy "config read" on public.game_config for select to anon, authenticated using (true);

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 // MCQ card. questions: [{ q, choices[], answer }]
 // inline=false → centered overlay (home bg). inline=true → just the card (embed in a page).
-export default function Quiz({ questions, onDone, onProgress, inline = false, title = "LAB INTERPRETATION", highlight = false, compact = false, lockConfirm = false, lockHint = "" }) {
+export default function Quiz({ questions, onDone, onProgress, onCorrect, inline = false, title = "LAB INTERPRETATION", highlight = false, compact = false, lockConfirm = false, lockHint = "" }) {
   const [qi, setQi] = useState(0);
   const [picked, setPicked] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
@@ -38,7 +38,7 @@ export default function Quiz({ questions, onDone, onProgress, inline = false, ti
   function confirm() {
     if (picked == null || confirmed) return;
     setConfirmed(true);
-    if (picked === q.answer) setCorrect((c) => c + 1);
+    if (picked === q.answer) { setCorrect((c) => c + 1); onCorrect && onCorrect(); }
   }
 
   const card = (
