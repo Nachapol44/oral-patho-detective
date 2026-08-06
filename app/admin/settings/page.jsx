@@ -11,7 +11,7 @@ const field = { fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 15, pad
 const FIELDS = [
   ["pts_jigsaw", "X-ray reassembly (jigsaw)", 5],
   ["pts_xray_quiz", "X-ray quiz — total", 15],
-  ["pts_crossword", "Histo crossword — total", 15],
+  ["pts_crossword", "Histo labeling game — total", 15],
   ["pts_histo_quiz", "Histo quiz — total", 15],
   ["pts_dx", "Diagnosis (correct)", 30],
   ["pts_treatment", "Treatment — total", 10],
@@ -71,7 +71,7 @@ export default function AdminSettings() {
 
       <div className="opd-card" style={{ padding: 18, marginBottom: 18 }}>
         <div style={{ fontSize: 16, color: "var(--opd-ink)", marginBottom: 4 }}>Scoring</div>
-        <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#8a98a8", marginBottom: 14 }}>Score = sum of every activity (jigsaw + quizzes + crossword + diagnosis + treatment + time). Quizzes/crossword award their pool split across questions/words. Stars are a % of the max possible.</p>
+        <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#8a98a8", marginBottom: 14 }}>Score = sum of every activity (jigsaw + quizzes + labeling + diagnosis + treatment + time). Quizzes/labeling award their pool split across questions/boxes. Stars are a % of the max possible. (“Histo labeling game” also covers the legacy crossword.)</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 14 }}>
           {FIELDS.map(([k, label]) => (
             <div key={k}>

@@ -14,6 +14,7 @@ import XrayJigsaw from "@/components/game/XrayJigsaw";
 import HistoViewer from "@/components/game/HistoViewer";
 import Quiz from "@/components/game/Quiz";
 import CrosswordOverlay from "@/components/game/CrosswordOverlay";
+import HistoMatchOverlay from "@/components/game/HistoMatchOverlay";
 import QuestPanel from "@/components/game/QuestPanel";
 import CoinCounter from "@/components/game/CoinCounter";
 import { cfgWith, addPoints } from "@/lib/score";
@@ -57,6 +58,7 @@ export default function Room() {
   const [scopeSize, setScopeSize] = useState(420); // microscope diameter (responsive, set on mount)
   const [cwOpen, setCwOpen] = useState(false);   // histo crossword (bonus) overlay
   const [cwFirst, setCwFirst] = useState(false); // crossword opened as the first step (skip → quiz)
+  const [matchOpen, setMatchOpen] = useState(false); // histo labeling game (gated) before the quiz
   const [histoTerminal, setHistoTerminal] = useState(false); // full-screen view is the last step (case has no histo quiz)
   const [questOpen, setQuestOpen] = useState(false);
   const [questSeen, setQuestSeen] = useState(false); // tutorial: opened Quests at least once
@@ -115,7 +117,7 @@ export default function Room() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("cases").select("clinical_desc, histo_desc, patient_name, patient_age, patient_gender, chief_complaint, history, xray_quiz, histo_quiz, treatment_quiz, histo_crossword").eq("id", id).single().then(({ data }) => setData(data || {}));
+    supabase.from("cases").select("clinical_desc, histo_desc, patient_name, patient_age, patient_gender, chief_complaint, history, xray_quiz, histo_quiz, treatment_quiz, histo_crossword, histo_match").eq("id", id).single().then(({ data }) => setData(data || {}));
   }, [user, id]);
 
   useEffect(() => {
@@ -163,10 +165,13 @@ export default function Room() {
   const history = Array.isArray(data.history) ? data.history : [];
   const fileUnseen = !fileSeen;
   const historyUnseen = evCount > evSeen;
-  // histo crossword is an optional bonus (no longer a gate) — playable before/after the quiz
-  const crossword = (data.histo_crossword && data.histo_crossword.enabled !== false && Array.isArray(data.histo_crossword.entries) && data.histo_crossword.entries.length) ? data.histo_crossword : null;
+  // histo labeling game (drag-and-match) — the gated step before the histo quiz.
+  // When present it REPLACES the crossword; the crossword system stays available as a fallback.
+  const match = (data.histo_match && data.histo_match.enabled !== false && Array.isArray(data.histo_match.boxes) && data.histo_match.boxes.length) ? data.histo_match : null;
+  // histo crossword — legacy fallback (only used when no labeling game is set)
+  const crossword = (!match && data.histo_crossword && data.histo_crossword.enabled !== false && Array.isArray(data.histo_crossword.entries) && data.histo_crossword.entries.length) ? data.histo_crossword : null;
 
-  const busy = intro || xrayOpen || histoOpen || cwOpen || quizIntro || quizPhase || paper || leaving;
+  const busy = intro || xrayOpen || histoOpen || cwOpen || matchOpen || quizIntro || quizPhase || paper || leaving;
   // dental room: time-limit splash → record → after clinical done → point-and-click hub scene
   const showRecord = isClinical && !done.clinical && !recordSeen && !intro;
   const showHub = isClinical && done.clinical && !busy;
@@ -203,7 +208,9 @@ export default function Room() {
   function startAction() {
     if (room === "histo") {
       setActiveTask("histo");
-      if (crossword) { setCwFirst(true); setCwOpen(true); } else enterHistoQuiz();
+      if (match) setMatchOpen(true);
+      else if (crossword) { setCwFirst(true); setCwOpen(true); }
+      else enterHistoQuiz();
     } else { setActiveTask("xray"); setXrayOpen(true); }
   }
   // log the histo finding and move to the lab-interpretation quiz (the full-screen
@@ -276,13 +283,14 @@ export default function Room() {
       return "Press “Reassemble ▸” to put the X-ray film back together.";
     }
     if (room === "histo") {
+      if (matchOpen) return "Drag each term onto its empty box on the slide. Get it right and it locks green; wrong ones bounce back. Label every box to unlock the quiz.";
       if (cwOpen) return "The crossword! Tap a clue and type — each word locks green on its own. Normally you can Skip, but let's solve them all now to learn (you can reopen it later from 🗺 Quests).";
       if (histoOpen) return histoTerminal ? "Drag to inspect the slide, then press “Continue ▸”." : "Drag to inspect the slide up close — press × or “Back to quiz” when you're done.";
       if (quizIntro) return "A quick quiz about the slide is coming up! Press “Start ▸”.";
       if (quizPhase) return !histoViewed
         ? "First, zoom in! Tap the glowing 🔍 “View fullscreen” to inspect the slide — then you can answer."
         : "Now choose your answer (the correct one is highlighted) and press Confirm. You can reopen the crossword anytime from 🗺 Quests.";
-      return "Press “View Slide ▸” to begin — you'll get a bonus crossword first.";
+      return match ? "Press “View Slide ▸” — first you'll label the key features on the slide." : "Press “View Slide ▸” to begin — you'll get a bonus crossword first.";
     }
     // clinical (dental room)
     if (intro) return "";
@@ -450,6 +458,12 @@ export default function Room() {
         wordPts={crossword ? cfgWith(cfg).pts_crossword / crossword.entries.length : 0}
         onContinue={() => { setCwOpen(false); setCwFirst(false); enterHistoQuiz(); }}
         onClose={() => { setCwOpen(false); setCwFirst(false); }}
+        onPoints={(v) => setPoints(v)} onChange={bumpQuest} />
+
+      {/* histo labeling game — gated: label every box before the quiz (replaces the crossword) */}
+      <HistoMatchOverlay open={matchOpen} id={id} image={histoImg} data={match} isTutorial={isTutorial}
+        boxPts={match ? cfgWith(cfg).pts_crossword / match.boxes.length : 0}
+        onContinue={() => { setMatchOpen(false); enterHistoQuiz(); }}
         onPoints={(v) => setPoints(v)} onChange={bumpQuest} />
 
       {/* full-screen microscope — opened ON DEMAND from the quiz; close to go back */}
@@ -625,7 +639,7 @@ export default function Room() {
 
       {/* tutorial coach — bold step-by-step guidance (case 0 only); moves to top when a popup has bottom buttons */}
       {isTutorial && coach && (
-        <div style={{ position: "fixed", left: "50%", ...(histoOpen || cwOpen || quizPhase || quizIntro ? { top: 16, alignItems: "flex-start" } : { bottom: 24, alignItems: "flex-end" }), transform: "translateX(-50%)", zIndex: 1500, display: "flex", gap: 12, width: "min(94vw, 660px)", pointerEvents: "none" }}>
+        <div style={{ position: "fixed", left: "50%", ...(histoOpen || cwOpen || matchOpen || quizPhase || quizIntro ? { top: 16, alignItems: "flex-start" } : { bottom: 24, alignItems: "flex-end" }), transform: "translateX(-50%)", zIndex: 1500, display: "flex", gap: 12, width: "min(94vw, 660px)", pointerEvents: "none" }}>
           <span style={{ flex: "none", width: 58, height: 58, borderRadius: "50%", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(31,95,168,.5)", border: "3px solid #fff" }}>
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
           </span>

@@ -79,8 +79,11 @@ create policy "profiles self or admin update" on public.profiles
   for update to authenticated using (id = auth.uid() or public.is_admin()) with check (id = auth.uid() or public.is_admin());
 
 -- 5) cases: public read, admin-only write ------------------------------------
--- histo_crossword : crossword puzzle that unlocks the histology slide (per case)
+-- histo_crossword : crossword puzzle that unlocks the histology slide (per case) — legacy
+-- histo_match     : labeling game — drag terms onto boxes on the slide (replaces the crossword)
+--                   shape: { enabled, boxes:[{x,y,answer}], distractors:[..] }
 alter table public.cases add column if not exists histo_crossword jsonb;
+alter table public.cases add column if not exists histo_match jsonb;
 
 alter table public.cases enable row level security;
 

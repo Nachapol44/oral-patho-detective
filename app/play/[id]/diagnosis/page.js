@@ -86,7 +86,7 @@ export default function Diagnosis() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("cases").select("name, correct_diagnosis, treatment_quiz, xray_quiz, histo_quiz, histo_crossword, patient_name, patient_age, patient_gender, chief_complaint, history").eq("id", id).single().then(({ data, error }) => { if (error) console.error("cases fetch:", error.message); setData(data || {}); });
+    supabase.from("cases").select("name, correct_diagnosis, treatment_quiz, xray_quiz, histo_quiz, histo_crossword, histo_match, patient_name, patient_age, patient_gender, chief_complaint, history").eq("id", id).single().then(({ data, error }) => { if (error) console.error("cases fetch:", error.message); setData(data || {}); });
   }, [user, id]);
 
   useEffect(() => {
@@ -185,7 +185,9 @@ export default function Diagnosis() {
 
   const txQuiz = Array.isArray(data.treatment_quiz) ? data.treatment_quiz : [];
   const hasTx = txQuiz.length > 0;
-  const crossword = (data.histo_crossword && data.histo_crossword.enabled !== false && Array.isArray(data.histo_crossword.entries) && data.histo_crossword.entries.length) ? data.histo_crossword : null;
+  // histo labeling game (new) takes priority; crossword is the legacy fallback
+  const match = (data.histo_match && data.histo_match.enabled !== false && Array.isArray(data.histo_match.boxes) && data.histo_match.boxes.length) ? data.histo_match : null;
+  const crossword = (!match && data.histo_crossword && data.histo_crossword.enabled !== false && Array.isArray(data.histo_crossword.entries) && data.histo_crossword.entries.length) ? data.histo_crossword : null;
   const history = Array.isArray(data.history) ? data.history : [];
   const recordRows = [
     ["Name", data.patient_name],
@@ -235,10 +237,13 @@ export default function Diagnosis() {
     const xN = (data.xray_quiz || []).length, hN = (data.histo_quiz || []).length, tN = (data.treatment_quiz || []).length;
     const cwN = crossword ? crossword.entries.length : 0;
     const cwS = (j("cwsolved") || []).length;
+    const mN = match ? match.boxes.length : 0;
+    const mS = (j("match") || []).length;
     const rows = [];
     rows.push(["X-ray reassembly", g("jig") === "1" ? w.pts_jigsaw : 0]);
     if (xN) rows.push([`X-ray quiz (${qx.correct || 0}/${xN})`, Math.round(w.pts_xray_quiz * (qx.correct || 0) / xN)]);
-    if (cwN) rows.push([`Crossword (${cwS}/${cwN})`, Math.round(w.pts_crossword * cwS / cwN)]);
+    if (mN) rows.push([`Histology labeling (${mS}/${mN})`, Math.round(w.pts_crossword * mS / mN)]);
+    else if (cwN) rows.push([`Crossword (${cwS}/${cwN})`, Math.round(w.pts_crossword * cwS / cwN)]);
     if (hN) rows.push([`Histology quiz (${qh.correct || 0}/${hN})`, Math.round(w.pts_histo_quiz * (qh.correct || 0) / hN)]);
     rows.push(["Diagnosis", dxCorrect ? w.pts_dx : 0]);
     if (tN) rows.push([`Treatment (${qt.correct || 0}/${tN})`, Math.round(w.pts_treatment * (qt.correct || 0) / tN)]);

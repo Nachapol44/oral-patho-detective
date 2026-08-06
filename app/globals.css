@@ -624,6 +624,60 @@ body {
   100% { transform: scale(1); }
 }
 
+/* ===== Histology labeling game (drag-and-match) ===== */
+/* boxes are centred with translate(-50%,-50%); animations must preserve it */
+@keyframes match-pop {
+  0%   { transform: translate(-50%, -50%) scale(0.55); }
+  60%  { transform: translate(-50%, -50%) scale(1.14); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes match-shake {
+  0%, 100% { transform: translate(-50%, -50%); }
+  15% { transform: translate(calc(-50% - 7px), -50%); }
+  30% { transform: translate(calc(-50% + 7px), -50%); }
+  45% { transform: translate(calc(-50% - 5px), -50%); }
+  60% { transform: translate(calc(-50% + 5px), -50%); }
+  75% { transform: translate(calc(-50% - 3px), -50%); }
+}
+@keyframes match-chip-in {
+  from { opacity: 0; transform: translateY(8px) scale(.9); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.match-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 15px; border-radius: 12px; cursor: grab;
+  background: linear-gradient(180deg, #ffffff, #eef6fb);
+  border: 2px solid var(--opd-line); color: var(--opd-ink);
+  font-size: 15px; line-height: 1.15; user-select: none; touch-action: none;
+  box-shadow: 0 4px 10px rgba(31, 95, 168, .12);
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+.match-chip:hover { border-color: var(--opd-purple-l); transform: translateY(-1px); box-shadow: 0 7px 16px rgba(31, 95, 168, .2); }
+.match-chip:active { cursor: grabbing; }
+.match-chip.dragging { opacity: .35; }
+.match-ghost {
+  position: fixed; z-index: 120; pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-2deg);
+  box-shadow: 0 14px 30px rgba(31, 95, 168, .35);
+  border-color: var(--opd-purple); background: #fff;
+}
+/* tutorial teaching cues */
+@keyframes guide-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(245, 144, 20, .3), 0 6px 16px rgba(0, 0, 0, .4); transform: translate(-50%, -50%) scale(1); }
+  50%      { box-shadow: 0 0 0 10px rgba(245, 144, 20, 0), 0 6px 16px rgba(0, 0, 0, .4); transform: translate(-50%, -50%) scale(1.07); }
+}
+@keyframes guide-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+@keyframes guide-hand {
+  0%   { transform: translate(var(--fx), var(--fy)) scale(.9); opacity: 0; }
+  12%  { transform: translate(var(--fx), var(--fy)) scale(1); opacity: 1; }
+  70%  { transform: translate(var(--tx), var(--ty)) scale(.82); opacity: 1; }
+  88%  { transform: translate(var(--tx), var(--ty)) scale(.82); opacity: 0; }
+  100% { opacity: 0; }
+}
+
 /* score — creative "tooth coin" counter */
 .hud-score {
   display: inline-flex; align-items: center; gap: 12px;

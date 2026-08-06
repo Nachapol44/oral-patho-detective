@@ -25,7 +25,10 @@ function build(id, data) {
   const xrayN = (data.xray_quiz || []).length;
   const histoN = (data.histo_quiz || []).length;
   const txN = (data.treatment_quiz || []).length;
-  const cwOn = !!(data.histo_crossword && data.histo_crossword.enabled !== false && Array.isArray(data.histo_crossword.entries) && data.histo_crossword.entries.length);
+  const matchOn = !!(data.histo_match && data.histo_match.enabled !== false && Array.isArray(data.histo_match.boxes) && data.histo_match.boxes.length);
+  const matchN = matchOn ? data.histo_match.boxes.length : 0;
+  const matchSolved = (jv(id, "match") || []).length;
+  const cwOn = !matchOn && !!(data.histo_crossword && data.histo_crossword.enabled !== false && Array.isArray(data.histo_crossword.entries) && data.histo_crossword.entries.length);
   const cwN = cwOn ? data.histo_crossword.entries.length : 0;
 
   const items = [];
@@ -37,6 +40,7 @@ function build(id, data) {
   items.push({ key: "clinical", label: "Clinical examination", icon: "tooth", goto: "room/clinical", state: done.clinical ? "done" : "todo" });
   items.push({ key: "jig", label: "X-ray reassembly", icon: "puzzle", goto: "room/xray", state: !done.clinical ? "locked" : (jig || done.xray) ? "done" : "todo" });
   if (xrayN > 0) quiz("qx", "X-ray lab quiz", "flask", !done.clinical, qx, xrayN, "room/xray");
+  if (matchOn) items.push({ key: "match", label: "Histology labeling", icon: "grid", state: !done.xray ? "locked" : done.histo || matchSolved >= matchN ? "done" : "count", count: `${matchSolved}/${matchN}` });
   if (cwOn) items.push({ key: "cw", label: "Histology crossword", icon: "grid", bonus: true, action: !done.xray ? null : "crossword", state: !done.xray ? "locked" : cwSolved >= cwN ? "done" : "count", count: `${cwSolved}/${cwN}` });
   if (histoN > 0) quiz("qh", "Histology quiz", "flask", !done.xray, qh, histoN, "room/histo");
   items.push({ key: "dx", label: "Final diagnosis", icon: "search", goto: "diagnosis", state: !done.histo ? "locked" : dxDone ? "done" : "todo" });

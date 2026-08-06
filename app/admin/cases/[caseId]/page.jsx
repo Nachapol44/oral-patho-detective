@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { logAudit } from "@/lib/audit";
 import QuizEditor from "@/components/admin/QuizEditor";
 import CrosswordEditor from "@/components/admin/CrosswordEditor";
+import HistoMatchEditor from "@/components/admin/HistoMatchEditor";
 import CasePreview from "@/components/admin/CasePreview";
 
 const IMAGES = [
@@ -17,22 +18,42 @@ const IMAGES = [
   { folder: "patient", suffix: "_patient", label: "Patient photo" },
   { folder: "background", suffix: "_clinic_room", label: "Dental room background" },
   { folder: "background", suffix: "_xray_room", label: "X-ray room background" },
+  { folder: "background", suffix: "_histo_room", label: "Microscope lab background" },
+  { folder: "background", suffix: "_diag_room", label: "Diagnosis room background" },
+];
+
+// case-0 room backgrounds — used as the fallback for every stage that has none of its own
+const BACKUP_BG = [
+  { folder: "background", suffix: "_clinic_room", label: "Dental room (default)" },
+  { folder: "background", suffix: "_xray_room", label: "X-ray room (default)" },
+  { folder: "background", suffix: "_histo_room", label: "Microscope lab (default)" },
+  { folder: "background", suffix: "_diag_room", label: "Diagnosis room (default)" },
 ];
 
 const blank = {
   id: "", name: "", patient_name: "", patient_age: "", patient_gender: "",
   chief_complaint: "", history: "", clinical_desc: "", histo_desc: "",
-  correct_diagnosis: "", xray_quiz: [], histo_quiz: [], treatment_quiz: [], histo_crossword: null,
+  correct_diagnosis: "", xray_quiz: [], histo_quiz: [], treatment_quiz: [], histo_crossword: null, histo_match: null,
   sort_order: "", published: true,
 };
 
-function ImageSlot({ id, folder, suffix, label }) {
+function ImageSlot({ id, folder, suffix, label, readOnly = false }) {
   const path = `${folder}/${id}${suffix}.png`;
   const base = `${id}${suffix}__`; // prefix of trashed versions
   const [bust, setBust] = useState(0);
   const [status, setStatus] = useState("");
   const [versions, setVersions] = useState(null); // null = hidden, [] = loaded
+  const [zoom, setZoom] = useState(false);
+  const [imgOk, setImgOk] = useState(true);
   const url = supabase.storage.from("image").getPublicUrl(path).data.publicUrl + (bust ? `?t=${bust}` : "");
+
+  async function download() {
+    try {
+      const res = await fetch(url); const blob = await res.blob();
+      const u = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = u; a.download = `${id}${suffix}.png`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+    } catch { window.open(url, "_blank", "noopener"); }
+  }
 
   async function onPick(e) {
     const file = e.target.files?.[0];
@@ -62,16 +83,34 @@ function ImageSlot({ id, folder, suffix, label }) {
   return (
     <div style={{ border: "2px solid var(--opd-line)", borderRadius: 12, padding: 10, background: "#fff" }}>
       <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: "var(--opd-purple)", marginBottom: 6 }}>{label}</div>
-      <div style={{ height: 96, borderRadius: 8, background: "#eef6fb", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 8 }}>
-        <img src={url} alt={label} onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
+      <div onClick={() => imgOk && setZoom(true)} title={imgOk ? "Click to view / save" : ""} style={{ position: "relative", height: 96, borderRadius: 8, background: "#eef6fb", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 8, cursor: imgOk ? "zoom-in" : "default" }}>
+        <img src={url} alt={label} onError={(e) => { e.currentTarget.style.display = "none"; setImgOk(false); }} onLoad={(e) => { e.currentTarget.style.display = "block"; setImgOk(true); }} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
+        {imgOk && <span style={{ position: "absolute", bottom: 4, right: 4, background: "rgba(0,0,0,.5)", color: "#fff", borderRadius: 6, padding: "2px 6px", fontSize: 10, pointerEvents: "none" }}>view</span>}
       </div>
-      <input type="file" accept="image/*" onChange={onPick} style={{ fontSize: 12, width: "100%" }} />
+
+      {zoom && (
+        <div onClick={() => setZoom(false)} style={{ position: "fixed", inset: 0, zIndex: 1400, background: "rgba(8,28,52,.82)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 24 }}>
+          <img src={url} alt={label} onClick={(e) => e.stopPropagation()} style={{ maxWidth: "92vw", maxHeight: "76vh", objectFit: "contain", borderRadius: 12, background: "#fff", boxShadow: "0 20px 50px rgba(0,0,0,.5)" }} />
+          <div onClick={(e) => e.stopPropagation()} style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+            <button type="button" onClick={download} className="opd-btn btn-play" style={{ width: "auto", padding: "10px 22px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+              Download
+            </button>
+            <a href={url} target="_blank" rel="noopener noreferrer" className="opd-btn btn-2" style={{ width: "auto", padding: "10px 22px", fontSize: 15 }}>Open in new tab</a>
+            <button type="button" onClick={() => setZoom(false)} className="opd-btn btn-2" style={{ width: "auto", padding: "10px 22px", fontSize: 15 }}>Close</button>
+          </div>
+          <div style={{ color: "#cfe0ef", fontSize: 11, fontFamily: "'IBM Plex Mono',monospace" }}>{path}</div>
+        </div>
+      )}
+      {!readOnly && <input type="file" accept="image/*" onChange={onPick} style={{ fontSize: 12, width: "100%" }} />}
       <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, color: "#8a98a8", marginTop: 4, wordBreak: "break-all" }}>{path}</div>
       {status && <div style={{ fontSize: 12, color: status[0] === "✓" ? "#16a37b" : "#e0356b", marginTop: 2 }}>{status}</div>}
+      {!readOnly && (
       <button type="button" onClick={() => { if (versions === null) loadVersions(); else setVersions(null); }} style={{ marginTop: 6, fontSize: 12, color: "var(--opd-purple)", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
         {versions === null ? "↺ Previous versions" : "Hide versions"}
       </button>
-      {versions !== null && (
+      )}
+      {!readOnly && versions !== null && (
         <div style={{ marginTop: 6, display: "flex", flexDirection: "column", gap: 6 }}>
           {versions.length === 0 ? (
             <div style={{ fontSize: 12, color: "#9a8aa6" }}>No saved versions yet.</div>
@@ -115,6 +154,7 @@ export default function CaseEditor() {
         histo_quiz: Array.isArray(data.histo_quiz) ? data.histo_quiz : [],
         treatment_quiz: Array.isArray(data.treatment_quiz) ? data.treatment_quiz : [],
         histo_crossword: data.histo_crossword && typeof data.histo_crossword === "object" ? data.histo_crossword : null,
+        histo_match: data.histo_match && typeof data.histo_match === "object" ? data.histo_match : null,
         sort_order: data.sort_order ?? "",
         published: data.published !== false,
       });
@@ -145,6 +185,7 @@ export default function CaseEditor() {
       histo_quiz: form.histo_quiz || [],
       treatment_quiz: form.treatment_quiz || [],
       histo_crossword: form.histo_crossword || null,
+      histo_match: form.histo_match || null,
       sort_order: form.sort_order === "" || form.sort_order == null ? (isNew ? Number(form.id) : Number(caseId)) : Number(form.sort_order),
       published: form.published !== false,
     };
@@ -229,6 +270,22 @@ export default function CaseEditor() {
         )}
       </div>
 
+      {/* shared fallback backgrounds (from the Tutorial case 0) — view/save only */}
+      {String(effId) !== "0" && (
+        <div className="opd-card" style={{ padding: 16, marginBottom: 16, background: "linear-gradient(180deg,#fff,#f6faff)" }}>
+          <div style={{ fontSize: 16, color: "var(--opd-ink)", marginBottom: 4, display: "flex", alignItems: "center", gap: 8 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--opd-amber-d)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+            Default backgrounds (fallback)
+          </div>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#8a98a8", marginBottom: 12 }}>
+            These come from the <b>Tutorial case (0)</b> and are used automatically for any room where this case has no background of its own. View / save only — edit them in the Tutorial case.
+          </p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 12 }}>
+            {BACKUP_BG.map((im) => <ImageSlot key={im.suffix} id="0" {...im} readOnly />)}
+          </div>
+        </div>
+      )}
+
       <div className="opd-card" style={{ padding: 16, marginBottom: 16 }}>
         <div style={{ fontSize: 16, color: "var(--opd-ink)", marginBottom: 12 }}>X-ray quiz</div>
         <QuizEditor label="X-RAY" value={form.xray_quiz} onChange={(v) => setVal("xray_quiz", v)} />
@@ -238,10 +295,20 @@ export default function CaseEditor() {
         <QuizEditor label="HISTO" value={form.histo_quiz} onChange={(v) => setVal("histo_quiz", v)} />
       </div>
       <div className="opd-card" style={{ padding: 16, marginBottom: 16 }}>
-        <div style={{ fontSize: 16, color: "var(--opd-ink)", marginBottom: 4 }}>Histology crossword</div>
-        <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#8a98a8", marginBottom: 12 }}>Players must solve this to unlock the histology slide. Leave empty (or untick “Show in game”) to skip it.</div>
-        <CrosswordEditor value={form.histo_crossword} onChange={(v) => setVal("histo_crossword", v)} />
+        <div style={{ fontSize: 16, color: "var(--opd-ink)", marginBottom: 4, display: "flex", alignItems: "center", gap: 8 }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--opd-purple)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+          Histology labeling game
+        </div>
+        <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#8a98a8", marginBottom: 12 }}>Players drag each term onto its box on the slide before the histology quiz. Scores from the “Histo labeling game” weight in Settings. Leave empty (or untick “Show in game”) to skip it.</div>
+        <HistoMatchEditor id={effId} value={form.histo_match} onChange={(v) => setVal("histo_match", v)} />
       </div>
+      <details className="opd-card" style={{ padding: "12px 16px", marginBottom: 16 }}>
+        <summary style={{ fontSize: 14, color: "#8a98a8", cursor: "pointer", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>Legacy: Histology crossword (hidden — used only if no labeling game is set)</summary>
+        <div style={{ marginTop: 12 }}>
+          <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#8a98a8", marginBottom: 12 }}>Kept for reference. If the labeling game above has boxes, the crossword is ignored in the game.</div>
+          <CrosswordEditor value={form.histo_crossword} onChange={(v) => setVal("histo_crossword", v)} />
+        </div>
+      </details>
       <div className="opd-card" style={{ padding: 16, marginBottom: 24 }}>
         <div style={{ fontSize: 16, color: "var(--opd-ink)", marginBottom: 12 }}>Treatment quiz</div>
         <QuizEditor label="TREATMENT" value={form.treatment_quiz} onChange={(v) => setVal("treatment_quiz", v)} />
