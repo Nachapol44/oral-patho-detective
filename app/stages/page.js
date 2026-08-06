@@ -76,6 +76,7 @@ export default function Stages() {
   const [scores, setScores] = useState({}); // { case_id: bestScore }
   const [ranks, setRanks] = useState({});   // { case_id: myRankForThatCase }
   const [played, setPlayed] = useState(new Set()); // case_ids with a progress record
+  const [tutorialDone, setTutorialDone] = useState(false); // finished the tutorial (case 0)
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -94,13 +95,18 @@ export default function Stages() {
         .order("sort_order", { ascending: true, nullsFirst: false })
         .order("id", { ascending: true });
 
-      // every player's rows (real cases only) → my best score + my rank per case
-      const [{ data: progRows }, { data: profRows }] = await Promise.all([
+      // every player's rows (real cases only) → my best score + my rank per case,
+      // plus whether *I* have finished the tutorial (a case-0 progress row exists)
+      const [{ data: progRows }, { data: profRows }, { data: tutRow }] = await Promise.all([
         supabase.from("student_progress").select("case_id, user_id, score").gt("case_id", 0),
         supabase.from("profiles").select("id, role"),
+        supabase.from("student_progress").select("id").eq("user_id", user.id).eq("case_id", 0).limit(1),
       ]);
 
       if (!alive) return;
+      // staff (admin/editor) skip the tutorial gate so they can test any case
+      const meIsStaff = (profRows || []).some((p) => p.id === user.id && ["admin", "editor"].includes((p.role || "").toLowerCase()));
+      setTutorialDone(!!(tutRow && tutRow.length) || meIsStaff);
 
       // ranks count only students (role "User") — exclude admins / editors
       const blocked = new Set();
@@ -141,13 +147,15 @@ export default function Stages() {
 
   if (loading || !user || cases === null) return <LoadingScreen />;
 
-  // the stage to play next = first unlocked case not yet played
+  // the stage to play next = first unlocked case not yet played (only once the tutorial is done)
   let currentId = null;
-  for (let i = 0; i < cases.length; i++) {
-    const unlocked = i === 0 || played.has(cases[i - 1].id);
-    if (unlocked && !played.has(cases[i].id)) {
-      currentId = cases[i].id;
-      break;
+  if (tutorialDone) {
+    for (let i = 0; i < cases.length; i++) {
+      const unlocked = i === 0 || played.has(cases[i - 1].id);
+      if (unlocked && !played.has(cases[i].id)) {
+        currentId = cases[i].id;
+        break;
+      }
     }
   }
 
@@ -176,6 +184,25 @@ export default function Stages() {
         SELECT CASE
       </h1>
 
+      {/* tutorial gate — must complete the tutorial (case 0) before any real case unlocks */}
+      {!tutorialDone && (
+        <div className="opd-card" style={{ maxWidth: 540, margin: "0 auto 34px", padding: "24px 26px", textAlign: "center", border: "3px solid var(--opd-line)" }}>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
+            <span style={{ width: 66, height: 66, borderRadius: 18, background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(47,134,214,.4)" }}>
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z" /><path d="M7 9v5c0 1.5 2.2 3 5 3s5-1.5 5-3V9" /></svg>
+            </span>
+          </div>
+          <h2 style={{ fontSize: 23, color: "var(--opd-purple)", marginBottom: 6 }}>Start with the Tutorial</h2>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "#6d6577", fontSize: 15, lineHeight: 1.5, marginBottom: 18 }}>
+            Play the tutorial once to learn the tools — then every case unlocks. It's quick and nothing is graded.
+          </p>
+          <Link href="/play/0" className="opd-btn btn-play tut-glow" style={{ width: "auto", padding: "13px 34px", fontSize: 18, margin: "0 auto", display: "inline-flex" }}>
+            <svg className="ic" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor" /></svg>
+            Play Tutorial
+          </Link>
+        </div>
+      )}
+
       {cases.length === 0 ? (
         <p style={{ textAlign: "center", color: "#9a8aa6", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
           No cases found in the database.
@@ -193,8 +220,8 @@ export default function Stages() {
           }}
         >
           {cases.map((c, i) => {
-            // unlocked if first case OR previous case was played
-            const unlocked = i === 0 || played.has(cases[i - 1].id);
+            // locked until the tutorial is done; then: first case OR previous case played
+            const unlocked = tutorialDone && (i === 0 || played.has(cases[i - 1].id));
 
             const node = (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: 130 }}>

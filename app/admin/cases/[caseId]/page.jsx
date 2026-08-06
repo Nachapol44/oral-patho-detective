@@ -32,7 +32,7 @@ const BACKUP_BG = [
 
 const blank = {
   id: "", name: "", patient_name: "", patient_age: "", patient_gender: "",
-  chief_complaint: "", history: "", clinical_desc: "", histo_desc: "",
+  chief_complaint: "", history: "", clinical_desc: "", xray_desc: "", histo_desc: "",
   correct_diagnosis: "", xray_quiz: [], histo_quiz: [], treatment_quiz: [], histo_crossword: null, histo_match: null,
   sort_order: "", published: true,
 };
@@ -179,6 +179,7 @@ export default function CaseEditor() {
       chief_complaint: form.chief_complaint || null,
       history: form.history || null,
       clinical_desc: form.clinical_desc || null,
+      xray_desc: form.xray_desc || null,
       histo_desc: form.histo_desc || null,
       correct_diagnosis: form.correct_diagnosis || null,
       xray_quiz: form.xray_quiz || [],
@@ -253,7 +254,9 @@ export default function CaseEditor() {
         <div style={{ fontSize: 16, color: "var(--opd-ink)", marginBottom: 12 }}>Findings & Diagnosis</div>
         <label style={lbl}>Clinical description</label>
         <textarea style={{ ...field, minHeight: 60, resize: "vertical", marginBottom: 12 }} value={form.clinical_desc} onChange={set("clinical_desc")} />
-        <label style={lbl}>Histopathology description</label>
+        <label style={lbl}>Radiograph interpretation <span style={{ textTransform: "none", color: "#8a98a8", letterSpacing: 0 }}>— shown in the Evidence Log only AFTER the X-ray quiz</span></label>
+        <textarea style={{ ...field, minHeight: 60, resize: "vertical", marginBottom: 12 }} value={form.xray_desc} onChange={set("xray_desc")} placeholder="e.g. Well-defined radiolucency with a corticated border…" />
+        <label style={lbl}>Histopathology description <span style={{ textTransform: "none", color: "#8a98a8", letterSpacing: 0 }}>— shown in the Evidence Log only AFTER the histology quiz</span></label>
         <textarea style={{ ...field, minHeight: 60, resize: "vertical", marginBottom: 12 }} value={form.histo_desc} onChange={set("histo_desc")} />
         <label style={lbl}>Correct diagnosis</label>
         <input style={field} value={form.correct_diagnosis} onChange={set("correct_diagnosis")} placeholder="e.g. Ossifying fibroma" />

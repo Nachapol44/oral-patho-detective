@@ -117,7 +117,7 @@ export default function Room() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("cases").select("clinical_desc, histo_desc, patient_name, patient_age, patient_gender, chief_complaint, history, xray_quiz, histo_quiz, treatment_quiz, histo_crossword, histo_match").eq("id", id).single().then(({ data }) => setData(data || {}));
+    supabase.from("cases").select("clinical_desc, xray_desc, histo_desc, patient_name, patient_age, patient_gender, chief_complaint, history, xray_quiz, histo_quiz, treatment_quiz, histo_crossword, histo_match").eq("id", id).single().then(({ data }) => setData(data || {}));
   }, [user, id]);
 
   useEffect(() => {
@@ -193,6 +193,22 @@ export default function Room() {
       if (!arr.find((x) => x.label === f.label)) { arr.push(f); sessionStorage.setItem(key, JSON.stringify(arr)); setEvCount((c) => c + 1); }
     } catch {}
   }
+  // Radiograph/histology interpretations stay hidden until the MCQ is done, so the
+  // Evidence Log can't spoil the quiz answers. This fills the finding text afterwards.
+  function revealFinding(label, text) {
+    if (!text) return;
+    try {
+      const key = `opd:${id}:findings`;
+      const arr = JSON.parse(sessionStorage.getItem(key) || "[]");
+      const i = arr.findIndex((x) => x.label === label);
+      if (i < 0) return;
+      arr[i] = { ...arr[i], text };
+      sessionStorage.setItem(key, JSON.stringify(arr));
+      const seen = Math.max(0, arr.length - 1);           // flag the Evidence Log as having new info (red dot)
+      sessionStorage.setItem(`opd:${id}:evSeen`, String(seen));
+      setEvSeen(seen);
+    } catch {}
+  }
 
   // dental room: dismiss record → file it, start the timer, then reveal the clinical image
   function beginExam() {
@@ -218,7 +234,7 @@ export default function Room() {
   function enterHistoQuiz() {
     logFinding(FIND.histo);
     if (histoQuiz.length) setQuizIntro(true);
-    else { setHistoTerminal(true); setHistoOpen(true); } // no quiz → view the slide, then continue
+    else { revealFinding("Histopathology", data.histo_desc); setHistoTerminal(true); setHistoOpen(true); } // no quiz → reveal now, view slide
   }
   // mark a task done, then flash-transition to a destination
   function flashTo(dest, task) {
@@ -236,7 +252,8 @@ export default function Room() {
     logFinding(FIND.radiograph); setXrayOpen(false);
     try { sessionStorage.setItem(`opd:${id}:jig`, "1"); } catch {} bumpQuest();
     award(cfgWith(cfg).pts_jigsaw); // +points for reassembling the film
-    if (xrayQuiz.length) setQuizIntro(true); else flashTo(`/play/${id}/room/clinical`, "xray");
+    if (xrayQuiz.length) setQuizIntro(true);
+    else { revealFinding("Radiograph", data.xray_desc); flashTo(`/play/${id}/room/clinical`, "xray"); } // no quiz → reveal now
   }
   // Start → cut into the first question with a reveal-shutter
   function startQuiz() { setQuizIntro(false); setQuizPhase(true); setCut(true); }
@@ -244,6 +261,8 @@ export default function Room() {
     // points are awarded per correct answer (onCorrect) as you go
     const total = activeTask === "xray" ? xrayQuiz.length : histoQuiz.length;
     try { sessionStorage.setItem(`opd:${id}:q:${activeTask}`, JSON.stringify({ answered: total, correct, total })); } catch {} bumpQuest();
+    // MCQ finished → now it's safe to drop the learned interpretation into the Evidence Log
+    revealFinding(activeTask === "xray" ? "Radiograph" : "Histopathology", activeTask === "xray" ? data.xray_desc : data.histo_desc);
     setQuizPhase(false);
     if (activeTask === "xray") flashTo(`/play/${id}/room/clinical`, "xray"); // → dental room
     else flashTo(`/play/${id}/diagnosis`, "histo");                          // → final diagnosis

@@ -84,6 +84,8 @@ create policy "profiles self or admin update" on public.profiles
 --                   shape: { enabled, boxes:[{x,y,answer}], distractors:[..] }
 alter table public.cases add column if not exists histo_crossword jsonb;
 alter table public.cases add column if not exists histo_match jsonb;
+-- xray_desc : radiograph interpretation, revealed in the Evidence Log only AFTER the X-ray quiz
+alter table public.cases add column if not exists xray_desc text;
 
 alter table public.cases enable row level security;
 
