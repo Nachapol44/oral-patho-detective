@@ -12,14 +12,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping Supabase REST API
-        run: |
-          code=$(curl -sS -o /dev/null -w "%{http_code}" \
-            "${SUPABASE_URL}/rest/v1/cases?select=id&limit=1" \
-            -H "apikey: ${SUPABASE_ANON_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
-          echo "Supabase responded with HTTP $code"
-          # 2xx = success; anything else fails the run so you get an email alert
-          [ "$code" -ge 200 ] && [ "$code" -lt 300 ]
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          # trim whitespace/newlines and any trailing slash from the secrets
+          url="$(printf '%s' "$SUPABASE_URL" | tr -d '[:space:]' | sed 's#/*$##')"
+          key="$(printf '%s' "$SUPABASE_ANON_KEY" | tr -d '[:space:]')"
+          echo "url length: ${#url}  |  key length: ${#key}"
+          if [ -z "$url" ] || [ -z "$key" ]; then
+            echo "::error::A secret is empty. In repo Settings > Secrets and variables > Actions, the names must be EXACTLY: SUPABASE_URL and SUPABASE_ANON_KEY"
+            exit 1
+          fi
+          code=$(curl -sS -o /dev/null -w "%{http_code}" \
+            "$url/rest/v1/cases?select=id&limit=1" \
+            -H "apikey: $key" \
+            -H "Authorization: Bearer $key")
+          echo "Supabase responded with HTTP $code"
+          if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then
+            echo "Keep-alive OK."
+          else
+            echo "::error::Unexpected HTTP $code — check the secret values (URL should be https://<project>.supabase.co, key is the anon/public key)"
+            exit 1
+          fi
