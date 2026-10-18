@@ -1,37 +1,19 @@
 name: Supabase keep-alive
 
 # Free-tier Supabase projects pause after 7 days with no database activity.
-# This hits the REST API once a day so the project is always counted as active.
+# This hits the REST API once a day so the project stays active. The anon key
+# is a public key (already shipped in the web app) and is protected by RLS.
 on:
   schedule:
     - cron: "0 6 * * *" # every day at 06:00 UTC (13:00 Thailand)
-  workflow_dispatch: {} # lets you run it manually from the Actions tab
+  workflow_dispatch: {} # run manually from the Actions tab
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
       - name: Ping Supabase REST API
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          # trim whitespace/newlines and any trailing slash from the secrets
-          url="$(printf '%s' "$SUPABASE_URL" | tr -d '[:space:]' | sed 's#/*$##')"
-          key="$(printf '%s' "$SUPABASE_ANON_KEY" | tr -d '[:space:]')"
-          echo "url length: ${#url}  |  key length: ${#key}"
-          if [ -z "$url" ] || [ -z "$key" ]; then
-            echo "::error::A secret is empty. In repo Settings > Secrets and variables > Actions, the names must be EXACTLY: SUPABASE_URL and SUPABASE_ANON_KEY"
-            exit 1
-          fi
-          code=$(curl -sS -o /dev/null -w "%{http_code}" \
-            "$url/rest/v1/cases?select=id&limit=1" \
-            -H "apikey: $key" \
-            -H "Authorization: Bearer $key")
+          code=$(curl -sS -o /dev/null -w "%{http_code}"             "https://hbukhggofgqkijtegnzo.supabase.co/rest/v1/cases?select=id&limit=1"             -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhidWtoZ2dvZmdxa2lqdGVnbnpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1Njc2NTAsImV4cCI6MjA5NjE0MzY1MH0.sdr-0od5D7vIAc9Wykn27waVBBkiY1Ju2dTTQq4stwM"             -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhidWtoZ2dvZmdxa2lqdGVnbnpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1Njc2NTAsImV4cCI6MjA5NjE0MzY1MH0.sdr-0od5D7vIAc9Wykn27waVBBkiY1Ju2dTTQq4stwM")
           echo "Supabase responded with HTTP $code"
-          if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then
-            echo "Keep-alive OK."
-          else
-            echo "::error::Unexpected HTTP $code — check the secret values (URL should be https://<project>.supabase.co, key is the anon/public key)"
-            exit 1
-          fi
+          [ "$code" -ge 200 ] && [ "$code" -lt 300 ]
