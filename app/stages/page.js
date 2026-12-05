@@ -6,15 +6,8 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import LoadingScreen from "@/components/ui/LoadingScreen";
+import { starsFor } from "@/lib/score";
 
-// score → stars
-function starsFromScore(score) {
-  if (score == null) return 0;
-  if (score >= 80) return 3;
-  if (score >= 60) return 2;
-  if (score >= 40) return 1;
-  return 0;
-}
 
 // shared gold gradient (defined once)
 function StarDefs() {
@@ -60,9 +53,18 @@ function Stars({ n }) {
   );
 }
 
+// short, spoiler-free teaser under each case number: "F, 34 · swelling of the lower lip"
+function teaser(c) {
+  const g = String(c.patient_gender || "").trim();
+  const who = [g ? g[0].toUpperCase() : "", c.patient_age != null && c.patient_age !== "" ? String(c.patient_age) : ""].filter(Boolean).join(", ");
+  let cc = String(c.chief_complaint || "").trim().replace(/\s+/g, " ");
+  if (cc.length > 46) cc = cc.slice(0, 44).replace(/\s+\S*$/, "") + "…";
+  return [who, cc].filter(Boolean).join(" · ");
+}
+
 function LockIcon() {
   return (
-    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#b9a6c7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#8a9bb0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="5" y="11" width="14" height="9" rx="2" />
       <path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </svg>
@@ -73,6 +75,7 @@ export default function Stages() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [cases, setCases] = useState(null);
+  const [cfg, setCfg] = useState(null);     // scoring config (star thresholds) — same stars as the result screen
   const [scores, setScores] = useState({}); // { case_id: bestScore }
   const [ranks, setRanks] = useState({});   // { case_id: myRankForThatCase }
   const [played, setPlayed] = useState(new Set()); // case_ids with a progress record
@@ -87,9 +90,10 @@ export default function Stages() {
     let alive = true;
 
     (async () => {
+      supabase.from("game_config").select("*").eq("id", 1).maybeSingle().then(({ data }) => { if (alive && data) setCfg(data); });
       const { data: caseRows } = await supabase
         .from("cases")
-        .select("id, name, sort_order, published")
+        .select("id, name, sort_order, published, xray_quiz, histo_quiz, treatment_quiz, histo_match, histo_crossword, patient_age, patient_gender, chief_complaint")
         .gt("id", 0)
         .eq("published", true)
         .order("sort_order", { ascending: true, nullsFirst: false })
@@ -166,7 +170,7 @@ export default function Stages() {
 
       {/* top bar — Home */}
       <div style={{ padding: "22px 28px" }}>
-        <Link href="/" title="Home" className="opd-card" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", textDecoration: "none" }}>
+        <Link href="/" title="Home" aria-label="Home" className="opd-card" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", textDecoration: "none" }}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l9-8 9 8" /><path d="M5 10v10h5v-6h4v6h5V10" /></svg>
         </Link>
       </div>
@@ -176,9 +180,9 @@ export default function Stages() {
         style={{
           textAlign: "center",
           fontSize: 40,
-          color: "var(--opd-purple)",
+          color: "var(--opd-purple-d)",
           margin: "6px 0 36px",
-          textShadow: "0 3px 0 #e6d2f2",
+          textShadow: "0 3px 0 #d3e7f6",
         }}
       >
         SELECT CASE
@@ -193,7 +197,7 @@ export default function Stages() {
             </span>
           </div>
           <h2 style={{ fontSize: 23, color: "var(--opd-purple)", marginBottom: 6 }}>Start with the Tutorial</h2>
-          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "#6d6577", fontSize: 15, lineHeight: 1.5, marginBottom: 18 }}>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 15, lineHeight: 1.5, marginBottom: 18 }}>
             Play the tutorial once to learn the tools — then every case unlocks. It's quick and nothing is graded.
           </p>
           <Link href="/play/0" className="opd-btn btn-play tut-glow" style={{ width: "auto", padding: "13px 34px", fontSize: 18, margin: "0 auto", display: "inline-flex" }}>
@@ -204,8 +208,8 @@ export default function Stages() {
       )}
 
       {cases.length === 0 ? (
-        <p style={{ textAlign: "center", color: "#9a8aa6", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
-          No cases found in the database.
+        <p style={{ textAlign: "center", color: "var(--opd-muted)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
+          No cases yet — check back soon.
         </p>
       ) : (
         <div
@@ -215,20 +219,23 @@ export default function Stages() {
             gap: 34,
             justifyContent: "center",
             padding: "0 28px 60px",
-            maxWidth: 880,
+            maxWidth: 940,
             margin: "0 auto",
           }}
+          className="stage-grid"
         >
           {cases.map((c, i) => {
             // locked until the tutorial is done; then: first case OR previous case played
             const unlocked = tutorialDone && (i === 0 || played.has(cases[i - 1].id));
 
+            const tz = teaser(c);
             const node = (
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: 130 }}>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, width: 150 }}>
                 <div className={"opd-stage" + (!unlocked ? " locked" : c.id === currentId ? " current" : "")}>
                   {unlocked ? c.id : <LockIcon />}
                 </div>
-                <Stars n={unlocked ? starsFromScore(scores[c.id]) : 0} />
+                {unlocked && tz && <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, lineHeight: 1.35, color: "var(--opd-ink)", textAlign: "center", minHeight: 36 }}>{tz}</div>}
+                <Stars n={unlocked ? starsFor(scores[c.id], cfg, c) : 0} />
                 {played.has(c.id) ? (
                   /* completed → best record chip (same look as the result screen): #rank · pts */
                   <div style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "6px 14px", borderRadius: 20, background: "#fff", border: "1px solid var(--opd-line)", boxShadow: "0 4px 10px rgba(31,95,168,.12)" }}>
@@ -237,7 +244,7 @@ export default function Stages() {
                       #{ranks[c.id] ?? "—"}
                     </span>
                     <span style={{ width: 1, height: 14, background: "var(--opd-line)" }} />
-                    <span style={{ color: "var(--opd-amber-d)", fontSize: 14 }}>{(scores[c.id] || 0).toLocaleString()} pts</span>
+                    <span style={{ color: "var(--opd-amber-text)", fontSize: 14 }}>{(scores[c.id] || 0).toLocaleString()} pts</span>
                   </div>
                 ) : c.id === currentId ? (
                   /* the case to play next */
@@ -247,7 +254,9 @@ export default function Stages() {
                   </div>
                 ) : !unlocked ? (
                   /* locked → keep the word, as before */
-                  <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "#b9a6c7" }}>Locked</div>
+                  <div style={{ minHeight: 30, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 13, fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)" }}>
+                    {!tutorialDone ? "Locked · finish the Tutorial" : `Locked · finish Case ${cases[i - 1]?.id}`}
+                  </div>
                 ) : (
                   <div style={{ height: 30 }} />
                 )}
@@ -257,13 +266,13 @@ export default function Stages() {
             return (
               <div key={c.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
                 {unlocked ? (
-                  <Link href={`/play/${c.id}`} style={{ textDecoration: "none" }}>{node}</Link>
+                  <Link href={`/play/${c.id}`} aria-label={`Play case ${c.id}${tz ? `: ${tz}` : ""}`} style={{ textDecoration: "none" }}>{node}</Link>
                 ) : (
-                  <div style={{ cursor: "not-allowed" }}>{node}</div>
+                  <div style={{ cursor: "not-allowed" }} aria-disabled="true">{node}</div>
                 )}
                 {unlocked && (
-                  <Link href={`/leaderboard?case=${c.id}`} title="Case leaderboard"
-                    style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none", fontSize: 13, color: "var(--opd-purple)", background: "#fff", border: "2px solid var(--opd-line)", borderRadius: 20, padding: "5px 12px", boxShadow: "0 3px 8px rgba(31,95,168,.12)" }}>
+                  <Link href={`/leaderboard?case=${c.id}`} title="Case leaderboard" aria-label={`Case ${c.id} ranking`}
+                    style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, textDecoration: "none", fontSize: 14, color: "var(--opd-purple-d)", background: "#fff", border: "2px solid var(--opd-line)", borderRadius: 22, padding: "0 16px", boxShadow: "0 3px 8px rgba(31,95,168,.12)" }}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
                     Ranking
                   </Link>

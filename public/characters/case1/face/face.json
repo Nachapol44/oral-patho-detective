@@ -1,0 +1,24 @@
+{
+  "width": 512,
+  "height": 426,
+  "eyes": [
+    [
+      170.2,
+      238.7
+    ],
+    [
+      342.8,
+      237.8
+    ]
+  ],
+  "skin": "#fee5ce",
+  "moods": [
+    "calm",
+    "happy",
+    "worried",
+    "surprised",
+    "sad",
+    "angry",
+    "blink"
+  ]
+}

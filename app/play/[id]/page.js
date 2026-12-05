@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { clearRun } from "@/lib/run";
+import { firstImage } from "@/lib/firstImage";
 import { useAuth } from "@/context/AuthContext";
 
 export default function Interphase() {
@@ -50,17 +51,21 @@ export default function Interphase() {
   // loading-bar animation
   useEffect(() => {
     if (loading || !user) return;
-    const img = new window.Image();
-    img.src = "/bg/room-clinical.png";
-    const duration = 2600;
+    firstImage([   // warm the dental-room background while the loader plays
+      supabase.storage.from("image").getPublicUrl(`background/${id}_clinic_room.png`).data.publicUrl,
+      supabase.storage.from("image").getPublicUrl(`background/0_clinic_room.png`).data.publicUrl,
+    ]);
+    const duration = 1100; // short: the bar is a transition, not a wait
     const start = performance.now();
     let raf;
     const tick = (now) => {
-      setPct(Math.min(100, Math.round(((now - start) / duration) * 100)));
-      raf = requestAnimationFrame(tick);
+      const p = Math.min(100, Math.round(((now - start) / duration) * 100));
+      setPct(p);
+      if (p < 100) raf = requestAnimationFrame(tick); // stop once full
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, user]);
 
   // navigate only once the bar is full AND the case is confirmed unlocked
@@ -83,11 +88,11 @@ export default function Interphase() {
 
       {/* loading bar */}
       <div style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: "12vh", width: "min(64vw, 760px)" }}>
-        <span style={{ position: "absolute", right: 0, top: -44, background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple)", padding: "3px 14px", borderRadius: 20, fontSize: 16, boxShadow: "0 4px 12px rgba(31,95,168,.18)" }}>
+        <span style={{ position: "absolute", right: 0, top: -44, background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple-d)", padding: "3px 14px", borderRadius: 20, fontSize: 16, boxShadow: "0 4px 12px rgba(31,95,168,.18)" }}>
           {pct}%
         </span>
 
-        <div className="loadbar-track">
+        <div className="loadbar-track" role="progressbar" aria-label="Loading case" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
           <div className="loadbar-fill" style={{ width: `${pct}%` }}>
             <div className="loadbar-shine" />
           </div>
@@ -100,7 +105,7 @@ export default function Interphase() {
         </div>
 
         <div style={{ textAlign: "center", marginTop: 18, color: "var(--opd-purple-d)", fontSize: 15 }}>
-          <span className="loader-dots">Investigating the case</span>
+          <span className="loader-dots">{pct >= 100 && unlocked !== true ? "Checking case access" : "Opening the case file"}</span>
         </div>
       </div>
     </main>

@@ -1,84 +1,41 @@
 "use client";
 
-import { useEffect } from "react";
+import { useRef } from "react";
+import { useDialogFocus, CloseButton } from "./Overlay";
 
 // Central reusable dialog. Used across the whole app; size adapts to context.
 // <Modal open onClose title icon footer size="sm|md|lg">body</Modal>
+// Accessible: role="dialog", Esc closes, focus is kept inside and returned on close.
 const SIZES = { sm: 360, md: 470, lg: 640 };
 
-export default function Modal({
-  open,
-  onClose,
-  title,
-  icon,
-  children,
-  footer,
-  size = "md",
-  closable = true,
-}) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (e.key === "Escape" && closable) onClose?.();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, closable]);
-
-  if (!open) return null;
-
+function ModalBody({ onClose, title, icon, children, footer, size, closable }) {
+  const ref = useRef(null);
+  useDialogFocus(ref, true, closable ? onClose : null);
   return (
     <div
-      className="opd"
-      onClick={() => closable && onClose?.()}
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "rgba(59,42,68,.45)",
-        backdropFilter: "blur(3px)",
-        padding: 20,
-      }}
+      ref={ref}
+      className="opd opd-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={typeof title === "string" ? title : undefined}
+      tabIndex={-1}
+      onClick={(e) => { if (e.target === e.currentTarget && closable) onClose?.(); }}
+      style={{ zIndex: 1000 }}
     >
       <div
-        onClick={(e) => e.stopPropagation()}
         style={{
           width: "100%",
           maxWidth: SIZES[size] || SIZES.md,
           background: "#fff",
           border: "3px solid var(--opd-line)",
           borderRadius: 26,
-          boxShadow: "0 24px 60px rgba(113,1,147,.3)",
-          padding: 28,
+          boxShadow: "0 24px 60px rgba(var(--opd-shadow),.3)",
+          padding: "28px 24px 24px",
           position: "relative",
           animation: "opd-pop .22s ease-out both",
         }}
       >
-        {closable && (
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            style={{
-              position: "absolute",
-              top: 14,
-              right: 14,
-              width: 30,
-              height: 30,
-              borderRadius: 8,
-              border: "none",
-              background: "transparent",
-              color: "#b9a6c7",
-              cursor: "pointer",
-              fontSize: 20,
-              lineHeight: 1,
-            }}
-          >
-            ×
-          </button>
-        )}
+        {closable && <CloseButton onClick={onClose} style={{ background: "transparent", boxShadow: "none" }} />}
 
         {icon && (
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
@@ -91,8 +48,9 @@ export default function Modal({
             style={{
               textAlign: "center",
               fontSize: 24,
-              color: "var(--opd-purple)",
+              color: "var(--opd-purple-d)",
               marginBottom: 10,
+              padding: "0 40px",
             }}
           >
             {title}
@@ -102,7 +60,7 @@ export default function Modal({
         <div
           style={{
             fontFamily: "'IBM Plex Sans Thai', sans-serif",
-            color: "#6d6577",
+            color: "var(--opd-muted)",
             textAlign: "center",
             fontSize: 16,
             lineHeight: 1.6,
@@ -115,7 +73,7 @@ export default function Modal({
         </div>
 
         {footer && (
-          <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 24 }}>
+          <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 24, flexWrap: "wrap" }}>
             {footer}
           </div>
         )}
@@ -124,11 +82,17 @@ export default function Modal({
   );
 }
 
+export default function Modal({ open, size = "md", closable = true, ...rest }) {
+  if (!open) return null;
+  return <ModalBody size={size} closable={closable} {...rest} />;
+}
+
 // Shared modal button styles (import where needed)
 export const modalBtn = {
   ghost: {
     fontFamily: "inherit",
     fontSize: 16,
+    minHeight: 44,
     padding: "11px 22px",
     borderRadius: 11,
     border: "2px solid var(--opd-line)",
@@ -139,12 +103,13 @@ export const modalBtn = {
   primary: {
     fontFamily: "inherit",
     fontSize: 16,
+    minHeight: 44,
     padding: "11px 24px",
     borderRadius: 11,
     border: "none",
-    background: "var(--opd-purple)",
+    background: "var(--opd-purple-d)",
     color: "#fff",
     cursor: "pointer",
-    boxShadow: "0 6px 16px rgba(113,1,147,.3)",
+    boxShadow: "0 6px 16px rgba(var(--opd-shadow),.3)",
   },
 };

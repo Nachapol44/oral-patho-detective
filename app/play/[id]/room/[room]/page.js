@@ -17,9 +17,14 @@ import CrosswordOverlay from "@/components/game/CrosswordOverlay";
 import HistoMatchOverlay from "@/components/game/HistoMatchOverlay";
 import QuestPanel from "@/components/game/QuestPanel";
 import CoinCounter from "@/components/game/CoinCounter";
-import { cfgWith, addPoints } from "@/lib/score";
+import { cfgWith, addPoints, CASE_MINUTES } from "@/lib/score";
+import { useFirstImage } from "@/lib/firstImage";
 import AwayWatch from "@/components/game/AwayWatch";
 import BlockBack from "@/components/game/BlockBack";
+import { hasPatient } from "@/components/game/PatientBust";
+import Overlay, { CloseButton } from "@/components/ui/Overlay";
+import PatientEntrance from "@/components/game/PatientEntrance";
+import SceneLife from "@/components/game/SceneLife";
 
 const ROOM = {
   clinical: { title: "DENTAL ROOM", desc: "Examine the patient to collect clinical findings.", action: "Examine ▸" },
@@ -29,6 +34,17 @@ const ROOM = {
 
 // per-case scene backgrounds in Supabase storage: image/background/{id}_clinic_room.png, {id}_xray_room.png, {id}_histo_room.png
 const SCENE = { clinical: "clinic", xray: "xray", histo: "histo" };
+
+// dental-room hotspots, as a share of the BACKGROUND IMAGE (not the screen) — mapped through
+// the same "cover" crop as .room-bg so they stay on the doors at any window size
+const HOTSPOT = { xray: { x: 46, y: 41 }, histo: { x: 17, y: 41 } };
+function coverPoint(pt, img, vw, vh) {
+  if (!img || !vw || !vh) return { left: `${pt.x}%`, top: `${pt.y}%`, ok: true };
+  const s = Math.max(vw / img.w, vh / img.h);
+  const left = (vw - img.w * s) / 2 + (pt.x / 100) * img.w * s;
+  const top = (vh - img.h * s) / 2 + (pt.y / 100) * img.h * s;
+  return { left, top, ok: left > 50 && left < vw - 50 && top > 90 && top < vh - 90 };
+}
 
 // scene icons for the dental-room hotspots
 const ICON = {
@@ -47,6 +63,7 @@ export default function Room() {
   const [recordSeen, setRecordSeen] = useState(false); // clinical: patient record dismissed
   const [started, setStarted] = useState(false);        // timer running
   const [intro, setIntro] = useState(false);            // "time limit" splash before the dental room
+  const [entering, setEntering] = useState(false);      // patient walks in (cases with a 2D patient), before the splash
   const [activeTask, setActiveTask] = useState(null);   // which finding is in progress: clinical | xray | histo
   const [xrayOpen, setXrayOpen] = useState(false);
   const [xraySolved, setXraySolved] = useState(false);
@@ -65,7 +82,7 @@ export default function Room() {
   const [questTick, setQuestTick] = useState(0);
   const [cfg, setCfg] = useState(null); // scoring weights
   const bumpQuest = () => setQuestTick((t) => t + 1);
-  const award = (amt) => { const v = addPoints(id, amt); setPoints(v); };
+  const award = (amt, step) => { const v = addPoints(id, amt, step); setPoints(v); }; // each step pays once per run
   const [leaving, setLeaving] = useState(false);     // flash transition out
   const [leaveTo, setLeaveTo] = useState(null);      // where the flash navigates
   const [paper, setPaper] = useState(null);
@@ -79,8 +96,17 @@ export default function Room() {
   const [evOpened, setEvOpened] = useState(false); // tutorial: opened the Evidence Log at least once
   const [points, setPoints] = useState(0); // running points earned from quizzes
   const firstCardRef = useRef(true); // pop animation only on the very first intro card
+  const [zoomImg, setZoomImg] = useState(null);   // clinical photo opened full size
+  const [view, setView] = useState({ w: 0, h: 0 }); // window size (hotspot mapping)
+  const [bgSize, setBgSize] = useState(null);       // natural size of the room background
 
   useEffect(() => { firstCardRef.current = false; }, []);
+  useEffect(() => {
+    const fit = () => setView({ w: window.innerWidth, h: window.innerHeight });
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   // microscope eyepiece sized to the SHORTER side → black ring curves in on the long sides
   // (bleeds past top/bottom, shows more eyepiece on left/right)
@@ -134,17 +160,33 @@ export default function Room() {
       const d = sessionStorage.getItem(`opd:${id}:done`); const dn = d ? JSON.parse(d) : {}; setDone(dn);
       const hasDeadline = !!sessionStorage.getItem(`opd:${id}:deadline`);
       if (hasDeadline) setStarted(true);
-      else if (room === "clinical" && !dn.clinical) setIntro(true); // first entry → time-limit splash
+      else if (room === "clinical" && !dn.clinical) { if (hasPatient(id)) setEntering(true); else setIntro(true); } // first entry → (patient walks in →) time-limit splash
       setPoints(Number(sessionStorage.getItem(`opd:${id}:points`)) || 0);
     } catch {}
   }, [id, room]);
 
-  // splash → start the timer immediately, then reveal the dental room
+  // splash → the patient record (the timer starts when the player presses "Begin exam",
+  // so reading the history is never on the clock). Tap to skip.
   useEffect(() => {
     if (!intro) return;
-    const t = setTimeout(() => { setIntro(false); setStarted(true); }, 2500);
+    const t = setTimeout(() => setIntro(false), 2200);
     return () => clearTimeout(t);
   }, [intro]);
+
+  // scene background: this case's image → tutorial (case 0) image → local /bg fallback.
+  // Only the first one that exists is downloaded (CSS fallback layers would fetch them all).
+  const bgUrl = useFirstImage(SCENE[room] ? [
+    supabase.storage.from("image").getPublicUrl(`background/${id}_${SCENE[room]}_room.png`).data.publicUrl,
+    supabase.storage.from("image").getPublicUrl(`background/0_${SCENE[room]}_room.png`).data.publicUrl,
+    room === "xray" ? "/bg/room-xray.png" : null,
+  ] : []);
+  // natural size of the background → hotspots follow the cover crop
+  useEffect(() => {
+    if (!bgUrl) return;
+    const im = new Image();
+    im.onload = () => setBgSize({ w: im.naturalWidth, h: im.naturalHeight });
+    im.src = bgUrl;
+  }, [bgUrl]);
 
   if (loading || !user || !data) return <LoadingScreen />;
 
@@ -152,10 +194,7 @@ export default function Room() {
   if (!info) { router.replace(`/play/${id}/room/clinical`); return <LoadingScreen />; }
 
   const isClinical = room === "clinical";
-  // scene background: this case's image → tutorial (case 0) image → local /bg fallback
-  const sceneUrl = supabase.storage.from("image").getPublicUrl(`background/${id}_${SCENE[room]}_room.png`).data.publicUrl;
-  const tutUrl = supabase.storage.from("image").getPublicUrl(`background/0_${SCENE[room]}_room.png`).data.publicUrl;
-  const bgCss = `url("${sceneUrl}"), url("${tutUrl}"), url("/bg/room-${room}.png")`;
+  const bgCss = bgUrl ? `url("${bgUrl}")` : undefined;
   const clinicalImg = supabase.storage.from("image").getPublicUrl(`clinical/${id}_clinical.png`).data.publicUrl;
   const xrayImg = supabase.storage.from("image").getPublicUrl(`xray/${id}_xray.png`).data.publicUrl;
   const histoImg = supabase.storage.from("image").getPublicUrl(`histo/${id}_histo.png`).data.publicUrl;
@@ -171,9 +210,9 @@ export default function Room() {
   // histo crossword — legacy fallback (only used when no labeling game is set)
   const crossword = (!match && data.histo_crossword && data.histo_crossword.enabled !== false && Array.isArray(data.histo_crossword.entries) && data.histo_crossword.entries.length) ? data.histo_crossword : null;
 
-  const busy = intro || xrayOpen || histoOpen || cwOpen || matchOpen || quizIntro || quizPhase || paper || leaving;
+  const busy = entering || intro || xrayOpen || histoOpen || cwOpen || matchOpen || quizIntro || quizPhase || paper || leaving;
   // dental room: time-limit splash → record → after clinical done → point-and-click hub scene
-  const showRecord = isClinical && !done.clinical && !recordSeen && !intro;
+  const showRecord = isClinical && !done.clinical && !recordSeen && !intro && !entering;
   const showHub = isClinical && done.clinical && !busy;
   // x-ray / histo: plain action card
   const idle = !isClinical && !busy;
@@ -251,7 +290,7 @@ export default function Room() {
   function xrayComplete() {
     logFinding(FIND.radiograph); setXrayOpen(false);
     try { sessionStorage.setItem(`opd:${id}:jig`, "1"); } catch {} bumpQuest();
-    award(cfgWith(cfg).pts_jigsaw); // +points for reassembling the film
+    award(cfgWith(cfg).pts_jigsaw, "jig"); // +points for reassembling the film
     if (xrayQuiz.length) setQuizIntro(true);
     else { revealFinding("Radiograph", data.xray_desc); flashTo(`/play/${id}/room/clinical`, "xray"); } // no quiz → reveal now
   }
@@ -313,8 +352,8 @@ export default function Room() {
     }
     // clinical (dental room)
     if (intro) return "";
-    if (showRecord) return "Welcome! 👋 This is the patient's record. Read it, then tap the blue ▸ tab on the right to begin the exam.";
-    if (paper) return "These are the clinical findings. Tap the × at the top-right to file them into your Evidence.";
+    if (showRecord) return "Welcome! 👋 This is the patient's record. Read it, then press “Begin exam ▸” — the timer starts then.";
+    if (paper) return "These are the clinical findings. Tap the photo to zoom, then press “File to Evidence ▸”.";
     if (showHub) {
       if (!done.xray) {
         if (!tutReady) return "First, get to know your tools: open 📁 Patient File and 🗒 Evidence Log (top-left, glowing).";
@@ -330,29 +369,35 @@ export default function Room() {
   return (
     <main className="opd" style={{ position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div className="room-bg" style={{ backgroundImage: bgCss }} />
+      {/* living background (cases with a scene): the painted patient reacts to your progress */}
+      {isClinical && <SceneLife id={id} room="clinic" mood={done.histo ? "happy" : done.xray ? "calm" : "worried"} />}
       <div className="flash-out" />
       <AwayWatch id={id} active={started && !isTutorial} />
       <BlockBack />
 
-      {/* TOP-LEFT — Home / File / Evidence in a frosted dock (legible on any scene) */}
-      <div className="hud-dock" style={{ position: "fixed", top: 22, left: 22, zIndex: 70 }}>
-        <button className="hud-btn" title="Home" onClick={() => setModal("leave")}>
-          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></svg>
+      {/* TOP-LEFT — Home / File / Evidence / Quests in a frosted dock (row on phones) */}
+      <nav className="hud-dock" aria-label="Case tools" style={{ position: "fixed", top: 16, left: 16, zIndex: 70 }}>
+        <button className="hud-btn" aria-label="Leave case" title="Home" onClick={() => setModal("leave")}>
+          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></svg>
+          <span className="hud-cap">Home</span>
         </button>
         <span className="hud-divider" />
-        <button className={"hud-btn" + (isTutorial && showHub && !done.xray && !tutReady ? " tut-glow" : "")} title="Patient file" onClick={openFile} style={{ position: "relative", borderRadius: 12 }}>
-          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+        <button className={"hud-btn" + (isTutorial && showHub && !done.xray && !tutReady ? " tut-glow" : "")} aria-label={"Patient file" + (fileUnseen ? " (new)" : "")} title="Patient file" onClick={openFile} style={{ position: "relative" }}>
+          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+          <span className="hud-cap">File</span>
           {fileUnseen && <span className="hud-dot" />}
         </button>
-        <button className={"hud-btn" + (isTutorial && showHub && !done.xray && !tutReady ? " tut-glow" : "")} title="Evidence log" onClick={openEvidence} style={{ position: "relative", borderRadius: 12 }}>
-          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="4" width="12" height="16" rx="2" /><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 10h6M9 14h6" /></svg>
+        <button className={"hud-btn" + (isTutorial && showHub && !done.xray && !tutReady ? " tut-glow" : "")} aria-label={"Evidence log" + (historyUnseen ? " (new)" : "")} title="Evidence log" onClick={openEvidence} style={{ position: "relative" }}>
+          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="2" /><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 10h6M9 14h6" /></svg>
+          <span className="hud-cap">Evidence</span>
           {historyUnseen && <span className="hud-dot" />}
         </button>
         <span className="hud-divider" />
-        <button className={"hud-btn" + (isTutorial && showHub && !done.xray && tutReady && !questSeen ? " tut-glow" : "")} title="Quests" onClick={() => { setQuestOpen(true); setQuestSeen(true); }}>
-          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+        <button className={"hud-btn" + (isTutorial && showHub && !done.xray && tutReady && !questSeen ? " tut-glow" : "")} aria-label="Quests" title="Quests" onClick={() => { setQuestOpen(true); setQuestSeen(true); }}>
+          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+          <span className="hud-cap">Quests</span>
         </button>
-      </div>
+      </nav>
 
       <QuestPanel open={questOpen} onClose={() => setQuestOpen(false)} id={id} data={data} tick={questTick}
         onOpenCrossword={crossword ? () => setCwOpen(true) : null}
@@ -360,7 +405,7 @@ export default function Room() {
 
       {/* tutorial — chat bubble pointing at the File/Evidence dock until both are opened */}
       {isTutorial && showHub && !done.xray && !tutReady && (
-        <div style={{ position: "fixed", top: 92, left: 96, zIndex: 71, maxWidth: 226, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: 14, padding: "10px 14px", boxShadow: "0 10px 24px rgba(31,95,168,.32)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13.5, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out infinite" }}>
+        <div className="hint-pop" style={{ position: "fixed", top: 98, left: 96, zIndex: 71, maxWidth: 226, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: 14, padding: "10px 14px", boxShadow: "0 10px 24px rgba(31,95,168,.32)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13.5, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out 2" }}>
           <span style={{ position: "absolute", left: -10, top: 22, width: 0, height: 0, borderTop: "9px solid transparent", borderBottom: "9px solid transparent", borderRight: "10px solid var(--opd-purple)" }} />
           <span style={{ position: "absolute", left: -7, top: 23, width: 0, height: 0, borderTop: "8px solid transparent", borderBottom: "8px solid transparent", borderRight: "8px solid #fff" }} />
           <b style={{ color: "var(--opd-purple)" }}>Open these first!</b> Tap the glowing <b>Patient File</b> &amp; <b>Evidence Log</b> to review your clues.
@@ -369,7 +414,7 @@ export default function Room() {
 
       {/* tutorial — introduce the Quests panel after the tools, before X-ray */}
       {isTutorial && showHub && !done.xray && tutReady && !questSeen && (
-        <div style={{ position: "fixed", top: 150, left: 96, zIndex: 71, maxWidth: 230, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: 14, padding: "10px 14px", boxShadow: "0 10px 24px rgba(31,95,168,.32)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13.5, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out infinite" }}>
+        <div className="hint-pop" style={{ position: "fixed", top: 200, left: 96, zIndex: 71, maxWidth: 230, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: 14, padding: "10px 14px", boxShadow: "0 10px 24px rgba(31,95,168,.32)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13.5, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out 2" }}>
           <span style={{ position: "absolute", left: -10, top: 22, width: 0, height: 0, borderTop: "9px solid transparent", borderBottom: "9px solid transparent", borderRight: "10px solid var(--opd-purple)" }} />
           <span style={{ position: "absolute", left: -7, top: 23, width: 0, height: 0, borderTop: "8px solid transparent", borderBottom: "8px solid transparent", borderRight: "8px solid #fff" }} />
           <b style={{ color: "var(--opd-purple)" }}>Open your Quests!</b> Tap the glowing checklist to see every task — and tap a quest to jump there. Then the X-RAY unlocks.
@@ -378,20 +423,24 @@ export default function Room() {
 
       {/* MID-LEFT — back "<" to the dental room (x-ray / histo only) */}
       {!isClinical && (
-        <button className="hud-back-mid" title="Back to dental room" onClick={() => router.push(`/play/${id}/room/clinical`)}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+        <button className="hud-back-mid" title="Back to dental room" aria-label="Back to dental room" onClick={() => router.push(`/play/${id}/room/clinical`)}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </button>
       )}
 
       {/* score + timer */}
-      <div style={{ position: "fixed", bottom: 22, left: 22, zIndex: 70, display: "flex", gap: 12 }}>
+      <div className="hud-bottom" style={{ position: "fixed", bottom: 22, left: 22, zIndex: 70, display: "flex", gap: 12 }}>
         <CoinCounter value={points} />
         <GameTimer id={id} active={started} />
       </div>
 
-      {/* TIME-LIMIT splash — homepage-style, wiggling clock; timer starts when it ends */}
+      {/* opening beat — the patient walks into the empty room and says hello (timer not running yet) */}
+      {entering && <PatientEntrance id={id} onDone={() => { setEntering(false); setIntro(true); }} />}
+
+      {/* TIME-LIMIT splash — tap anywhere to skip; the timer starts at "Begin exam" */}
       {intro && (
-        <div className="opd" style={{ position: "fixed", inset: 0, zIndex: 1100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+        <div className="opd" role="button" tabIndex={0} aria-label="Continue" onClick={() => setIntro(false)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setIntro(false); }}
+          style={{ position: "fixed", inset: 0, zIndex: 1100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, cursor: "pointer" }}>
           <div className="teeth-bg" />
           <div className="opd-card" style={{ position: "relative", maxWidth: 380, width: "88%", padding: "34px 28px", textAlign: "center", animation: "opd-pop .3s ease-out both" }}>
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
@@ -399,7 +448,7 @@ export default function Room() {
                 <svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="var(--opd-purple)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 4h12" />
                   <circle cx="24" cy="26" r="16" />
-                  <g style={{ transformOrigin: "24px 26px", animation: "clock-wiggle .7s ease-in-out infinite" }}>
+                  <g style={{ transformOrigin: "24px 26px", animation: "clock-wiggle .7s ease-in-out 2" }}>
                     <line x1="24" y1="26" x2="24" y2="14" />
                   </g>
                   <line x1="24" y1="26" x2="31" y2="30" stroke="var(--opd-purple-l)" />
@@ -407,42 +456,62 @@ export default function Room() {
               </span>
             </div>
             <h2 style={{ fontSize: 27, color: "var(--opd-purple)", marginBottom: 6 }}>TIME LIMIT</h2>
-            <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "#6d6577", fontSize: 15, lineHeight: 1.5 }}>You have <b style={{ color: "var(--opd-amber-d)" }}>6:00</b> to solve this case.<br />The timer starts now — good luck!</p>
+            <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 15, lineHeight: 1.5 }}>You have <b style={{ color: "var(--opd-amber-text)" }}>{CASE_MINUTES}:00</b> to solve this case.<br />Read the patient record first — the timer starts when you begin the exam.</p>
+            <p style={{ fontSize: 12.5, color: "var(--opd-muted)", marginTop: 12 }}>Tap to continue</p>
           </div>
         </div>
       )}
 
       {/* STEP 1 — patient record (blue board), shown first in the dental room; ▸ begins the exam */}
       {showRecord && (
-        <div className="opd" style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(59,42,68,.45)", backdropFilter: "blur(3px)", padding: 20 }}>
-          <PatientRecord id={id} data={data} history={history} onNext={beginExam} highlight={isTutorial} cardStyle={{ animation: introAnim }} />
-        </div>
+        <Overlay label="Patient record" z={1000}>
+          <PatientRecord id={id} data={data} history={history} onNext={beginExam} highlight={isTutorial} cardStyle={{ animation: introAnim }}
+            note={`Timer ${CASE_MINUTES}:00 starts when you begin`} />
+        </Overlay>
       )}
 
       {/* DENTAL-ROOM HUB — point-and-click hotspots after the clinical exam */}
-      {showHub && (
-        <>
-          {/* X-Ray hotspot (icon = tooth.png) — on the X-RAY door */}
-          <button className="hotspot" style={{ left: "46%", top: "41%", opacity: isTutorial && !xrayReady && !done.xray ? 0.5 : 1 }} onClick={() => router.push(`/play/${id}/room/xray`)} disabled={done.xray || (isTutorial && !xrayReady)}>
-            {!done.xray && (!isTutorial || xrayReady) && <span className="hs-bubble">Tap here!</span>}
-            <span className={`hs-ring${done.xray ? " done" : ""}`} style={isTutorial && !xrayReady && !done.xray ? { animation: "none" } : undefined}>{done.xray ? ICON.check : <img src="/tooth.png" alt="" width={36} height={36} style={{ objectFit: "contain" }} />}</span>
-          </button>
+      {showHub && (() => {
+        const goXray = () => router.push(`/play/${id}/room/xray`);
+        const goHisto = () => { if (!done.xray) setModal("locked"); else if (!done.histo) router.push(`/play/${id}/room/histo`); };
+        const xrayOff = done.xray || (isTutorial && !xrayReady);
+        const px = coverPoint(HOTSPOT.xray, bgSize, view.w, view.h);
+        const ph = coverPoint(HOTSPOT.histo, bgSize, view.w, view.h);
+        // narrow / portrait screens crop the doors off → plain labelled buttons instead
+        const useBar = view.w > 0 && (view.w < 700 || !px.ok || !ph.ok);
+        if (useBar) return (
+          <div className="room-actions">
+            <button className={"opd-btn " + (!xrayOff ? "btn-play" : "btn-2")} onClick={goXray} disabled={xrayOff} style={{ opacity: xrayOff && !done.xray ? 0.5 : 1 }}>
+              {done.xray ? <span style={{ width: 20, height: 20, display: "inline-flex" }}>{ICON.check}</span> : <span style={{ width: 20, height: 20, display: "inline-flex" }}>{ICON.xray}</span>}
+              {done.xray ? "X-Ray done" : "X-Ray Room"}
+            </button>
+            <button className={"opd-btn " + (done.xray && !done.histo ? "btn-play" : "btn-2")} onClick={goHisto} disabled={done.histo} aria-disabled={!done.xray}>
+              <span style={{ width: 20, height: 20, display: "inline-flex" }}>{done.histo ? ICON.check : !done.xray ? ICON.lock : ICON.histo}</span>
+              Microscope Lab
+            </button>
+          </div>
+        );
+        return (
+          <>
+            {/* X-Ray hotspot (icon = tooth.png) — on the X-RAY door */}
+            <button className="hotspot" aria-label={done.xray ? "X-Ray Room (done)" : "X-Ray Room"} style={{ left: px.left, top: px.top, opacity: isTutorial && !xrayReady && !done.xray ? 0.5 : 1 }} onClick={goXray} disabled={xrayOff}>
+              {!done.xray && (!isTutorial || xrayReady) && <span className="hs-bubble">Tap here!</span>}
+              <span className={`hs-ring${done.xray ? " done" : ""}`} style={isTutorial && !xrayReady && !done.xray ? { animation: "none" } : undefined}>{done.xray ? ICON.check : <img src="/tooth.png" alt="" width={36} height={36} style={{ objectFit: "contain" }} />}</span>
+              <span className="hs-label">X-Ray Room</span>
+            </button>
 
-          {/* Microscope Lab hotspot — its own room now; locked until x-ray is done */}
-          <button
-            className={`hotspot${!done.xray ? " locked" : ""}`}
-            style={{ left: "17%", top: "41%" }}
-            onClick={() => { if (!done.xray) setModal("locked"); else if (!done.histo) router.push(`/play/${id}/room/histo`); }}
-            disabled={done.histo}
-          >
-            {done.xray && !done.histo && <span className="hs-bubble">Tap here!</span>}
-            <span className={`hs-ring${done.histo ? " done" : !done.xray ? " locked" : ""}`}>
-              {done.histo ? ICON.check : !done.xray ? ICON.lock : ICON.histo}
-            </span>
-          </button>
-
-        </>
-      )}
+            {/* Microscope Lab hotspot — its own room now; locked until x-ray is done */}
+            <button className={`hotspot${!done.xray ? " locked" : ""}`} aria-label={done.histo ? "Microscope Lab (done)" : !done.xray ? "Microscope Lab (locked)" : "Microscope Lab"}
+              style={{ left: ph.left, top: ph.top }} onClick={goHisto} disabled={done.histo}>
+              {done.xray && !done.histo && <span className="hs-bubble">Tap here!</span>}
+              <span className={`hs-ring${done.histo ? " done" : !done.xray ? " locked" : ""}`}>
+                {done.histo ? ICON.check : !done.xray ? ICON.lock : ICON.histo}
+              </span>
+              <span className="hs-label">Microscope Lab</span>
+            </button>
+          </>
+        );
+      })()}
 
       {/* idle — action card (x-ray / histo only) */}
       {idle && (
@@ -457,18 +526,20 @@ export default function Room() {
             </span>
           </div>
           <h2 style={{ fontSize: 28, color: "var(--opd-purple)", marginBottom: 8 }}>{info.title}</h2>
-          <p style={{ color: "#6d6577", fontSize: 15, marginBottom: 24, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{info.desc}</p>
+          <p style={{ color: "var(--opd-muted)", fontSize: 15, marginBottom: 24, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{info.desc}</p>
           <button className={"opd-btn btn-play" + (isTutorial ? " tut-glow" : "")} style={{ width: "auto", padding: "14px 34px", fontSize: 20, margin: "0 auto" }} onClick={startAction}>{info.action}</button>
         </div>
       )}
 
       {/* xray jigsaw popup — green scan + COMPLETE inside, then auto-continues */}
       {xrayOpen && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 60, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, background: "rgba(40,28,55,.55)", backdropFilter: "blur(3px)", animation: "opd-fade .25s ease both" }}>
-          {!xraySolved && <button onClick={() => setXrayOpen(false)} title="Close" style={{ position: "fixed", top: 22, right: 22, width: 44, height: 44, borderRadius: 12, border: "none", background: "#fff", color: "var(--opd-purple)", fontSize: 22, cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,.25)" }}>×</button>}
-          <XrayJigsaw imgUrl={xrayImg} onSolved={() => { setXraySolved(true); xrayComplete(); }} />
-          {!xraySolved && <div className="opd-hint">Drag the pieces onto the board to rebuild the film.</div>}
-        </div>
+        <Overlay label="Reassemble the X-ray" z={60} onClose={xraySolved ? undefined : () => setXrayOpen(false)}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, width: "100%" }}>
+            {!xraySolved && <CloseButton onClick={() => setXrayOpen(false)} style={{ position: "fixed", top: 16, right: 16 }} />}
+            <XrayJigsaw imgUrl={xrayImg} onSolved={() => { setXraySolved(true); xrayComplete(); }} />
+            {!xraySolved && <div className="opd-hint" style={{ textAlign: "center" }}>Drag a piece onto the board — or tap a piece, then tap its spot.</div>}
+          </div>
+        </Overlay>
       )}
 
       {/* histo crossword — shown before the quiz (skippable; tutorial must solve), resumable via Quests */}
@@ -507,14 +578,14 @@ export default function Room() {
             )}
           </div>
           {!histoTerminal && (
-            <button onClick={() => { setHistoOpen(false); setHistoViewed(true); }} title="Close" aria-label="Close" style={{ position: "absolute", top: 22, right: 22, width: 44, height: 44, borderRadius: 12, border: "none", background: "rgba(255,255,255,.92)", color: "var(--opd-purple)", fontSize: 22, cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,.4)" }}>×</button>
+            <CloseButton onClick={() => { setHistoOpen(false); setHistoViewed(true); }} style={{ top: 16, right: 16 }} />
           )}
         </div>
       )}
 
       {/* lab-interpretation intro — sits on the room background (no teeth bg); Start cuts into the quiz */}
       {quizIntro && (
-        <div className="opd" style={{ position: "fixed", inset: 0, zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, background: "rgba(8,28,52,.4)", backdropFilter: "blur(2px)" }}>
+        <Overlay label="Lab interpretation" z={50}>
           <div className="opd-card" style={{ position: "relative", maxWidth: 420, width: "88%", padding: "32px 28px", textAlign: "center", border: "3px solid var(--opd-line)", animation: "opd-pop .3s ease-out both" }}>
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
               <span style={{ width: 64, height: 64, borderRadius: 16, background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(47,134,214,.4)" }}>
@@ -522,10 +593,10 @@ export default function Room() {
               </span>
             </div>
             <h2 style={{ fontSize: 26, color: "var(--opd-purple)", marginBottom: 6 }}>LAB INTERPRETATION</h2>
-            <p style={{ color: "#6d6577", fontSize: 15, marginBottom: 22, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>Answer {activeQuiz.length} question{activeQuiz.length > 1 ? "s" : ""} about the {activeTask === "xray" ? "radiograph" : "slide"}.</p>
+            <p style={{ color: "var(--opd-muted)", fontSize: 15, marginBottom: 22, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>Answer {activeQuiz.length} question{activeQuiz.length > 1 ? "s" : ""} about the {activeTask === "xray" ? "radiograph" : "slide"}. The written interpretation is added to your Evidence Log afterwards.</p>
             <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 36px", fontSize: 19, margin: "0 auto" }} onClick={startQuiz}>Start ▸</button>
           </div>
-        </div>
+        </Overlay>
       )}
 
       {/* quiz — specimen on the left (x-ray film / histo microscope), questions on the right, over the room bg */}
@@ -544,7 +615,7 @@ export default function Room() {
             ) : (
               <>
                 <HistoViewer imgUrl={histoImg} size={300} gray />
-                <button onClick={() => setHistoOpen(true)} className={"zoom-lure" + (isTutorial && !histoViewed ? " tut-glow" : "")} style={{ width: "auto", padding: "11px 22px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 8, cursor: "pointer", color: "#5a3a00", background: "linear-gradient(180deg,#ffd76a,var(--opd-amber))", border: "2px solid #fff", borderRadius: 14, fontFamily: "inherit", letterSpacing: 0.3 }}>
+                <button onClick={() => setHistoOpen(true)} className={(histoViewed ? "" : "zoom-lure") + (isTutorial && !histoViewed ? " tut-glow" : "")} style={{ width: "auto", padding: "11px 22px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 8, cursor: "pointer", color: "#5a3a00", background: "linear-gradient(180deg,#ffd76a,var(--opd-amber))", border: "2px solid #fff", borderRadius: 14, fontFamily: "inherit", letterSpacing: 0.3 }}>
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3M11 8v6M8 11h6" /></svg>
                   View fullscreen
                 </button>
@@ -552,10 +623,10 @@ export default function Room() {
             )}
           </div>
           <div className="quizcol">
-            <Quiz inline questions={activeQuiz} onDone={quizDone} highlight={isTutorial}
+            <Quiz inline questions={activeQuiz} onDone={quizDone} highlight={isTutorial} reviewKey={`opd:${id}:rev:${activeTask}`}
               lockConfirm={isTutorial && activeTask === "histo" && !histoViewed}
               lockHint={isTutorial && activeTask === "histo" && !histoViewed ? "Zoom into the slide first — tap “View fullscreen”." : ""}
-              onCorrect={() => { const w = cfgWith(cfg); award((activeTask === "xray" ? w.pts_xray_quiz : w.pts_histo_quiz) / (activeQuiz.length || 1)); }}
+              onCorrect={(qi) => { const w = cfgWith(cfg); award((activeTask === "xray" ? w.pts_xray_quiz : w.pts_histo_quiz) / (activeQuiz.length || 1), `q:${activeTask}:${qi}`); }}
               onProgress={(p) => { try { sessionStorage.setItem(`opd:${id}:q:${activeTask}`, JSON.stringify({ answered: p.answered, correct: p.correct, total: p.total })); } catch {} bumpQuest(); }} />
           </div>
         </div>
@@ -574,43 +645,48 @@ export default function Room() {
 
       {/* finding paper → flies into evidence (above the HUD so Home/File/Evidence blur out too) */}
       {paper && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(59,42,68,.5)", backdropFilter: "blur(3px)", padding: 20 }}>
+        <Overlay label={paper.label} z={200}>
           {paper.label === "Clinical Examination" ? (
-            /* clinical report — same blue board (fixed size) as the patient record */
+            /* clinical report — same blue board as the patient record (stacks on phones) */
             <div
-              className={flying ? "paper-fly" : ""}
-              onAnimationEnd={() => { if (flying) { setPaper(null); setFlying(false); complete(); } }}
-              style={{ position: "relative", display: "flex", width: "min(95vw, 760px)", height: "min(440px, 86vh)", background: "linear-gradient(160deg,#d9eefc,#b6ddf6)", border: "3px solid #fff", borderRadius: 24, boxShadow: "0 24px 60px rgba(31,95,168,.4)", overflow: "hidden", animation: flying ? undefined : introAnim }}
+              className={"rec-board" + (flying ? " paper-fly" : "")}
+              onAnimationEnd={(e) => { if (flying && e.target === e.currentTarget) { setPaper(null); setFlying(false); complete(); } }}
+              style={{ animation: flying ? undefined : introAnim }}
             >
-              {/* left — clinical photo (framed, straight; shifted right to clear the ‹ tab) */}
-              <div style={{ flex: "0 0 40%", minWidth: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px 14px 20px 52px" }}>
-                <div style={{ position: "relative", width: "88%", maxWidth: 240, background: "#fff", padding: "11px 11px 28px", borderRadius: 6, boxShadow: "0 14px 30px rgba(18,42,72,.32)" }}>
-                  <div style={{ position: "absolute", top: -11, left: "50%", transform: "translateX(-50%)", width: 86, height: 24, background: "rgba(150,200,235,.55)", border: "1px solid rgba(255,255,255,.6)", boxShadow: "0 2px 5px rgba(0,0,0,.12)" }} />
-                  <div style={{ position: "relative", aspectRatio: "4 / 5", borderRadius: 3, overflow: "hidden", background: "linear-gradient(180deg,#cfe6f7,#a9d0ee)" }}>
-                    {paper.img && <img src={paper.img} alt="clinical" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
-                  </div>
-                </div>
+              {/* clinical photo — tap to see it full size */}
+              <div className="rec-photo">
+                <button type="button" onClick={() => paper.img && setZoomImg(paper.img)} aria-label="Zoom clinical photo"
+                  style={{ position: "relative", width: "88%", maxWidth: 240, background: "#fff", padding: "11px 11px 28px", borderRadius: 6, border: "none", cursor: "zoom-in", boxShadow: "0 14px 30px rgba(18,42,72,.32)" }}>
+                  <span style={{ position: "absolute", top: -11, left: "50%", transform: "translateX(-50%)", width: 86, height: 24, background: "rgba(150,200,235,.55)", border: "1px solid rgba(255,255,255,.6)", boxShadow: "0 2px 5px rgba(0,0,0,.12)" }} />
+                  <span style={{ position: "relative", display: "block", aspectRatio: "4 / 5", borderRadius: 3, overflow: "hidden", background: "linear-gradient(180deg,#cfe6f7,#a9d0ee)" }}>
+                    {paper.img && <img src={paper.img} alt="Clinical photo" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+                  </span>
+                  <span style={{ position: "absolute", left: 0, right: 0, bottom: 6, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, fontSize: 12, color: "var(--opd-purple-d)" }}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3M11 8v6M8 11h6" /></svg>
+                    Tap to zoom
+                  </span>
+                </button>
               </div>
-              {/* right — findings (header fixed; only the panel scrolls so the scrollbar stays clear of the × ) */}
-              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", padding: "20px 22px 22px 26px", overflow: "hidden" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-purple-d)", letterSpacing: 0.5, marginBottom: 12, paddingRight: 28 }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>
+              {/* findings (only the text scrolls; the actions stay visible) */}
+              <div className="rec-body">
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-purple-d)", letterSpacing: 0.5, marginBottom: 12 }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>
                   CLINICAL EXAMINATION
                 </span>
-                <div style={{ flex: 1, overflowY: "auto", background: "#fff", borderRadius: 12, padding: "13px 16px", border: "1px solid var(--opd-line)", borderLeft: "4px solid var(--opd-purple-l)", boxShadow: "0 3px 9px rgba(31,95,168,.08)", fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-ink)", fontSize: 15, lineHeight: 1.6 }}>{paper.text || "—"}</div>
+                <div className="rec-scroll" style={{ background: "#fff", borderRadius: 12, padding: "13px 16px", border: "1px solid var(--opd-line)", borderLeft: "4px solid var(--opd-purple-l)", boxShadow: "0 3px 9px rgba(31,95,168,.08)", fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-ink)", fontSize: 15, lineHeight: 1.6 }}>{paper.text || "—"}</div>
+                {!flying && (
+                  <div className="rec-foot" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+                    <button type="button" className="opd-btn btn-2" onClick={() => { setPaper(null); setRecordSeen(false); }} style={{ width: "auto", fontSize: 15, padding: "10px 16px", margin: 0 }}>
+                      <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+                      Record
+                    </button>
+                    <button type="button" className={"opd-btn btn-play" + (isTutorial ? " tut-glow" : "")} onClick={() => setFlying(true)} style={{ width: "auto", fontSize: 18, padding: "11px 24px", margin: 0 }}>
+                      File to Evidence
+                      <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                    </button>
+                  </div>
+                )}
               </div>
-              {/* ‹ back tab on the left edge (mirror of the › tab) → slide back to the patient record */}
-              {!flying && (
-                <button onClick={() => { setPaper(null); setRecordSeen(false); }} title="Back to patient record" aria-label="Back"
-                  style={{ position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", width: 40, height: 64, border: "none", borderRadius: "0 16px 16px 0", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "4px 0 14px rgba(31,95,168,.3)" }}>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-                </button>
-              )}
-              {/* × close (top-right corner) → collect into evidence & continue */}
-              {!flying && (
-                <button onClick={() => setFlying(true)} title="Collect & continue" aria-label="Collect and continue" className={isTutorial ? "tut-glow" : undefined}
-                  style={{ position: "absolute", top: 12, right: 14, width: 32, height: 32, borderRadius: 9, border: "none", background: "rgba(255,255,255,.75)", color: "var(--opd-purple)", fontSize: 20, lineHeight: 1, cursor: "pointer", boxShadow: "0 2px 8px rgba(31,95,168,.2)" }}>×</button>
-              )}
             </div>
           ) : (
             /* radiograph / histopathology — standard report card */
@@ -634,19 +710,27 @@ export default function Room() {
               )}
             </div>
           )}
-        </div>
+        </Overlay>
       )}
 
-      {/* patient file — same blue board (Modal-consistent backdrop + animation) */}
+      {/* clinical photo, full size */}
+      {zoomImg && (
+        <Overlay label="Clinical photo" z={260} onClose={() => setZoomImg(null)}>
+          <CloseButton onClick={() => setZoomImg(null)} style={{ position: "fixed", top: 16, right: 16 }} />
+          <img src={zoomImg} alt="Clinical photo, full size" style={{ maxWidth: "100%", maxHeight: "calc(100dvh - 40px)", borderRadius: 12, border: "4px solid #fff", boxShadow: "0 20px 50px rgba(0,0,0,.45)", background: "#fff" }} />
+        </Overlay>
+      )}
+
+      {/* patient file — same blue board */}
       {modal === "case" && (
-        <div className="opd" onClick={() => setModal(null)} style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(59,42,68,.45)", backdropFilter: "blur(3px)", padding: 20 }}>
+        <Overlay label="Patient record" z={1000} onClose={() => setModal(null)}>
           <PatientRecord id={id} data={data} history={history} onClose={() => setModal(null)} cardStyle={{ animation: "opd-pop .22s ease-out both" }} />
-        </div>
+        </Overlay>
       )}
 
       <Modal open={modal === "locked"} onClose={() => setModal(null)} size="sm" title="Locked"
         footer={<button style={modalBtn.primary} onClick={() => setModal(null)}>Got it</button>}>
-        Complete the <b style={{ color: "var(--opd-purple)" }}>X-Ray</b> first to unlock the microscope.
+        Complete the <b style={{ color: "var(--opd-purple-d)" }}>X-Ray</b> first to unlock the microscope.
       </Modal>
 
       <Modal open={modal === "leave"} onClose={() => setModal(null)} size="sm" title="Leave Case?"
@@ -658,11 +742,11 @@ export default function Room() {
 
       {/* tutorial coach — bold step-by-step guidance (case 0 only); moves to top when a popup has bottom buttons */}
       {isTutorial && coach && (
-        <div style={{ position: "fixed", left: "50%", ...(histoOpen || cwOpen || matchOpen || quizPhase || quizIntro ? { top: 16, alignItems: "flex-start" } : { bottom: 24, alignItems: "flex-end" }), transform: "translateX(-50%)", zIndex: 1500, display: "flex", gap: 12, width: "min(94vw, 660px)", pointerEvents: "none" }}>
-          <span style={{ flex: "none", width: 58, height: 58, borderRadius: "50%", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(31,95,168,.5)", border: "3px solid #fff" }}>
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
+        <div className={"coach-wrap" + (histoOpen || cwOpen || matchOpen || quizPhase || quizIntro ? " top" : "")} role="status" aria-live="polite" style={{ position: "fixed", left: "50%", ...(histoOpen || cwOpen || matchOpen || quizPhase || quizIntro ? { top: 16, alignItems: "flex-start" } : { bottom: 24, alignItems: "flex-end" }), transform: "translateX(-50%)", zIndex: 1500, display: "flex", gap: 12, width: "min(94vw, 660px)", pointerEvents: "none" }}>
+          <span className="coach-ava" style={{ flex: "none", width: 58, height: 58, borderRadius: "50%", background: "var(--opd-purple-d)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(31,95,168,.5)", border: "3px solid #fff" }}>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
           </span>
-          <div key={coach} style={{ flex: 1, background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", border: "3px solid #fff", borderRadius: "20px 20px 20px 6px", padding: "15px 22px", fontSize: 17, lineHeight: 1.55, fontFamily: "'IBM Plex Sans Thai',sans-serif", boxShadow: "0 14px 34px rgba(31,95,168,.5)", animation: "opd-pop .25s ease-out both" }}>
+          <div key={coach} className="coach-text" style={{ flex: 1, background: "var(--opd-purple-d)", color: "#fff", border: "3px solid #fff", borderRadius: "20px 20px 20px 6px", padding: "15px 22px", fontSize: 17, lineHeight: 1.55, fontFamily: "'IBM Plex Sans Thai',sans-serif", boxShadow: "0 14px 34px rgba(31,95,168,.5)", animation: "opd-pop .25s ease-out both" }}>
             <span style={{ display: "inline-block", fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, letterSpacing: 1, background: "rgba(255,255,255,.22)", padding: "2px 10px", borderRadius: 20, marginBottom: 7 }}>COACH</span>
             <div>{coach}</div>
           </div>

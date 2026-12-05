@@ -9,6 +9,7 @@ import LoadingScreen from "@/components/ui/LoadingScreen";
 import LogoutButton from "@/components/ui/LogoutButton";
 import Modal, { modalBtn } from "@/components/ui/Modal";
 import Avatar from "@/components/ui/Avatar";
+import { compressImage, IMAGE_PRESETS } from "@/lib/compressImage";
 
 export default function Home() {
   const { user, loading, signOut } = useAuth();
@@ -76,8 +77,9 @@ export default function Home() {
 
   function openEdit() { setNameInput(dn && dn !== "-" ? dn : ""); setAvatarInput(avatar); setAvErr(""); setOpen(true); }
   async function onPickAvatar(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const picked = e.target.files?.[0];
+    if (!picked) return;
+    const file = await compressImage(picked, IMAGE_PRESETS.avatar); // phone photos → ~20 KB WebP
     setAvBusy(true); setAvErr("");
     const path = `avatar/${user.id}.png`;
     const { error } = await supabase.storage.from("image").upload(path, file, { upsert: true, contentType: file.type });
@@ -100,7 +102,7 @@ export default function Home() {
   return (
     <main className="opd" style={{ position: "fixed", inset: 0 }}>
       <div className="teeth-bg" />
-      <div className="opd-corner" style={{ right: 24, top: 16, color: "#9fb8d0", fontSize: 13 }}>v1.0.0 · build 2026</div>
+      <div className="opd-corner home-version" style={{ right: 24, top: 16, color: "var(--opd-muted)", fontSize: 13 }}>v1.0.0 · build 2026</div>
 
       {isAdmin && (
         <Link href="/admin" title="Admin panel" style={{ position: "fixed", left: 24, top: 18, zIndex: 10, display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", padding: "9px 16px", borderRadius: 14, background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", fontSize: 15, boxShadow: "0 5px 0 var(--opd-purple-d), 0 10px 20px rgba(31,95,168,.35)" }}>
@@ -109,7 +111,7 @@ export default function Home() {
         </Link>
       )}
 
-      <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+      <div className="home-main" style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", overflowY: "auto", padding: "16px" }}>
         <div className="opd-logo" style={{ marginBottom: "5vh" }}>
           <div className="l1">
             <span className="dec">
@@ -152,7 +154,7 @@ export default function Home() {
           <div><span className="sub">CLINICAL CASE FILES</span></div>
         </div>
 
-        <div style={{ width: 440, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ width: "min(440px, 100%)", display: "flex", flexDirection: "column", gap: 12 }}>
           <Link href="/stages" className="opd-btn btn-play">
             <svg className="ic" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor" /></svg>
             PLAY
@@ -160,7 +162,7 @@ export default function Home() {
           <Link href="/play/0" className={"opd-btn btn-2" + (isNew ? " tut-glow" : "")} style={{ position: "relative" }}>
             <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z" /><path d="M7 9v5c0 1.5 2.2 3 5 3s5-1.5 5-3V9" /></svg>
             Tutorial
-            {isNew && <span style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", fontSize: 12, background: "var(--opd-amber)", color: "#5a3a00", padding: "4px 11px", borderRadius: 20, boxShadow: "0 3px 8px rgba(245,144,20,.4)" }}>New? Start here!</span>}
+            {isNew && <span className="home-new" style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", fontSize: 12, background: "var(--opd-amber)", color: "#5a3a00", padding: "4px 11px", borderRadius: 20, boxShadow: "0 3px 8px rgba(245,144,20,.4)" }}>New? Start here!</span>}
           </Link>
           <div style={{ display: "flex", gap: 12 }}>
             <Link href="/leaderboard" className="opd-btn btn-sm">
@@ -168,60 +170,26 @@ export default function Home() {
               Leaderboard
             </Link>
             <button onClick={openEdit} className="opd-btn btn-sm">
-              <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3.2" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" /></svg>
-              Settings
+              <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+              Profile
             </button>
+          </div>
+          {/* phones: the profile card sits here, under the buttons, instead of floating over them */}
+          <div className="home-profile-inline">
+            <ProfileCard avatar={avatar} playerName={playerName} rank={rank} totalPts={totalPts} onEdit={openEdit} />
           </div>
         </div>
       </div>
 
       <LogoutButton />
 
-      {/* profile card — avatar + name + stats, all in one */}
-      <div className="opd-card" style={{ position: "fixed", right: 28, bottom: 22, width: 226, padding: 0, overflow: "hidden" }}>
-        {/* cover band */}
-        <div style={{ height: 58, background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", position: "relative" }}>
-          <button onClick={openEdit} title="Edit profile"
-            style={{ position: "absolute", top: 10, right: 10, width: 30, height: 30, borderRadius: 9, border: "none", background: "rgba(255,255,255,.92)", color: "var(--opd-purple)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 3px 8px rgba(0,0,0,.18)" }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
-          </button>
-        </div>
-
-        {/* avatar overlapping the band */}
-        <div style={{ display: "flex", justifyContent: "center", marginTop: -38 }}>
-          <div style={{ borderRadius: "50%", border: "4px solid #fff", background: "#fff", boxShadow: "0 6px 16px rgba(31,95,168,.25)" }}>
-            <Avatar src={avatar} size={72} ring={false} />
-          </div>
-        </div>
-
-        {/* name (display name, else email prefix) */}
-        <div style={{ textAlign: "center", padding: "8px 14px 4px" }}>
-          <div title={playerName} style={{ fontSize: 18, color: "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{playerName}</div>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 3, fontSize: 11, letterSpacing: 0.5, color: "#8a98a8" }}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
-            Detective
-          </div>
-        </div>
-
-        {/* stats — rank | points */}
-        <div style={{ display: "flex", alignItems: "stretch", marginTop: 10, borderTop: "1px solid var(--opd-line)" }}>
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "11px 4px" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-purple)", fontSize: 18 }}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
-              #{rank ?? "—"}
-            </span>
-            <span style={{ fontSize: 10, letterSpacing: 1.2, color: "#9fb3c7" }}>RANK</span>
-          </div>
-          <div style={{ width: 1, background: "var(--opd-line)", margin: "9px 0" }} />
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "11px 4px" }}>
-            <span style={{ fontSize: 18, color: "var(--opd-amber-d)" }}>{totalPts.toLocaleString()}</span>
-            <span style={{ fontSize: 10, letterSpacing: 1.2, color: "#9fb3c7" }}>POINTS</span>
-          </div>
-        </div>
+      {/* profile card — avatar + name + stats, all in one (fixed bottom-right on wide screens) */}
+      <div className="home-profile-fixed" style={{ position: "fixed", right: 28, bottom: 22, width: 226 }}>
+        <ProfileCard avatar={avatar} playerName={playerName} rank={rank} totalPts={totalPts} onEdit={openEdit} />
       </div>
 
-      {/* settings popup — profile (avatar + name), account, log out */}
-      <Modal open={open} onClose={() => !saving && setOpen(false)} title="Settings" size="md"
+      {/* profile popup — avatar + name, account */}
+      <Modal open={open} onClose={() => !saving && setOpen(false)} title="Profile" size="md"
         footer={
           <>
             <button style={modalBtn.ghost} onClick={() => setOpen(false)} disabled={saving}>Cancel</button>
@@ -233,25 +201,67 @@ export default function Home() {
           <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 18 }}>
             <Avatar src={avatarInput} size={72} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: 0.5, color: "var(--opd-purple)", marginBottom: 8 }}>PROFILE PICTURE</div>
+              <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: 0.5, color: "var(--opd-purple-d)", marginBottom: 8 }}>PROFILE PICTURE</div>
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <label className="opd-btn btn-2" style={{ width: "auto", padding: "8px 16px", fontSize: 14, cursor: avBusy ? "default" : "pointer" }}>
                   {avBusy ? "Uploading…" : "Upload image"}
                   <input type="file" accept="image/*" onChange={onPickAvatar} disabled={avBusy} style={{ display: "none" }} />
                 </label>
-                {avatarInput && <button onClick={() => setAvatarInput(null)} style={{ background: "none", border: "none", color: "#e0356b", cursor: "pointer", fontSize: 13 }}>Remove</button>}
+                {avatarInput && <button onClick={() => setAvatarInput(null)} style={{ background: "none", border: "none", color: "var(--opd-bad)", cursor: "pointer", fontSize: 14, minHeight: 44, padding: "0 8px" }}>Remove</button>}
               </div>
-              {avErr && <div style={{ color: "#e0356b", fontSize: 12, marginTop: 6 }}>⚠ {avErr}</div>}
+              {avErr && <div role="alert" style={{ color: "var(--opd-bad)", fontSize: 13, marginTop: 6 }}>{avErr}</div>}
             </div>
           </div>
 
-          <label style={{ fontSize: 13, color: "#6d6577", display: "block", marginBottom: 6 }}>Display name</label>
-          <input className="opd-input" value={nameInput} onChange={(e) => setNameInput(e.target.value)} placeholder={user.email ? user.email.split("@")[0] : "Your name"} style={{ marginBottom: 16 }} />
+          <label htmlFor="pf-name" style={{ fontSize: 13, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>Display name</label>
+          <input id="pf-name" className="opd-input" value={nameInput} onChange={(e) => setNameInput(e.target.value)} placeholder={user.email ? user.email.split("@")[0] : "Your name"} style={{ marginBottom: 16 }} />
 
-          <label style={{ fontSize: 13, color: "#6d6577", display: "block", marginBottom: 6 }}>Account</label>
-          <div className="opd-input" style={{ background: "#f4f8fc", color: "#6d6577", userSelect: "all" }}>{user.email}</div>
+          <div style={{ fontSize: 13, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>Account</div>
+          <div className="opd-input" style={{ background: "#f4f8fc", color: "var(--opd-muted)", userSelect: "all" }}>{user.email}</div>
         </div>
       </Modal>
     </main>
+  );
+}
+
+// avatar + name + rank / points — one component, placed fixed (desktop) or inline (phones)
+function ProfileCard({ avatar, playerName, rank, totalPts, onEdit }) {
+  return (
+    <div className="opd-card" style={{ width: "100%", padding: 0, overflow: "hidden" }}>
+      <div className="pc-band" style={{ height: 58, background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", position: "relative" }}>
+        <button onClick={onEdit} aria-label="Edit profile" title="Edit profile"
+          style={{ position: "absolute", top: 7, right: 7, width: 44, height: 44, borderRadius: 11, border: "none", background: "rgba(255,255,255,.92)", color: "var(--opd-purple-d)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 3px 8px rgba(0,0,0,.18)" }}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+        </button>
+      </div>
+      <div className="pc-row">
+        <div className="pc-av" style={{ display: "flex", justifyContent: "center", marginTop: -38 }}>
+          <div style={{ borderRadius: "50%", border: "4px solid #fff", background: "#fff", boxShadow: "0 6px 16px rgba(31,95,168,.25)" }}>
+            <Avatar src={avatar} size={72} ring={false} />
+          </div>
+        </div>
+        <div className="pc-name" style={{ textAlign: "center", padding: "8px 14px 4px", minWidth: 0 }}>
+          <div title={playerName} style={{ fontSize: 18, color: "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{playerName}</div>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 3, fontSize: 12, letterSpacing: 0.5, color: "var(--opd-muted)" }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
+            Detective
+          </div>
+        </div>
+      </div>
+      <div style={{ display: "flex", alignItems: "stretch", marginTop: 10, borderTop: "1px solid var(--opd-line)" }}>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "11px 4px" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-purple-d)", fontSize: 18 }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
+            #{rank ?? "—"}
+          </span>
+          <span style={{ fontSize: 11, letterSpacing: 1.2, color: "var(--opd-muted)" }}>RANK</span>
+        </div>
+        <div style={{ width: 1, background: "var(--opd-line)", margin: "9px 0" }} />
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "11px 4px" }}>
+          <span style={{ fontSize: 18, color: "var(--opd-amber-text)" }}>{totalPts.toLocaleString()}</span>
+          <span style={{ fontSize: 11, letterSpacing: 1.2, color: "var(--opd-muted)" }}>POINTS</span>
+        </div>
+      </div>
+    </div>
   );
 }

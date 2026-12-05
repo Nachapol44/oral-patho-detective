@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useDialogFocus } from "@/components/ui/Overlay";
 
 // Objective tracker — reads live progress from sessionStorage for the case.
 // `tick` is bumped by the page whenever progress changes so this recomputes.
@@ -52,19 +53,23 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
   const items = useMemo(() => (data ? build(id, data) : []), [id, data, tick, open]);
   const doneCount = items.filter((i) => i.state === "done").length;
   const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+  const panelRef = useRef(null);
+  useDialogFocus(panelRef, open, onClose);
 
   return (
     <>
-      {open && <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1190, background: "rgba(8,28,52,.35)", backdropFilter: "blur(2px)", animation: "opd-fade .2s ease both" }} />}
-      <aside style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "min(340px, 90vw)", zIndex: 1200, background: "linear-gradient(180deg,#ffffff,#eef6fb)", borderLeft: "2px solid var(--opd-line)", boxShadow: "-12px 0 40px rgba(31,95,168,.25)", transform: open ? "translateX(0)" : "translateX(105%)", transition: "transform .32s cubic-bezier(.4,1.3,.5,1)", display: "flex", flexDirection: "column" }}>
+      {open && <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1190, background: "var(--opd-scrim)", backdropFilter: "blur(2px)", animation: "opd-fade .2s ease both" }} />}
+      <aside ref={panelRef} role="dialog" aria-modal="true" aria-label="Quests" aria-hidden={!open} inert={open ? undefined : ""} style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "min(340px, 90vw)", zIndex: 1200, background: "linear-gradient(180deg,#ffffff,#eef6fb)", borderLeft: "2px solid var(--opd-line)", boxShadow: "-12px 0 40px rgba(31,95,168,.25)", transform: open ? "translateX(0)" : "translateX(105%)", transition: "transform .28s cubic-bezier(.2,.8,.2,1)", display: "flex", flexDirection: "column" }}>
         {/* header */}
-        <div style={{ background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", padding: "18px 20px 16px" }}>
+        <div style={{ background: "var(--opd-purple-d)", color: "#fff", padding: "18px 20px 16px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-            <span style={{ fontSize: 19, letterSpacing: 1, flex: 1 }}>QUESTS</span>
-            <button onClick={onClose} aria-label="Close" style={{ width: 32, height: 32, borderRadius: 9, border: "none", background: "rgba(255,255,255,.2)", color: "#fff", fontSize: 19, cursor: "pointer" }}>×</button>
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+            <h2 style={{ fontSize: 19, letterSpacing: 1, flex: 1, margin: 0, fontWeight: "inherit" }}>QUESTS</h2>
+            <button onClick={onClose} aria-label="Close quests" style={{ width: 44, height: 44, borderRadius: 10, border: "none", background: "rgba(255,255,255,.18)", color: "#fff", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+            </button>
           </div>
-          <div style={{ marginTop: 12, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: 0.5, opacity: 0.9 }}>{doneCount}/{items.length} COMPLETE</div>
+          <div style={{ marginTop: 12, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: 0.5 }}>{doneCount}/{items.length} COMPLETE</div>
           <div style={{ marginTop: 6, height: 8, borderRadius: 6, background: "rgba(255,255,255,.25)", overflow: "hidden" }}>
             <div style={{ height: "100%", width: `${pct}%`, background: "linear-gradient(90deg,#ffe49a,var(--opd-amber))", borderRadius: 6, transition: "width .4s ease" }} />
           </div>
@@ -82,25 +87,25 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
               if (isCw) onOpenCrossword(); else onGo(it.goto);
             };
             return (
-              <div key={it.key} onClick={onClick}
-                style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 13px", borderRadius: 14, background: done ? "#e9faf0" : "#fff", border: `2px solid ${done ? "#bfe8cf" : locked ? "#e6eef5" : "var(--opd-line)"}`, opacity: locked ? 0.55 : 1, cursor: clickable ? "pointer" : "default", boxShadow: done ? "none" : "0 4px 12px rgba(31,95,168,.07)" }}>
+              <button type="button" key={it.key} onClick={onClick} disabled={!clickable} aria-label={`${it.label}: ${done ? "done" : locked ? "locked" : it.state === "count" ? it.count : "to do"}`}
+                style={{ width: "100%", textAlign: "left", fontFamily: "inherit", minHeight: 60, display: "flex", alignItems: "center", gap: 12, padding: "11px 13px", borderRadius: 14, background: done ? "#e9faf0" : "#fff", border: `2px solid ${done ? "#bfe8cf" : locked ? "#e6eef5" : "var(--opd-line)"}`, opacity: locked ? 0.7 : 1, cursor: clickable ? "pointer" : "default", boxShadow: done ? "none" : "0 4px 12px rgba(31,95,168,.07)" }}>
                 <span style={{ width: 38, height: 38, flex: "none", borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", background: done ? "linear-gradient(180deg,#5fe0a0,#21b378)" : locked ? "#c3d2df" : "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))" }}>
                   {locked
                     ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
                     : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICON[it.icon]}</svg>}
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14.5, color: "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.label}{it.bonus && <span style={{ fontSize: 11, color: "var(--opd-amber-d)", marginLeft: 6 }}>bonus</span>}</div>
-                  {clickable && <div style={{ fontSize: 11.5, color: "var(--opd-purple)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{isCw ? "Tap to open ▸" : "Go here ▸"}</div>}
+                  <div style={{ fontSize: 14.5, color: "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.label}{it.bonus && <span style={{ fontSize: 11, color: "var(--opd-amber-text)", marginLeft: 6 }}>bonus</span>}</div>
+                  {clickable && <div style={{ fontSize: 11.5, color: "var(--opd-purple-d)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{isCw ? "Tap to open ▸" : "Go here ▸"}</div>}
                 </div>
                 {done ? (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#21b378" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--opd-ok)" strokeWidth="3" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
                 ) : it.state === "count" ? (
-                  <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 14, color: "var(--opd-purple)", background: "#eef6fb", padding: "3px 10px", borderRadius: 20 }}>{it.count}</span>
+                  <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 14, color: "var(--opd-purple-d)", background: "#eef6fb", padding: "3px 10px", borderRadius: 20 }}>{it.count}</span>
                 ) : locked ? null : (
                   <span style={{ width: 14, height: 14, borderRadius: "50%", border: "2px solid var(--opd-line)" }} />
                 )}
-              </div>
+              </button>
             );
           })}
         </div>

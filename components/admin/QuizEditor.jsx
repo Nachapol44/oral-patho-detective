@@ -3,13 +3,15 @@
 import { useState } from "react";
 import Modal, { modalBtn } from "@/components/ui/Modal";
 
-// Structured editor for a quiz array: [{ q, choices: string[], answer: number }]
+// Structured editor for a quiz array: [{ q, choices: string[], answer: number, explain?: string }]
+// explain = shown to the player after they answer (why the right choice is right).
 export default function QuizEditor({ value = [], onChange, label }) {
   const items = Array.isArray(value) ? value : [];
   const [confirmDelQ, setConfirmDelQ] = useState(null); // question index pending delete
 
   function update(next) { onChange(next); }
   function setQ(i, q) { update(items.map((it, k) => (k === i ? { ...it, q } : it))); }
+  function setExplain(i, explain) { update(items.map((it, k) => (k === i ? { ...it, explain } : it))); }
   function setChoice(i, ci, text) {
     update(items.map((it, k) => (k === i ? { ...it, choices: it.choices.map((c, j) => (j === ci ? text : c)) } : it)));
   }
@@ -77,6 +79,8 @@ export default function QuizEditor({ value = [], onChange, label }) {
                 </div>
               ))}
               <button type="button" onClick={() => addChoice(i)} style={{ alignSelf: "flex-start", fontSize: 13, color: "var(--opd-purple)", background: "none", border: "none", cursor: "pointer", padding: "2px 0" }}>+ add choice</button>
+              <textarea style={{ ...cell, minHeight: 52, resize: "vertical", marginTop: 4 }} value={it.explain || ""} onChange={(e) => setExplain(i, e.target.value)}
+                placeholder="Explanation (optional) — shown after the player answers: why this choice is right / the others are wrong" />
             </div>
           </div>
         ))}

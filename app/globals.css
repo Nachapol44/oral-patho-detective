@@ -85,6 +85,12 @@ body {
   --opd-mint: #25c878;
   --opd-coral: #ff6f91;
   --opd-shadow: 31, 95, 168; /* blue rgb for shadows */
+  /* readable text roles (WCAG AA on white) */
+  --opd-muted: #5f6b7a;      /* secondary text, 5.4:1 */
+  --opd-amber-text: #a85a00; /* numbers / warnings in amber, 4.9:1 */
+  --opd-ok: #15803d;         /* correct, 5.0:1 */
+  --opd-bad: #b91c4b;        /* wrong, 6.0:1 */
+  --opd-scrim: rgba(8, 28, 52, 0.5); /* one backdrop colour for every overlay */
 }
 
 .opd {
@@ -164,6 +170,13 @@ body {
   box-shadow: 0 6px 14px rgba(80, 100, 120, 0.2);
 }
 .hotspot.locked { cursor: not-allowed; }
+.hotspot .hs-label { white-space: nowrap; }
+/* phones / portrait: the scene is cropped, so the rooms become a plain button bar */
+.room-actions {
+  position: fixed; left: 12px; right: 12px; bottom: 70px; z-index: 40;
+  display: flex; gap: 10px;
+}
+.room-actions .opd-btn { font-size: 16px; padding: 12px 10px; min-height: 52px; }
 .hs-ring.done { border-color: #16a37b; color: #16a37b; animation: none; }
 @keyframes hs-pulse {
   0%   { box-shadow: 0 8px 20px rgba(31,95,168,.35), 0 0 0 0 rgba(47,134,214,.5); }
@@ -186,7 +199,7 @@ body {
   border-radius: 16px;
   box-shadow: 0 6px 16px rgba(31, 95, 168, 0.28);
   pointer-events: none;
-  animation: bubble-bob 1.4s ease-in-out infinite;
+  animation: bubble-bob 1.4s ease-in-out 3;
 }
 .hs-bubble::before, .hs-bubble::after {
   content: "";
@@ -281,8 +294,8 @@ body {
 
 /* split layout: specimen on the left, quiz on the right (x-ray / histo quizzes) */
 .lab-split {
-  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
-  gap: 30px; padding: 36px 28px; flex-wrap: wrap;
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: safe center; align-content: safe center;
+  justify-content: center; gap: 30px; padding: 36px 28px; flex-wrap: wrap; overflow-y: auto;
   background: rgba(8, 26, 50, 0.42); backdrop-filter: blur(2px);
 }
 .lab-split .specimen { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -292,6 +305,10 @@ body {
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
 }
 .lab-split .quizcol { width: min(92vw, 440px); flex: 0 1 440px; }
+@media (max-width: 600px) {
+  .lab-split { padding: 84px 14px 24px; gap: 14px; }
+  .lab-split .xray-film { width: min(56vw, 220px); }
+}
 /* the assembled x-ray film, shown beside its quiz */
 .xray-film {
   width: min(70vw, 320px); aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden;
@@ -314,10 +331,8 @@ body {
 /* ===== end-of-case report ===== */
 @keyframes report-in { from { opacity: 0; transform: translateY(18px) scale(0.95); } to { opacity: 1; transform: none; } }
 @keyframes star-pop {
-  0%   { transform: scale(0) rotate(-35deg); opacity: 0; }
-  55%  { transform: scale(1.3) rotate(10deg); opacity: 1; }
-  78%  { transform: scale(0.9) rotate(-4deg); }
-  100% { transform: scale(1) rotate(0); opacity: 1; }
+  from { transform: scale(0.6); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
 }
 
 /* ===== quiz question transitions ===== */
@@ -390,12 +405,12 @@ body {
 .opd-btn .ic { width: 20px; height: 20px; }
 
 .btn-play {
-  background: linear-gradient(180deg, var(--opd-purple-l), var(--opd-purple)); color: #fff;
+  background: linear-gradient(180deg, #2a78c4, var(--opd-purple-d)); color: #fff; /* white text >= 4.5:1 */
   font-size: 26px; padding: 18px 20px; border: 3px solid #fff; border-radius: 17px;
-  box-shadow: 0 6px 0 var(--opd-purple-d), 0 14px 26px rgba(var(--opd-shadow), 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 6px 0 #174a85, 0 14px 26px rgba(var(--opd-shadow), 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.45);
 }
-.btn-play:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 8px 0 var(--opd-purple-d), 0 20px 32px rgba(var(--opd-shadow), 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
-.btn-play:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--opd-purple-d), 0 7px 14px rgba(var(--opd-shadow), 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.btn-play:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 8px 0 #174a85, 0 20px 32px rgba(var(--opd-shadow), 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.btn-play:active { transform: translateY(4px); box-shadow: 0 2px 0 #174a85, 0 7px 14px rgba(var(--opd-shadow), 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
 .btn-play .ic { width: 22px; height: 22px; }
 
 .btn-2 {
@@ -502,15 +517,15 @@ body {
   font-size: 38px; color: var(--opd-purple);
   border: 3px solid var(--opd-purple); background: #fff;
   box-shadow: 0 8px 0 #cfe2f4, 0 14px 28px rgba(var(--opd-shadow), 0.2);
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-              box-shadow 0.22s ease, border-color 0.22s ease;
+  transition: transform 0.18s ease-out,
+              box-shadow 0.18s ease, border-color 0.18s ease;
 }
 .opd-stage:hover {
-  transform: translateY(-8px) scale(1.08);
+  transform: translateY(-3px);
   box-shadow: 0 12px 0 #cfe2f4, 0 22px 40px rgba(var(--opd-shadow), 0.34);
   border-color: var(--opd-purple-l);
 }
-.opd-stage:active { transform: translateY(-2px) scale(1.03); }
+.opd-stage:active { transform: translateY(0); }
 .opd-stage.locked {
   border-color: #d3e0ec; background: #eef3f9; color: #a9bccd;
   box-shadow: 0 4px 12px rgba(var(--opd-shadow), 0.08);
@@ -583,7 +598,16 @@ body {
   box-shadow: 0 10px 26px rgba(31, 95, 168, 0.26), inset 0 2px 0 rgba(255, 255, 255, 0.7);
   backdrop-filter: blur(6px);
 }
-.hud-dock .hud-btn .ic { width: 34px; height: 34px; filter: none; }
+.hud-dock .hud-btn { width: 48px; min-height: 44px; border-radius: 12px; flex-direction: column; gap: 2px; padding: 3px 0; }
+.hud-dock .hud-btn:hover { background: var(--opd-sky); transform: none; }
+.hud-dock .hud-btn .ic { width: 28px; height: 28px; filter: none; }
+.hud-dock .hud-cap { display: block; font-size: 10px; letter-spacing: 0.3px; color: var(--opd-muted); line-height: 1; }
+@media (max-width: 600px) {
+  .hud-dock { flex-direction: row; padding: 4px 6px; gap: 4px; border-radius: 16px; }
+  .hud-dock .hud-divider { width: 2px; height: 26px; }
+  .hud-dock .hud-cap { display: none; }
+  .hud-dock .hud-btn { width: 44px; }
+}
 .hud-dock .hud-divider { width: 60%; height: 2px; border-radius: 2px; background: var(--opd-line); }
 
 /* gentle sideways nudge for an attention hint bubble */
@@ -597,7 +621,7 @@ body {
 }
 @keyframes coin-pop {
   0% { opacity: 0; transform: translateY(2px) scale(0.8); }
-  25% { opacity: 1; transform: translateY(-6px) scale(1.15); }
+  25% { opacity: 1; transform: translateY(-6px) scale(1); }
   100% { opacity: 0; transform: translateY(-32px) scale(1); }
 }
 
@@ -619,17 +643,15 @@ body {
 /* generic entrance helpers */
 @keyframes opd-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop-in-lg {
-  0%   { opacity: 0; transform: scale(0.82) translateY(22px); }
-  60%  { opacity: 1; transform: scale(1.03) translateY(0); }
-  100% { transform: scale(1); }
+  from { opacity: 0; transform: scale(0.96) translateY(12px); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* ===== Histology labeling game (drag-and-match) ===== */
 /* boxes are centred with translate(-50%,-50%); animations must preserve it */
 @keyframes match-pop {
-  0%   { transform: translate(-50%, -50%) scale(0.55); }
-  60%  { transform: translate(-50%, -50%) scale(1.14); }
-  100% { transform: translate(-50%, -50%) scale(1); }
+  from { transform: translate(-50%, -50%) scale(0.85); }
+  to   { transform: translate(-50%, -50%) scale(1); }
 }
 @keyframes match-shake {
   0%, 100% { transform: translate(-50%, -50%); }
@@ -693,8 +715,14 @@ body {
 }
 .hud-score .coin svg { width: 22px; height: 26px; }
 .hud-score .meta { display: flex; flex-direction: column; line-height: 1; }
-.hud-score .num { font-size: 27px; color: var(--opd-amber-d); }
-.hud-score .lbl { font-size: 10px; letter-spacing: 1.6px; color: #9fb3c7; margin-top: 3px; }
+.hud-score .num { font-size: 27px; color: var(--opd-amber-text); }
+.hud-score .lbl { font-size: 10px; letter-spacing: 1.6px; color: var(--opd-muted); margin-top: 3px; }
+@media (max-width: 600px) {
+  .hud-score { height: 46px; padding: 0 14px 0 8px; gap: 8px; border-radius: 14px; }
+  .hud-score .coin { width: 32px; height: 32px; }
+  .hud-score .coin svg { width: 16px; height: 19px; }
+  .hud-score .num { font-size: 21px; }
+}
 
 /* ===== Interphase loader ===== */
 .loader-bg {
@@ -835,3 +863,239 @@ body {
   0%, 100% { box-shadow: 0 0 0 4px rgba(var(--opd-shadow), 0.22), 0 10px 26px rgba(var(--opd-shadow), 0.35); }
   50%      { box-shadow: 0 0 0 10px rgba(var(--opd-shadow), 0.08), 0 12px 30px rgba(var(--opd-shadow), 0.5); }
 }
+
+/* ---------- 2D cutout character (components/game/Character2D.jsx) ----------
+   Layers rotate around their own transform-origin (set inline from lib/puppets/*.json).
+   --s is +1 on the left arm/leg and -1 on the right, so one keyframe serves both sides. */
+.opd-puppet { position: relative; display: inline-block; flex: none; user-select: none; }
+.opd-puppet .pp { position: absolute; display: block; max-width: none; pointer-events: none; }
+.opd-puppet .pp-all, .opd-puppet .pp-head { position: absolute; inset: 0; }
+.opd-puppet .pp-all { transform-origin: 50% 100%; }
+
+@keyframes pp-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
+@keyframes pp-hop     { 0%, 100% { transform: translateY(0) scaleY(1); } 15% { transform: translateY(0) scaleY(0.97); } 50% { transform: translateY(-3.5%) scaleY(1.01); } }
+@keyframes pp-bob     { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2%); } }
+@keyframes pp-sway    { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+@keyframes pp-head-idle  { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+@keyframes pp-head-nod   { 0%, 50%, 100% { transform: translateY(0) rotate(0); } 25%, 75% { transform: translateY(2.2%) rotate(0.6deg); } }
+@keyframes pp-head-tilt  { 0%, 100% { transform: rotate(3.5deg); } 50% { transform: rotate(5deg); } }
+@keyframes pp-head-happy { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-1deg); } }
+@keyframes pp-arm-rest   { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(calc(var(--s) * 3deg)); } }
+@keyframes pp-arm-wave   { 0% { transform: rotate(calc(var(--s) * 102deg)); } 100% { transform: rotate(calc(var(--s) * 132deg)); } }
+@keyframes pp-arm-cheer  { 0%, 100% { transform: rotate(calc(var(--s) * 110deg)); } 50% { transform: rotate(calc(var(--s) * 128deg)); } }
+@keyframes pp-arm-swing  { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes pp-arm-fold   { 0%, 100% { transform: rotate(calc(var(--s) * -16deg)); } 50% { transform: rotate(calc(var(--s) * -19deg)); } }
+@keyframes pp-leg-step   { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-3.5%); } }
+@keyframes pp-float      { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8%); } }
+
+.opd-puppet .pp-arm-l, .opd-puppet .pp-arm-r { animation: pp-arm-rest 3.2s ease-in-out infinite; }
+.opd-puppet .pp-head { animation: pp-head-idle 4.2s ease-in-out infinite; }
+.opd-puppet .pp-all  { animation: pp-breathe 3.2s ease-in-out infinite; }
+.opd-puppet .pp-sweat { animation: pp-float 1.6s ease-in-out infinite; }
+.opd-puppet .pp-thought { animation: pp-float 2s ease-in-out infinite; transform-origin: 0 100%; }
+
+.opd-puppet[data-pose="wave"] .pp-arm-r { animation: pp-arm-wave 0.42s ease-in-out infinite alternate; }
+.opd-puppet[data-pose="wave"] .pp-head  { animation: pp-head-happy 1.7s ease-in-out infinite; }
+
+.opd-puppet[data-pose="nod"] .pp-head { animation: pp-head-nod 1s ease-in-out infinite; }
+
+.opd-puppet[data-pose="cheer"] .pp-all { animation: pp-hop 0.62s ease-in-out infinite; }
+.opd-puppet[data-pose="cheer"] .pp-arm-l,
+.opd-puppet[data-pose="cheer"] .pp-arm-r { animation: pp-arm-cheer 0.62s ease-in-out infinite; }
+
+.opd-puppet[data-pose="think"] .pp-head  { animation: pp-head-tilt 2.4s ease-in-out infinite; }
+.opd-puppet[data-pose="think"] .pp-arm-l,
+.opd-puppet[data-pose="think"] .pp-arm-r { animation: pp-arm-fold 2.4s ease-in-out infinite; }
+
+.opd-puppet[data-pose="walk"] .pp-all  { animation: pp-bob 0.5s ease-in-out infinite; }
+.opd-puppet[data-pose="walk"] .pp-head { animation: pp-sway 1s ease-in-out infinite; }
+.opd-puppet[data-pose="walk"] .pp-arm-l,
+.opd-puppet[data-pose="walk"] .pp-arm-r { animation: pp-arm-swing 1s ease-in-out infinite; }
+.opd-puppet[data-pose="walk"] .pp-leg-l,
+.opd-puppet[data-pose="walk"] .pp-leg-r { animation: pp-leg-step 1s ease-in-out infinite; }
+.opd-puppet[data-pose="walk"] .pp-arm-r,
+.opd-puppet[data-pose="walk"] .pp-leg-r { animation-delay: -0.5s; }
+
+/* still (prop) or reduced motion: hold the first frame of each pose */
+.opd-puppet.pp-still *, .opd-puppet.pp-still { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .opd-puppet *, .opd-puppet { animation-play-state: paused !important; }
+}
+/* patient reaction avatar (components/game/PatientBust.jsx) — off on narrow phones so it never covers answers */
+@media (max-width: 560px) { .pp-react { display: none !important; } }
+
+/* ---------- living room background (components/game/SceneLife.jsx) ----------
+   Sits right above .room-bg, cover-fitted to it. Subtle on purpose: it must never
+   pull attention from the hotspots. */
+.scene-life { position: absolute; z-index: 0; pointer-events: none; overflow: hidden; }
+.scene-life > * { position: absolute; }
+.scene-life .scene-img { display: block; max-width: none; }
+.scene-glow {
+  border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 246, 196, 0.95), rgba(255, 236, 160, 0.45) 55%, transparent);
+  animation: scene-glow 4.2s ease-in-out infinite;
+}
+.scene-beam { inset: 0; animation: scene-beam 4.2s ease-in-out infinite; background: linear-gradient(200deg, rgba(255, 244, 190, 0.22), transparent 75%); }
+.scene-mote {
+  position: absolute; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.6) 45%, transparent 70%);
+  animation: scene-mote 10s linear infinite;
+}
+.scene-screen { inset: 0; }
+.scene-screen span {
+  position: absolute; top: 0; bottom: 0; left: 64%; width: 12%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: scene-sheen 6s ease-in-out infinite;
+}
+.scene-bowl-lid { opacity: 0; animation: scene-bowl-blink 5.3s steps(1, end) infinite; }
+.scene-sparkle { animation: scene-twinkle 2.8s ease-in-out infinite; transform-origin: 50% 50%; }
+.scene-sweat { animation: scene-sweat 1.8s ease-in-out infinite; transform-origin: 50% 0; }
+
+@keyframes scene-glow  { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.85; } }
+@keyframes scene-beam  { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes scene-mote  {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  15%  { opacity: 0.9; }
+  85%  { opacity: 0.7; }
+  100% { transform: translate(-260%, 160%); opacity: 0; }
+}
+@keyframes scene-sheen { 0%, 60% { transform: translateX(-560%); } 100% { transform: translateX(220%); } }
+@keyframes scene-bowl-blink { 0%, 95% { opacity: 0; } 96%, 98% { opacity: 1; } }
+@keyframes scene-twinkle { 0%, 100% { transform: scale(0.55); opacity: 0.35; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes scene-sweat { 0%, 100% { translate: 0 0; } 50% { translate: 0 18%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-life * { animation-play-state: paused !important; }
+}
+
+/* patient walks into the dental room (components/game/PatientEntrance.jsx) */
+.pe-rise { animation: pe-rise 0.9s cubic-bezier(.2, .9, .3, 1.08) both; }
+@keyframes pe-rise { from { transform: translateY(var(--from)); } to { transform: translateY(0); } }
+
+/* ===== accessibility: one visible focus ring for keyboard users ===== */
+:focus-visible {
+  outline: 3px solid var(--opd-ink);
+  outline-offset: 2px;
+}
+.opd-input:focus-visible { outline-offset: 0; }
+
+/* ===== reduced motion: every animation plays once, instantly (animationend still fires) ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===== shared overlay (components/ui/Overlay.jsx) ===== */
+.opd-overlay {
+  position: fixed; inset: 0; display: flex; align-items: safe center; justify-content: center;
+  padding: 16px; overflow-y: auto; background: var(--opd-scrim); backdrop-filter: blur(3px);
+  animation: opd-fade .2s ease both;
+}
+/* one close button for every overlay — 44px tap target */
+.opd-close {
+  position: absolute; top: 10px; right: 10px; z-index: 3; width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  border: none; border-radius: 12px; background: rgba(255, 255, 255, .92); color: var(--opd-purple-d);
+  cursor: pointer; box-shadow: 0 2px 8px rgba(var(--opd-shadow), .2);
+}
+.opd-close:hover { background: #fff; }
+.opd-close svg { width: 20px; height: 20px; }
+
+/* ===== patient record / clinical report board (responsive) ===== */
+.rec-board {
+  position: relative; display: flex; width: min(95vw, 760px); height: min(440px, 86vh);
+  background: linear-gradient(160deg, #d9eefc, #b6ddf6); border: 3px solid #fff; border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(31, 95, 168, .4); overflow: hidden;
+}
+.rec-board .rec-photo { flex: 0 0 40%; min-width: 200px; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.rec-board .rec-body { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 18px 22px 16px; overflow: hidden; }
+.rec-board .rec-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.rec-board .rec-foot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 12px; }
+@media (max-width: 640px) {
+  .rec-board { flex-direction: column; height: auto; max-height: calc(100dvh - 32px); border-radius: 20px; }
+  .rec-board .rec-photo { flex: none; min-width: 0; padding: 18px 16px 4px; }
+  .rec-board .rec-photo > * { width: 132px !important; max-width: 132px !important; }
+  .rec-board .rec-body { padding: 12px 16px 16px; }
+  .rec-board .rec-foot .opd-btn { width: 100%; }
+}
+
+/* ===== diagnosis: evidence board beside the answer ===== */
+.dx-layout { width: 100%; max-width: 1040px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 20px; align-items: start; margin: auto 0; position: relative; z-index: 2; }
+.dx-layout.single { max-width: 560px; grid-template-columns: minmax(0, 1fr); }
+.ev-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ev-card {
+  display: flex; flex-direction: column; text-align: left; background: #fff; border: 2px solid var(--opd-line);
+  border-radius: 16px; overflow: hidden; cursor: pointer; padding: 0; font: inherit; color: var(--opd-ink);
+  box-shadow: 0 6px 16px rgba(var(--opd-shadow), .12); transition: border-color .15s ease, transform .15s ease;
+}
+.ev-card:hover { border-color: var(--opd-purple-l); transform: translateY(-2px); }
+.ev-card .ev-img { aspect-ratio: 4 / 3; background: #0c1c34 center / cover no-repeat; }
+.ev-card .ev-cap { padding: 9px 12px 11px; }
+.ev-card .ev-label { font-size: 11px; letter-spacing: 1px; color: var(--opd-purple-d); }
+.ev-card .ev-text { font-size: 13px; line-height: 1.4; color: var(--opd-ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 3px; }
+@media (max-width: 860px) {
+  .dx-layout { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .ev-board { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .ev-board .ev-card { flex: 0 0 62%; scroll-snap-align: start; }
+}
+
+/* small screens: bottom-left HUD stays compact */
+@media (max-width: 600px) {
+  .hud-bottom { left: 12px !important; bottom: 12px !important; gap: 8px !important; }
+  .hint-pop { display: none !important; }
+}
+
+/* tutorial coach on phones: no avatar, smaller text, clear of the room button bar */
+@media (max-width: 600px) {
+  .coach-wrap .coach-ava { display: none !important; }
+  .coach-wrap .coach-text { font-size: 15px !important; padding: 11px 14px !important; }
+  .coach-wrap:not(.top) { bottom: 132px !important; }
+  .coach-wrap.top { top: 68px !important; }
+}
+
+/* visually hidden, still read by screen readers */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* ===== Home: phones ===== */
+.home-profile-inline { display: none; }
+@media (max-width: 700px), (max-height: 620px) {
+  .home-profile-fixed { display: none; }
+  .home-profile-inline { display: block; margin-top: 8px; }
+  .home-profile-inline .pc-band { height: 44px !important; }
+  .home-profile-inline .pc-row { display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  .home-profile-inline .pc-av { margin-top: -22px !important; }
+  .home-profile-inline .pc-name { text-align: left !important; padding: 6px 0 0 !important; }
+  .home-main { justify-content: flex-start !important; padding-top: 56px !important; padding-bottom: 84px !important; }
+  .home-version { display: none; }
+}
+@media (max-width: 480px) {
+  .opd-logo .l1 { font-size: 38px; }
+  .opd-logo .l2 { font-size: 46px; letter-spacing: 2px; }
+  .opd-logo .sub { font-size: 12px; letter-spacing: 3px; }
+  .btn-play { font-size: 22px; padding: 14px 18px; }
+  .home-new { position: static !important; transform: none !important; margin-left: 6px; }
+}
+
+/* ===== Leaderboard: phones — avg/time move under the name ===== */
+.lb-sub { display: none; }
+@media (max-width: 480px) {
+  .lb-wide { display: none !important; }
+  .lb-sub { display: block; }
+  .lb-row { padding: 12px 12px !important; gap: 8px !important; }
+  .lb-rank { width: 40px !important; }
+}
+
+/* ===== Diagnosis page: keep content clear of the fixed HUD ===== */
+@media (min-width: 861px) { .dx-main { padding-left: 104px !important; padding-right: 104px !important; } }
+@media (max-width: 600px) { .dx-main { padding-top: 78px !important; padding-bottom: 88px !important; } }
+
+/* Case review (result screen): own chevron instead of the native marker */
+.case-review > summary { list-style: none; }
+.case-review > summary::-webkit-details-marker { display: none; }
+.case-review > summary::after { content: ""; width: 9px; height: 9px; border-right: 2.5px solid var(--opd-purple-d); border-bottom: 2.5px solid var(--opd-purple-d); transform: rotate(45deg); margin: -4px 2px 0 4px; transition: transform .15s ease; }
+.case-review[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }

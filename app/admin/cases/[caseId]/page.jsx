@@ -10,6 +10,7 @@ import QuizEditor from "@/components/admin/QuizEditor";
 import CrosswordEditor from "@/components/admin/CrosswordEditor";
 import HistoMatchEditor from "@/components/admin/HistoMatchEditor";
 import CasePreview from "@/components/admin/CasePreview";
+import { compressImage, IMAGE_PRESETS } from "@/lib/compressImage";
 
 const IMAGES = [
   { folder: "clinical", suffix: "_clinical", label: "Clinical photo" },
@@ -33,7 +34,7 @@ const BACKUP_BG = [
 const blank = {
   id: "", name: "", patient_name: "", patient_age: "", patient_gender: "",
   chief_complaint: "", history: "", clinical_desc: "", xray_desc: "", histo_desc: "",
-  correct_diagnosis: "", xray_quiz: [], histo_quiz: [], treatment_quiz: [], histo_crossword: null, histo_match: null,
+  correct_diagnosis: "", description: "", xray_quiz: [], histo_quiz: [], treatment_quiz: [], histo_crossword: null, histo_match: null,
   sort_order: "", published: true,
 };
 
@@ -56,9 +57,11 @@ function ImageSlot({ id, folder, suffix, label, readOnly = false }) {
   }
 
   async function onPick(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setStatus("Uploading…");
+    const picked = e.target.files?.[0];
+    if (!picked) return;
+    setStatus("Optimizing…");
+    const file = await compressImage(picked, IMAGE_PRESETS[folder] || IMAGE_PRESETS.background); // → WebP, same storage path
+    setStatus(`Uploading… (${Math.round(picked.size / 1024)} KB → ${Math.round(file.size / 1024)} KB)`);
     // keep a recoverable copy of whatever is there now (no-op if nothing exists)
     try { await supabase.storage.from("image").copy(path, `trash/${folder}/${base}${Date.now()}.png`); } catch {}
     const { error } = await supabase.storage.from("image").upload(path, file, { upsert: true, contentType: file.type });
@@ -155,6 +158,7 @@ export default function CaseEditor() {
         treatment_quiz: Array.isArray(data.treatment_quiz) ? data.treatment_quiz : [],
         histo_crossword: data.histo_crossword && typeof data.histo_crossword === "object" ? data.histo_crossword : null,
         histo_match: data.histo_match && typeof data.histo_match === "object" ? data.histo_match : null,
+        description: data.description || "",
         sort_order: data.sort_order ?? "",
         published: data.published !== false,
       });
@@ -182,6 +186,7 @@ export default function CaseEditor() {
       xray_desc: form.xray_desc || null,
       histo_desc: form.histo_desc || null,
       correct_diagnosis: form.correct_diagnosis || null,
+      description: form.description || null,
       xray_quiz: form.xray_quiz || [],
       histo_quiz: form.histo_quiz || [],
       treatment_quiz: form.treatment_quiz || [],
@@ -258,8 +263,10 @@ export default function CaseEditor() {
         <textarea style={{ ...field, minHeight: 60, resize: "vertical", marginBottom: 12 }} value={form.xray_desc} onChange={set("xray_desc")} placeholder="e.g. Well-defined radiolucency with a corticated border…" />
         <label style={lbl}>Histopathology description <span style={{ textTransform: "none", color: "#8a98a8", letterSpacing: 0 }}>— shown in the Evidence Log only AFTER the histology quiz</span></label>
         <textarea style={{ ...field, minHeight: 60, resize: "vertical", marginBottom: 12 }} value={form.histo_desc} onChange={set("histo_desc")} />
-        <label style={lbl}>Correct diagnosis</label>
-        <input style={field} value={form.correct_diagnosis} onChange={set("correct_diagnosis")} placeholder="e.g. Ossifying fibroma" />
+        <label style={lbl}>Correct diagnosis <span style={{ textTransform: "none", color: "#8a98a8", letterSpacing: 0 }}>— extra accepted names after "|" (the first is shown to players); small typos are forgiven</span></label>
+        <input style={{ ...field, marginBottom: 12 }} value={form.correct_diagnosis} onChange={set("correct_diagnosis")} placeholder="e.g. Medication-related osteonecrosis of the jaw | MRONJ" />
+        <label style={lbl}>Teaching point <span style={{ textTransform: "none", color: "#8a98a8", letterSpacing: 0 }}>— shown on the result screen after the case (key features, why this diagnosis)</span></label>
+        <textarea style={{ ...field, minHeight: 80, resize: "vertical" }} value={form.description} onChange={set("description")} placeholder="e.g. Ossifying fibroma: well-defined, expansile, mixed radiolucent–radiopaque lesion of the mandible in young adults; cellular fibrous stroma with bone/cementum-like calcifications…" />
       </div>
 
       <div className="opd-card" style={{ padding: 16, marginBottom: 16 }}>

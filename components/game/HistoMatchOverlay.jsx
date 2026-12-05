@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { addPoints } from "@/lib/score";
 
 // Histology labeling game — replaces the crossword before the histo quiz.
 // Empty boxes sit on the slide; drag the correct term from the pool into each box.
@@ -80,7 +81,7 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
       setDrag(null);
       setSolved((s) => ({ ...s, [hit]: chip.text }));
       setPool((p) => p.filter((c) => c.key !== chip.key));
-      try { const v = (Number(sessionStorage.getItem(`opd:${id}:points`)) || 0) + boxPts; sessionStorage.setItem(`opd:${id}:points`, String(v)); if (onPoints) onPoints(v); } catch {}
+      const v = addPoints(id, boxPts, `match:${hit}`); if (onPoints) onPoints(v);
       return;
     }
     // wrong (or dropped on nothing) → shake the box (if any) and bounce the chip back
@@ -137,11 +138,11 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(8,28,52,.62)", backdropFilter: "blur(3px)", overflowY: "auto", display: "flex", padding: "20px 12px", animation: "opd-fade .25s ease both" }}>
-      <div className="opd-card" style={{ position: "relative", maxWidth: 960, width: "100%", margin: "auto", padding: "20px 18px 24px", background: "linear-gradient(180deg,#ffffff 0%,#f4f9ff 100%)", animation: "pop-in-lg .4s cubic-bezier(.34,1.56,.64,1) both" }}>
+      <div className="opd-card" style={{ position: "relative", maxWidth: 960, width: "100%", margin: "auto", padding: "20px 18px 24px", background: "linear-gradient(180deg,#ffffff 0%,#f4f9ff 100%)", animation: "pop-in-lg .4s cubic-bezier(.2,.8,.2,1) both" }}>
 
         {/* title */}
         <div style={{ textAlign: "center", marginBottom: 6 }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#fff", fontSize: 19, letterSpacing: 1.3, background: "linear-gradient(135deg,#5fb0ee 0%,#2f86d6 55%,#7a5cf0 100%)", padding: "9px 22px", borderRadius: 24, boxShadow: "0 8px 22px rgba(47,134,214,.4)", border: "2px solid #fff" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#fff", fontSize: 19, letterSpacing: 1.3, background: "var(--opd-purple-d)", padding: "9px 22px", borderRadius: 24, boxShadow: "0 8px 22px rgba(47,134,214,.4)", border: "2px solid #fff" }}>
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
             LABEL THE SLIDE
           </span>
@@ -193,7 +194,7 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
                   boxShadow: on ? "0 6px 16px rgba(33,179,120,.35)" : hover ? "0 0 0 4px rgba(123,208,255,.35), 0 6px 18px rgba(0,0,0,.4)" : guideT ? "0 0 0 4px rgba(245,144,20,.28)" : "0 4px 12px rgba(0,0,0,.35)",
                   transform: `translate(-50%,-50%) scale(${hover ? 1.1 : 1})`,
                   transition: "transform .12s ease, box-shadow .12s ease, background .12s ease, border-color .12s ease",
-                  animation: on ? "match-pop .32s cubic-bezier(.34,1.56,.64,1) both" : wrong === i ? "match-shake .45s ease both" : guideT ? "guide-pulse 1.4s ease-in-out infinite" : undefined,
+                  animation: on ? "match-pop .32s cubic-bezier(.2,.8,.2,1) both" : wrong === i ? "match-shake .45s ease both" : guideT ? "guide-pulse 1.4s ease-in-out infinite" : undefined,
                   zIndex: on ? 4 : hover ? 6 : 3,
                 }}>
                 {on ? (
@@ -220,7 +221,7 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
         {/* pool bar */}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center", background: "#f8fbff", border: "2px dashed var(--opd-line)", borderRadius: 14, padding: "14px 12px", minHeight: 62 }}>
           {pool.length === 0 ? (
-            <span style={{ color: "#9a8aa6", fontSize: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif", alignSelf: "center" }}>Pool empty</span>
+            <span style={{ color: "var(--opd-muted)", fontSize: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif", alignSelf: "center" }}>Pool empty</span>
           ) : pool.map((c) => {
             const cue = !dragging && guideChip && c.key === guideChip.key; // tutorial: drag this one
             return (

@@ -37,7 +37,7 @@ function LeaderboardInner() {
     if (!user) return;
     setRefreshing(true);
     if (caseId) {
-      supabase.from("cases").select("name").eq("id", caseId).maybeSingle().then(({ data }) => setCaseName(data?.name || `Case ${caseId}`));
+      setCaseName(`Case ${caseId}`); // not the case name: it is the diagnosis (spoiler before playing)
     }
     const progQ = caseId
       ? supabase.from("student_progress").select("user_id, score, time").eq("case_id", caseId)
@@ -102,27 +102,27 @@ function LeaderboardInner() {
 
       {/* top bar: Back (left) */}
       <div style={{ padding: "22px 28px" }}>
-        <button onClick={() => router.back()} title="Back" className="opd-card" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", cursor: "pointer", background: "#fff" }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+        <button onClick={() => { if (typeof window !== "undefined" && window.history.length > 1) router.back(); else router.push("/"); }} title="Back" aria-label="Back" className="opd-card" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple-d)", cursor: "pointer", background: "#fff" }}>
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </button>
       </div>
 
-      <h1 style={{ textAlign: "center", fontSize: 40, color: "var(--opd-purple)", margin: "6px 0 4px", textShadow: "0 3px 0 #e6d2f2" }}>LEADERBOARD</h1>
-      {caseId && <div style={{ textAlign: "center", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 16, color: "#6d6577", marginBottom: 22 }}>{caseName}</div>}
+      <h1 style={{ textAlign: "center", fontSize: 40, color: "var(--opd-purple-d)", margin: "6px 0 4px", textShadow: "0 3px 0 #d3e7f6" }}>LEADERBOARD</h1>
+      {caseId && <div style={{ textAlign: "center", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 16, color: "var(--opd-muted)", marginBottom: 22 }}>{caseName}</div>}
       {!caseId && <div style={{ height: 22 }} />}
 
       <div style={{ maxWidth: 620, margin: "0 auto", padding: "0 20px" }}>
         {/* header bar */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "12px 18px", marginBottom: 12, borderRadius: 14, background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple)", fontSize: 14, letterSpacing: 1.2 }}>
-          <span style={{ width: 48 }}>RANK</span>
+        <div className="lb-row lb-head" style={{ display: "flex", alignItems: "center", gap: 6, padding: "12px 18px", marginBottom: 12, borderRadius: 14, background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple-d)", fontSize: 14, letterSpacing: 1.2 }}>
+          <span className="lb-rank" style={{ width: 48 }}>RANK</span>
           <span style={{ flex: 1 }}>PLAYER</span>
           <span style={{ width: 78, textAlign: "right" }}>{caseId ? "SCORE" : "TOTAL"}</span>
-          {!caseId && <span style={{ width: 56, textAlign: "right" }}>AVG</span>}
-          <span style={{ width: 64, textAlign: "right" }}>TIME</span>
+          {!caseId && <span className="lb-wide" style={{ width: 56, textAlign: "right" }}>AVG</span>}
+          <span className="lb-wide" style={{ width: 64, textAlign: "right" }}>TIME</span>
         </div>
 
         {rows.length === 0 ? (
-          <div className="opd-card" style={{ padding: 30, textAlign: "center", color: "#9a8aa6", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
+          <div className="opd-card" style={{ padding: 30, textAlign: "center", color: "var(--opd-muted)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
             No players yet.
           </div>
         ) : (
@@ -136,6 +136,7 @@ function LeaderboardInner() {
               return (
                 <div
                   key={r.uid}
+                  className="lb-row"
                   style={{
                     display: "flex", alignItems: "center", gap: 6, padding: "14px 18px", borderRadius: 18,
                     background: medal ? medal.bg : "#fff",
@@ -143,19 +144,23 @@ function LeaderboardInner() {
                     boxShadow: medal ? `0 8px 22px ${medal.ring}66` : "0 4px 12px rgba(113,1,147,.08)",
                   }}
                 >
-                  <div style={{ width: 48 }}>
-                    <span style={{ width: 38, height: 38, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, color: medal ? medal.ring : "var(--opd-purple)", background: "#fff", border: medal ? "none" : "2px solid var(--opd-line)" }}>{rank}</span>
+                  <div className="lb-rank" style={{ width: 48 }}>
+                    <span style={{ width: 38, height: 38, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, color: medal ? medal.ring : "var(--opd-purple-d)", background: "#fff", border: medal ? "none" : "2px solid var(--opd-line)" }}>{rank}</span>
                   </div>
                   <Avatar src={r.avatar} size={40} ring={false} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 17, color: txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {r.name} {isMe && <span style={{ fontSize: 13, color: medal ? GOLD_TEXT : "var(--opd-purple)" }}>(you)</span>}
+                      {r.name} {isMe && <span style={{ fontSize: 13, color: medal ? GOLD_TEXT : "var(--opd-purple-d)" }}>(you)</span>}
                     </div>
-                    {medal && <div style={{ fontSize: 11, color: GOLD_TEXT, letterSpacing: 1, opacity: 0.9 }}>{medal.label}</div>}
+                    {medal && <div style={{ fontSize: 11, color: GOLD_TEXT, letterSpacing: 1 }}>{medal.label}</div>}
+                    {/* phones: avg + time move under the name */}
+                    <div className="lb-sub" style={{ fontSize: 12.5, color: medal ? GOLD_TEXT : "var(--opd-muted)", fontVariantNumeric: "tabular-nums" }}>
+                      {!caseId && <>Avg {r.avg} · </>}Time {fmtT(r.time)}
+                    </div>
                   </div>
-                  <span style={{ width: 78, textAlign: "right", fontSize: 20, color: medal ? GOLD_TEXT : "var(--opd-purple)" }}>{r.total.toLocaleString()}</span>
-                  {!caseId && <span style={{ width: 56, textAlign: "right", fontSize: 16, color: medal ? GOLD_TEXT : "#8a7a98", opacity: medal ? 0.9 : 1 }}>{r.avg}</span>}
-                  <span style={{ width: 64, textAlign: "right", fontSize: 15, fontVariantNumeric: "tabular-nums", color: medal ? GOLD_TEXT : "#8a7a98", opacity: medal ? 0.9 : 1 }}>{fmtT(r.time)}</span>
+                  <span style={{ width: 78, textAlign: "right", fontSize: 20, color: medal ? GOLD_TEXT : "var(--opd-purple-d)" }}>{r.total.toLocaleString()}</span>
+                  {!caseId && <span className="lb-wide" style={{ width: 56, textAlign: "right", fontSize: 16, color: medal ? GOLD_TEXT : "var(--opd-muted)" }}>{r.avg}</span>}
+                  <span className="lb-wide" style={{ width: 64, textAlign: "right", fontSize: 15, fontVariantNumeric: "tabular-nums", color: medal ? GOLD_TEXT : "var(--opd-muted)" }}>{fmtT(r.time)}</span>
                 </div>
               );
             })}
@@ -167,12 +172,12 @@ function LeaderboardInner() {
           {rows.length > visible && (
             <button
               onClick={() => setVisible((v) => v + PAGE)}
-              style={{ background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple)", fontFamily: "inherit", fontSize: 15, padding: "11px 26px", borderRadius: 12, cursor: "pointer", boxShadow: "0 5px 14px rgba(31,95,168,.1)" }}
+              style={{ background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple-d)", fontFamily: "inherit", fontSize: 15, minHeight: 44, padding: "11px 26px", borderRadius: 12, cursor: "pointer", boxShadow: "0 5px 14px rgba(31,95,168,.1)" }}
             >
               Show more ({rows.length - visible})
             </button>
           )}
-          <button onClick={load} title="Refresh" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple)", fontFamily: "inherit", fontSize: 15, padding: "11px 24px", borderRadius: 12, cursor: "pointer", boxShadow: "0 5px 14px rgba(31,95,168,.12)" }}>
+          <button onClick={load} title="Refresh" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple-d)", fontFamily: "inherit", fontSize: 15, minHeight: 44, padding: "11px 24px", borderRadius: 12, cursor: "pointer", boxShadow: "0 5px 14px rgba(31,95,168,.12)" }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ animation: refreshing ? "opd-spin 0.8s linear infinite" : "none" }}>
               <path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" />
             </svg>
