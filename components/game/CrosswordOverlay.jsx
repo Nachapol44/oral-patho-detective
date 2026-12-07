@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import CrosswordPuzzle from "./CrosswordPuzzle";
+import GameIcon from "@/components/GameIcon";
 
 // Shared crossword popup (room + diagnosis). +10 per word, +20 when all solved.
 // Progress (solved word indexes) persists in sessionStorage → resumable.
@@ -44,7 +45,7 @@ export default function CrosswordOverlay({ open, onClose, onContinue, id, data, 
 
         <div style={{ textAlign: "center", marginBottom: 6 }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#fff", fontSize: 20, letterSpacing: 1.5, background: "linear-gradient(135deg,#5fb0ee 0%,#2f86d6 55%,#7a5cf0 100%)", padding: "10px 24px", borderRadius: 24, boxShadow: "0 8px 22px rgba(47,134,214,.4)", border: "2px solid #fff" }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 3v18" /></svg>
+            <GameIcon name="exam/crossword-grid" size={22} />
             DECODE THE SLIDE
           </span>
         </div>
@@ -52,7 +53,7 @@ export default function CrosswordOverlay({ open, onClose, onContinue, id, data, 
 
         {allDone && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 9, background: "#e9faf0", border: "2px solid #2bd67b", color: "#15803d", borderRadius: 12, padding: "10px 14px", marginBottom: 16, fontSize: 16, animation: "opd-pop .25s ease-out both" }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+            <GameIcon name="feedback/check" size={22} />
             <b>All words solved!</b>
           </div>
         )}

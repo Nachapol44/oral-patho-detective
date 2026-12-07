@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import GameIcon from "@/components/GameIcon";
 
 // MCQ card. questions: [{ q, choices[], answer }]
 // inline=false → centered overlay (home bg). inline=true → just the card (embed in a page).
@@ -45,7 +46,7 @@ export default function Quiz({ questions, onDone, onProgress, onCorrect, inline 
     <div className="opd-card" style={{ position: "relative", width: inline ? "100%" : "92%", maxWidth: compact ? 420 : 480, padding: 0, overflow: "hidden", border: "3px solid var(--opd-line)", maxHeight: inline ? "none" : "88vh", display: "flex", flexDirection: "column" }}>
       <div style={{ background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", padding: compact ? "11px 16px" : "14px 18px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span style={{ letterSpacing: 1, fontSize: compact ? 15 : 16, display: "inline-flex", alignItems: "center", gap: 8 }}>
-          <svg width={compact ? 16 : 18} height={compact ? 16 : 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h6M10 3v5l-4 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-9V3" /></svg>
+          <GameIcon name="exam/flask" size={compact ? 16 : 18} />
           {title}
         </span>
         <span style={{ fontSize: compact ? 13 : 14, opacity: 0.85 }}>Q{qi + 1}/{questions.length}</span>

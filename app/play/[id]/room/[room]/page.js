@@ -20,6 +20,7 @@ import CoinCounter from "@/components/game/CoinCounter";
 import { cfgWith, addPoints } from "@/lib/score";
 import AwayWatch from "@/components/game/AwayWatch";
 import BlockBack from "@/components/game/BlockBack";
+import GameIcon from "@/components/GameIcon";
 
 const ROOM = {
   clinical: { title: "DENTAL ROOM", desc: "Examine the patient to collect clinical findings.", action: "Examine ▸" },
@@ -32,10 +33,10 @@ const SCENE = { clinical: "clinic", xray: "xray", histo: "histo" };
 
 // scene icons for the dental-room hotspots
 const ICON = {
-  xray: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 3v18M16 3v18M4 9h16M4 15h16" /></svg>,
-  histo: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h4M11 3v5M11 8l-3 6a4 4 0 0 0 8 0l-3-6M5 21h14M9 18l-2 3M15 18l2 3" /></svg>,
-  lock: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>,
-  check: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 13l4 4L19 7" /></svg>,
+  xray: <GameIcon name="exam/xray-film" size={32} />,
+  histo: <GameIcon name="exam/microscope" size={32} />,
+  lock: <GameIcon name="feedback/lock" size={32} />,
+  check: <GameIcon name="feedback/check" size={32} />,
 };
 
 export default function Room() {
@@ -337,20 +338,20 @@ export default function Room() {
       {/* TOP-LEFT — Home / File / Evidence in a frosted dock (legible on any scene) */}
       <div className="hud-dock" style={{ position: "fixed", top: 22, left: 22, zIndex: 70 }}>
         <button className="hud-btn" title="Home" onClick={() => setModal("leave")}>
-          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></svg>
+          <GameIcon name="hud/home" size={34} className="ic" />
         </button>
         <span className="hud-divider" />
         <button className={"hud-btn" + (isTutorial && showHub && !done.xray && !tutReady ? " tut-glow" : "")} title="Patient file" onClick={openFile} style={{ position: "relative", borderRadius: 12 }}>
-          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+          <GameIcon name="hud/patient-file" size={34} className="ic" />
           {fileUnseen && <span className="hud-dot" />}
         </button>
         <button className={"hud-btn" + (isTutorial && showHub && !done.xray && !tutReady ? " tut-glow" : "")} title="Evidence log" onClick={openEvidence} style={{ position: "relative", borderRadius: 12 }}>
-          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="4" width="12" height="16" rx="2" /><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 10h6M9 14h6" /></svg>
+          <GameIcon name="hud/evidence-log" size={34} className="ic" />
           {historyUnseen && <span className="hud-dot" />}
         </button>
         <span className="hud-divider" />
         <button className={"hud-btn" + (isTutorial && showHub && !done.xray && tutReady && !questSeen ? " tut-glow" : "")} title="Quests" onClick={() => { setQuestOpen(true); setQuestSeen(true); }}>
-          <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+          <GameIcon name="hud/quests" size={34} className="ic" />
         </button>
       </div>
 
@@ -396,14 +397,7 @@ export default function Room() {
           <div className="opd-card" style={{ position: "relative", maxWidth: 380, width: "88%", padding: "34px 28px", textAlign: "center", animation: "opd-pop .3s ease-out both" }}>
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
               <span style={{ width: 92, height: 92, borderRadius: "50%", background: "linear-gradient(180deg,#eaf4ff,#d3e8fb)", border: "3px solid var(--opd-line)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(31,95,168,.22)" }}>
-                <svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="var(--opd-purple)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M18 4h12" />
-                  <circle cx="24" cy="26" r="16" />
-                  <g style={{ transformOrigin: "24px 26px", animation: "clock-wiggle .7s ease-in-out infinite" }}>
-                    <line x1="24" y1="26" x2="24" y2="14" />
-                  </g>
-                  <line x1="24" y1="26" x2="31" y2="30" stroke="var(--opd-purple-l)" />
-                </svg>
+                <GameIcon name="hud/hourglass" size={52} style={{ animation: "clock-wiggle .7s ease-in-out infinite" }} />
               </span>
             </div>
             <h2 style={{ fontSize: 27, color: "var(--opd-purple)", marginBottom: 6 }}>TIME LIMIT</h2>
@@ -450,9 +444,9 @@ export default function Room() {
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
             <span style={{ width: 70, height: 70, borderRadius: 18, background: "linear-gradient(180deg,#eaf4ff,#d3e8fb)", border: "2px solid var(--opd-line)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 6px 16px rgba(31,95,168,.18)" }}>
               {room === "histo" ? (
-                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--opd-purple)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h4M11 3v5M11 8l-3 6a4 4 0 0 0 8 0l-3-6M5 21h14M9 18l-2 3M15 18l2 3" /></svg>
+                <GameIcon name="exam/microscope" size={38} />
               ) : (
-                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--opd-purple)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3h4a1 1 0 0 1 1 1 2 2 0 1 0 0 4 1 1 0 0 1-1 1v3a1 1 0 0 0 1 1 2 2 0 1 1 0 4 1 1 0 0 0-1 1H6a1 1 0 0 1-1-1v-4a1 1 0 0 0-1-1 2 2 0 1 1 0-4 1 1 0 0 0 1-1V4a1 1 0 0 1 1-1z" /></svg>
+                <GameIcon name="exam/puzzle-piece" size={38} />
               )}
             </span>
           </div>
@@ -493,7 +487,7 @@ export default function Room() {
           {/* title */}
           <div style={{ position: "absolute", top: 24, left: 0, right: 0, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 9, color: "#fff", fontSize: 18, letterSpacing: 1, background: "rgba(0,0,0,.45)", padding: "8px 18px", borderRadius: 22 }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h4M11 3v5M11 8l-3 6a4 4 0 0 0 8 0l-3-6M5 21h14M9 18l-2 3M15 18l2 3" /></svg>
+              <GameIcon name="exam/microscope" size={20} />
               HISTOPATHOLOGY SLIDE
             </span>
           </div>
@@ -518,7 +512,7 @@ export default function Room() {
           <div className="opd-card" style={{ position: "relative", maxWidth: 420, width: "88%", padding: "32px 28px", textAlign: "center", border: "3px solid var(--opd-line)", animation: "opd-pop .3s ease-out both" }}>
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
               <span style={{ width: 64, height: 64, borderRadius: 16, background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(47,134,214,.4)" }}>
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h6M10 3v5l-4 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-9V3" /></svg>
+                <GameIcon name="exam/flask" size={34} />
               </span>
             </div>
             <h2 style={{ fontSize: 26, color: "var(--opd-purple)", marginBottom: 6 }}>LAB INTERPRETATION</h2>
@@ -534,9 +528,9 @@ export default function Room() {
           <div className="specimen">
             <span className="specimen-cap">
               {activeTask === "xray" ? (
-                <><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 3v18M16 3v18M4 9h16M4 15h16" /></svg> RADIOGRAPH</>
+                <><GameIcon name="exam/xray-film" size={16} /> RADIOGRAPH</>
               ) : (
-                <><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h4M11 3v5M11 8l-3 6a4 4 0 0 0 8 0l-3-6M5 21h14" /></svg> HISTOPATHOLOGY</>
+                <><GameIcon name="exam/specimen-slide" size={16} /> HISTOPATHOLOGY</>
               )}
             </span>
             {activeTask === "xray" ? (
@@ -545,7 +539,7 @@ export default function Room() {
               <>
                 <HistoViewer imgUrl={histoImg} size={300} gray />
                 <button onClick={() => setHistoOpen(true)} className={"zoom-lure" + (isTutorial && !histoViewed ? " tut-glow" : "")} style={{ width: "auto", padding: "11px 22px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 8, cursor: "pointer", color: "#5a3a00", background: "linear-gradient(180deg,#ffd76a,var(--opd-amber))", border: "2px solid #fff", borderRadius: 14, fontFamily: "inherit", letterSpacing: 0.3 }}>
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3M11 8v6M8 11h6" /></svg>
+                  <GameIcon name="exam/zoom-in" size={17} />
                   View fullscreen
                 </button>
               </>
@@ -594,7 +588,7 @@ export default function Room() {
               {/* right — findings (header fixed; only the panel scrolls so the scrollbar stays clear of the × ) */}
               <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", padding: "20px 22px 22px 26px", overflow: "hidden" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-purple-d)", letterSpacing: 0.5, marginBottom: 12, paddingRight: 28 }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>
+                  <GameIcon name="exam/report-page" size={16} />
                   CLINICAL EXAMINATION
                 </span>
                 <div style={{ flex: 1, overflowY: "auto", background: "#fff", borderRadius: 12, padding: "13px 16px", border: "1px solid var(--opd-line)", borderLeft: "4px solid var(--opd-purple-l)", boxShadow: "0 3px 9px rgba(31,95,168,.08)", fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-ink)", fontSize: 15, lineHeight: 1.6 }}>{paper.text || "—"}</div>
@@ -620,7 +614,7 @@ export default function Room() {
               style={{ background: "#fff", borderRadius: 16, border: "2px solid var(--opd-line)", boxShadow: "0 22px 55px rgba(0,0,0,.35)", maxWidth: 480, width: "90%", maxHeight: "86vh", overflow: "hidden", display: "flex", flexDirection: "column" }}
             >
               <div style={{ background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", padding: "12px 18px", display: "flex", alignItems: "center", gap: 9 }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
+                <GameIcon name="exam/report-page" size={18} />
                 <span style={{ letterSpacing: 1, fontSize: 15 }}>{String(paper.label).toUpperCase()} REPORT</span>
               </div>
               <div style={{ padding: 18, overflowY: "auto" }}>
@@ -660,7 +654,7 @@ export default function Room() {
       {isTutorial && coach && (
         <div style={{ position: "fixed", left: "50%", ...(histoOpen || cwOpen || matchOpen || quizPhase || quizIntro ? { top: 16, alignItems: "flex-start" } : { bottom: 24, alignItems: "flex-end" }), transform: "translateX(-50%)", zIndex: 1500, display: "flex", gap: 12, width: "min(94vw, 660px)", pointerEvents: "none" }}>
           <span style={{ flex: "none", width: 58, height: 58, borderRadius: "50%", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(31,95,168,.5)", border: "3px solid #fff" }}>
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
+            <GameIcon name="hud/magnifier" size={30} />
           </span>
           <div key={coach} style={{ flex: 1, background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", border: "3px solid #fff", borderRadius: "20px 20px 20px 6px", padding: "15px 22px", fontSize: 17, lineHeight: 1.55, fontFamily: "'IBM Plex Sans Thai',sans-serif", boxShadow: "0 14px 34px rgba(31,95,168,.5)", animation: "opd-pop .25s ease-out both" }}>
             <span style={{ display: "inline-block", fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, letterSpacing: 1, background: "rgba(255,255,255,.22)", padding: "2px 10px", borderRadius: 20, marginBottom: 7 }}>COACH</span>

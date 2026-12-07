@@ -1,20 +1,15 @@
 "use client";
 
 import { useMemo } from "react";
+import GameIcon from "@/components/GameIcon";
 
 // Objective tracker — reads live progress from sessionStorage for the case.
 // `tick` is bumped by the page whenever progress changes so this recomputes.
 const gv = (id, k) => { try { return sessionStorage.getItem(`opd:${id}:${k}`); } catch { return null; } };
 const jv = (id, k) => { try { return JSON.parse(sessionStorage.getItem(`opd:${id}:${k}`) || "null"); } catch { return null; } };
 
-const ICON = {
-  tooth: <path d="M7 3c-2 0-3 2-3 4 0 3 1 5 2 9 .4 1.6 2 1.6 2.4 0 .6-2 1-4 1.6-4s1 2 1.6 4c.4 1.6 2 1.6 2.4 0 1-4 2-6 2-9 0-2-1-4-3-4-1 0-2 .6-3 .6S8 3 7 3z" />,
-  puzzle: <path d="M5 5h5a1.5 1.5 0 1 1 3 0h6v6a1.5 1.5 0 1 0 0 3v5h-6a1.5 1.5 0 1 0-3 0H5v-5a1.5 1.5 0 1 1 0-3z" />,
-  flask: <path d="M9 3h6M10 3v5l-4 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-9V3" />,
-  grid: <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 3v18" /></>,
-  search: <><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></>,
-  clip: <><rect x="6" y="4" width="12" height="16" rx="2" /><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 10h6M9 14h6" /></>,
-};
+// quest row icons (generated PNGs in public/icons; "tooth" uses /tooth.png)
+const QICON = { puzzle: "exam/puzzle-piece", flask: "exam/flask", grid: "exam/crossword-grid", search: "hud/magnifier", clip: "hud/quests" };
 
 function build(id, data) {
   const done = jv(id, "done") || {};
@@ -60,7 +55,7 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
         {/* header */}
         <div style={{ background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", padding: "18px 20px 16px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+            <GameIcon name="hud/quests" size={22} />
             <span style={{ fontSize: 19, letterSpacing: 1, flex: 1 }}>QUESTS</span>
             <button onClick={onClose} aria-label="Close" style={{ width: 32, height: 32, borderRadius: 9, border: "none", background: "rgba(255,255,255,.2)", color: "#fff", fontSize: 19, cursor: "pointer" }}>×</button>
           </div>
@@ -86,15 +81,17 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
                 style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 13px", borderRadius: 14, background: done ? "#e9faf0" : "#fff", border: `2px solid ${done ? "#bfe8cf" : locked ? "#e6eef5" : "var(--opd-line)"}`, opacity: locked ? 0.55 : 1, cursor: clickable ? "pointer" : "default", boxShadow: done ? "none" : "0 4px 12px rgba(31,95,168,.07)" }}>
                 <span style={{ width: 38, height: 38, flex: "none", borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", background: done ? "linear-gradient(180deg,#5fe0a0,#21b378)" : locked ? "#c3d2df" : "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))" }}>
                   {locked
-                    ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-                    : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICON[it.icon]}</svg>}
+                    ? <GameIcon name="feedback/lock" size={18} />
+                    : (it.icon === "tooth"
+                      ? <img src="/tooth.png" alt="" width={22} height={22} style={{ objectFit: "contain" }} />
+                      : <GameIcon name={QICON[it.icon] || "hud/quests"} size={22} />)}
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14.5, color: "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.label}{it.bonus && <span style={{ fontSize: 11, color: "var(--opd-amber-d)", marginLeft: 6 }}>bonus</span>}</div>
                   {clickable && <div style={{ fontSize: 11.5, color: "var(--opd-purple)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{isCw ? "Tap to open ▸" : "Go here ▸"}</div>}
                 </div>
                 {done ? (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#21b378" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                  <GameIcon name="feedback/check" size={22} />
                 ) : it.state === "count" ? (
                   <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 14, color: "var(--opd-purple)", background: "#eef6fb", padding: "3px 10px", borderRadius: 20 }}>{it.count}</span>
                 ) : locked ? null : (

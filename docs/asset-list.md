@@ -36,33 +36,33 @@ GENERATE = replace the inline SVG / emoji with a generated PNG. KEEP CSS = stays
 
 | Asset name | file:line | Current placeholder | Decision | Priority | Target path | Status |
 |---|---|---|---|---|---|---|
-| home | app/play/[id]/room/[room]/page.js:340, app/play/[id]/diagnosis/page.js:293, app/stages/page.js:170 | inline SVG house (`.hud-btn .ic`) | GENERATE | high | public/icons/hud/home.png | not generated (rate limit) |
-| patient-file | room/page.js:344, diagnosis/page.js:297, components/ui/PatientRecord.jsx:49 | inline SVG file | GENERATE | high | public/icons/hud/patient-file.png | not generated (rate limit) |
-| evidence-log | room/page.js:348, diagnosis/page.js:301 | inline SVG notebook | GENERATE | high | public/icons/hud/evidence-log.png | not generated (rate limit) |
-| quests | room/page.js:353, diagnosis/page.js:306, components/game/QuestPanel.jsx:63 | inline SVG list | GENERATE | high | public/icons/hud/quests.png | not generated (rate limit) |
-| hourglass | room/page.js:399, components/ui/GameTimer.jsx:46 | inline SVG 52px / "⏳" emoji in UI | GENERATE | high | public/icons/hud/hourglass.png | not generated (rate limit) |
-| magnifier | app/page.js:135,201, app/login/page.js:58, app/play/[id]/page.js:97, room/page.js:663, diagnosis/page.js:355,542, components/ui/EvidenceLog.jsx:39, components/ui/LoadingScreen.jsx:11 | inline SVG magnifier | GENERATE | high | public/icons/hud/magnifier.png | not generated (rate limit) |
-| trophy | app/page.js:167,210, app/stages/page.js:236,267, diagnosis/page.js:470,504 | inline SVG trophy | GENERATE | high | public/icons/hud/trophy.png | not generated (rate limit) |
-| grad-cap | app/page.js:161, app/stages/page.js:192 | inline SVG cap | GENERATE | high | public/icons/hud/grad-cap.png | not generated (rate limit) |
-| logout | components/ui/LogoutButton.jsx:44,56 | inline SVG door/arrow | GENERATE | high | public/icons/hud/logout.png | not generated (rate limit) |
-| star-on | app/stages/page.js:36, diagnosis/page.js:444 | SVG star, gold gradient `#opdStarGold` | GENERATE | high | public/icons/feedback/star-on.png | not generated (rate limit) |
-| star-off | app/stages/page.js:36 | SVG star `#ece3f2` | GENERATE | high | public/icons/feedback/star-off.png | not generated (rate limit) |
-| check | room/page.js:38, diagnosis/page.js:420, QuestPanel.jsx:97 | inline SVG check | GENERATE | high | public/icons/feedback/check.png | not generated (rate limit) |
-| cross | diagnosis/page.js:420 | inline SVG x-in-circle | GENERATE | high | public/icons/feedback/cross.png | not generated (rate limit) |
-| warning | diagnosis/page.js:480, app/page.js:244 ("⚠"), app/login/page.js:96 ("⚠") | SVG triangle / "⚠" glyph | GENERATE | high | public/icons/feedback/warning.png | not generated (rate limit) |
-| lock | room/page.js:37, app/stages/page.js:65, QuestPanel.jsx:89-90 | inline SVG padlock | GENERATE | high | public/icons/feedback/lock.png | not generated (rate limit) |
-| tooth-coin | components/game/CoinCounter.jsx:31 | inline SVG tooth coin in `.coin` | GENERATE | high | public/icons/feedback/tooth-coin.png | not generated (rate limit) |
-| admin-shield | app/page.js:107 | inline SVG shield | GENERATE | high | public/icons/feedback/admin-shield.png | not generated (rate limit) |
-| stopwatch | diagnosis/page.js:362,461 | inline SVG stopwatch | GENERATE | high | public/icons/feedback/stopwatch.png | not generated (rate limit) |
-| xray-film | room/page.js:35 | `ICON.xray` SVG hotspot | GENERATE | medium | public/icons/exam/xray-film.png | not generated (rate limit) |
-| microscope | room/page.js:36,453,496 | `ICON.histo` SVG | GENERATE | medium | public/icons/exam/microscope.png | not generated (rate limit) |
-| flask | room/page.js:521, components/game/Quiz.jsx:48 | inline SVG flask | GENERATE | medium | public/icons/exam/flask.png | not generated (rate limit) |
-| report-page | room/page.js:597,623 | inline SVG report | GENERATE | medium | public/icons/exam/report-page.png | not generated (rate limit) |
-| puzzle-piece | room/page.js:455 | inline SVG puzzle | GENERATE | medium | public/icons/exam/puzzle-piece.png | not generated (rate limit) |
-| crossword-grid | components/game/CrosswordOverlay.jsx:47 | inline SVG grid | GENERATE | medium | public/icons/exam/crossword-grid.png | not generated (rate limit) |
-| patient-avatar | components/ui/Avatar.jsx:16, PatientRecord.jsx:39 | inline SVG person (fallback) | GENERATE | medium | public/icons/exam/patient-avatar.png | not generated (rate limit) |
-| specimen-slide | room/page.js:537,539 | inline SVG specimen cap 16px | GENERATE | medium | public/icons/exam/specimen-slide.png | not generated (rate limit) |
-| zoom-in | room/page.js:548 | inline SVG magnifier + plus 17px | GENERATE | medium | public/icons/exam/zoom-in.png | not generated (rate limit) |
+| home | app/play/[id]/room/[room]/page.js:340, app/play/[id]/diagnosis/page.js:293, app/stages/page.js:170 | inline SVG house (`.hud-btn .ic`) | GENERATE | high | public/icons/hud/home.png | in game |
+| patient-file | room/page.js:344, diagnosis/page.js:297, components/ui/PatientRecord.jsx:49 | inline SVG file | GENERATE | high | public/icons/hud/patient-file.png | in game |
+| evidence-log | room/page.js:348, diagnosis/page.js:301 | inline SVG notebook | GENERATE | high | public/icons/hud/evidence-log.png | in game |
+| quests | room/page.js:353, diagnosis/page.js:306, components/game/QuestPanel.jsx:63 | inline SVG list | GENERATE | high | public/icons/hud/quests.png | in game |
+| hourglass | room/page.js:399 (time-up clock, keeps its wiggle), components/ui/GameTimer.jsx:46 | inline SVG 52px / "⏳" in the warning bubble | GENERATE | high | public/icons/hud/hourglass.png | in game |
+| magnifier | app/page.js:135,201, app/login/page.js:58, app/play/[id]/page.js:97, room/page.js:663, diagnosis/page.js:355,542, components/ui/EvidenceLog.jsx:39, components/ui/LoadingScreen.jsx:11 | inline SVG magnifier | GENERATE | high | public/icons/hud/magnifier.png | in game |
+| trophy | app/page.js:167,210, app/stages/page.js:236,267, diagnosis/page.js:470,504 | inline SVG trophy | GENERATE | high | public/icons/hud/trophy.png | in game |
+| grad-cap | app/page.js:161, app/stages/page.js:192 | inline SVG cap | GENERATE | high | public/icons/hud/grad-cap.png | in game |
+| logout | components/ui/LogoutButton.jsx:44,56 | inline SVG door/arrow | GENERATE | high | public/icons/hud/logout.png | in game |
+| star-on | app/stages/page.js:36, diagnosis/page.js:444 | SVG star, gold gradient `#opdStarGold` | GENERATE | high | public/icons/feedback/star-on.png | in game |
+| star-off | app/stages/page.js:36 | SVG star `#ece3f2` | GENERATE | high | public/icons/feedback/star-off.png | in game |
+| check | room/page.js:38, diagnosis/page.js:420, QuestPanel.jsx:97 | inline SVG check | GENERATE | high | public/icons/feedback/check.png | in game |
+| cross | diagnosis/page.js:420 | inline SVG x-in-circle | GENERATE | high | public/icons/feedback/cross.png | in game |
+| warning | diagnosis/page.js:480, app/page.js:244 ("⚠"), app/login/page.js:96 ("⚠") | SVG triangle / "⚠" glyph | GENERATE | high | public/icons/feedback/warning.png | in game |
+| lock | room/page.js:37, app/stages/page.js:65, QuestPanel.jsx:89-90 | inline SVG padlock | GENERATE | high | public/icons/feedback/lock.png | in game |
+| tooth-coin | components/game/CoinCounter.jsx:31 | inline SVG tooth coin in `.coin` | GENERATE | high | public/icons/feedback/tooth-coin.png | in game |
+| admin-shield | app/page.js:107 | inline SVG shield | GENERATE | high | public/icons/feedback/admin-shield.png | in game |
+| stopwatch | diagnosis/page.js:362,461 | inline SVG stopwatch | GENERATE | high | public/icons/feedback/stopwatch.png | in game |
+| xray-film | room/page.js:35 | `ICON.xray` SVG hotspot | GENERATE | medium | public/icons/exam/xray-film.png | in game |
+| microscope | room/page.js:36,453,496 | `ICON.histo` SVG | GENERATE | medium | public/icons/exam/microscope.png | in game |
+| flask | room/page.js:521, components/game/Quiz.jsx:48 | inline SVG flask | GENERATE | medium | public/icons/exam/flask.png | in game |
+| report-page | room/page.js:597,623 | inline SVG report | GENERATE | medium | public/icons/exam/report-page.png | in game |
+| puzzle-piece | room/page.js:455 | inline SVG puzzle | GENERATE | medium | public/icons/exam/puzzle-piece.png | in game |
+| crossword-grid | components/game/CrosswordOverlay.jsx:47 | inline SVG grid | GENERATE | medium | public/icons/exam/crossword-grid.png | in game |
+| patient-avatar | components/ui/Avatar.jsx:16, PatientRecord.jsx:39 | inline SVG person (fallback) | GENERATE | medium | public/icons/exam/patient-avatar.png | in game |
+| specimen-slide | room/page.js:537,539 | inline SVG specimen cap 16px | GENERATE | medium | public/icons/exam/specimen-slide.png | in game |
+| zoom-in | room/page.js:548 | inline SVG magnifier + plus 17px | GENERATE | medium | public/icons/exam/zoom-in.png | in game |
 | clock (timer) | components/ui/GameTimer.jsx:51 | SVG, stroke colour changes warn/danger | KEEP CSS | - | - | - |
 | back / chevrons | room/page.js:382,606, app/leaderboard/page.js:106, PatientRecord.jsx:80 | SVG chevron | KEEP CSS | - | - | - |
 | refresh | app/leaderboard/page.js:176 | SVG arrows | KEEP CSS | - | - | - |
@@ -79,9 +79,9 @@ GENERATE = replace the inline SVG / emoji with a generated PNG. KEEP CSS = stays
 
 | Sheet | Grid | Items (left→right, top→bottom) | Priority | Raw file | Status |
 |---|---|---|---|---|---|
-| hud | 3×3 | home, patient-file, evidence-log, quests, hourglass, magnifier, trophy, grad-cap, logout | high | public/icons/raw/hud.png | not generated (rate limit) |
-| feedback | 3×3 | star-on, star-off, check, cross, warning, lock, tooth-coin, admin-shield, stopwatch | high | public/icons/raw/feedback.png | not generated (rate limit) |
-| exam | 3×3 | xray-film, microscope, flask, report-page, puzzle-piece, crossword-grid, patient-avatar, specimen-slide, zoom-in | medium | public/icons/raw/exam.png | not generated (rate limit) |
+| hud | 3×3 | home, patient-file, evidence-log, quests, hourglass, magnifier, trophy, grad-cap, logout | high | public/icons/raw/hud.png | generated + sliced |
+| feedback | 3×3 | star-on, star-off, check, cross, warning, lock, tooth-coin, admin-shield, stopwatch | high | public/icons/raw/feedback.png | generated + sliced |
+| exam | 3×3 | xray-film, microscope, flask, report-page, puzzle-piece, crossword-grid, patient-avatar, specimen-slide, zoom-in | medium | public/icons/raw/exam.png | generated + sliced |
 
 ## Prompts
 

@@ -1,4 +1,5 @@
 "use client";
+import GameIcon from "@/components/GameIcon";
 
 // Profile avatar = a user-uploaded image (src). No image → person icon fallback.
 export default function Avatar({ src, size = 64, ring = true }) {
@@ -13,9 +14,7 @@ export default function Avatar({ src, size = 64, ring = true }) {
       }}
     >
       {/* person fallback (shows when there's no image or it fails to load) */}
-      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.95 }}>
-        <circle cx="12" cy="9" r="3.6" /><path d="M5 20a7 7 0 0 1 14 0" />
-      </svg>
+      <GameIcon name="exam/patient-avatar" size={Math.round(size * 0.9)} />
       {src && (
         <img src={src} alt="avatar" onError={(e) => { e.currentTarget.style.display = "none"; }}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />

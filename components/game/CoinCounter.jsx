@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import GameIcon from "@/components/GameIcon";
 
 // Animated points coin: number rolls up on gain (15→16→…→20) + a floating "+N" pop.
 export default function CoinCounter({ value = 0, style }) {
@@ -28,7 +29,7 @@ export default function CoinCounter({ value = 0, style }) {
 
   return (
     <div className="hud-score" style={{ position: "relative", ...style }}>
-      <span className="coin"><svg viewBox="0 0 100 100"><path d="M50 8 C30 8 16 20 16 40 C16 55 20 70 26 86 C29 95 36 96 39 88 C42 80 44 70 50 70 C56 70 58 80 61 88 C64 96 71 95 74 86 C80 70 84 55 84 40 C84 20 70 8 50 8 Z" fill="#fff" /></svg></span>
+      <span className="coin" style={{ background: "none", boxShadow: "none" }}><GameIcon name="feedback/tooth-coin" size={44} /></span>
       <span className="meta"><span className="num">{shown}</span><span className="lbl">POINTS</span></span>
       {pop && <span key={pop.key} className="coin-pop" onAnimationEnd={() => setPop(null)}>+{pop.amt}</span>}
     </div>

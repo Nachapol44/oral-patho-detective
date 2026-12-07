@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { clearRun } from "@/lib/run";
 import { useAuth } from "@/context/AuthContext";
+import GameIcon from "@/components/GameIcon";
 
 export default function Interphase() {
   const { user, loading } = useAuth();
@@ -94,7 +95,7 @@ export default function Interphase() {
           {/* magnifier riding the tip */}
           <div className="loadbar-tip" style={{ left: `${Math.max(4, pct)}%` }}>
             <span style={{ width: 38, height: 38, borderRadius: "50%", background: "#fff", border: "2px solid var(--opd-purple)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 10px rgba(31,95,168,.3)" }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--opd-purple-d)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
+              <GameIcon name="hud/magnifier" size={20} />
             </span>
           </div>
         </div>

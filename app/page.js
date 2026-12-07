@@ -9,6 +9,7 @@ import LoadingScreen from "@/components/ui/LoadingScreen";
 import LogoutButton from "@/components/ui/LogoutButton";
 import Modal, { modalBtn } from "@/components/ui/Modal";
 import Avatar from "@/components/ui/Avatar";
+import GameIcon from "@/components/GameIcon";
 
 export default function Home() {
   const { user, loading, signOut } = useAuth();
@@ -104,7 +105,7 @@ export default function Home() {
 
       {isAdmin && (
         <Link href="/admin" title="Admin panel" style={{ position: "fixed", left: 24, top: 18, zIndex: 10, display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", padding: "9px 16px", borderRadius: 14, background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", fontSize: 15, boxShadow: "0 5px 0 var(--opd-purple-d), 0 10px 20px rgba(31,95,168,.35)" }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 4v5c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V7z" /><path d="M9.5 12l1.8 1.8L15 10" /></svg>
+          <GameIcon name="feedback/admin-shield" size={18} />
           Admin
         </Link>
       )}
@@ -158,13 +159,13 @@ export default function Home() {
             PLAY
           </Link>
           <Link href="/play/0" className={"opd-btn btn-2" + (isNew ? " tut-glow" : "")} style={{ position: "relative" }}>
-            <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z" /><path d="M7 9v5c0 1.5 2.2 3 5 3s5-1.5 5-3V9" /></svg>
+            <GameIcon name="hud/grad-cap" size={20} className="ic" />
             Tutorial
             {isNew && <span style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", fontSize: 12, background: "var(--opd-amber)", color: "#5a3a00", padding: "4px 11px", borderRadius: 20, boxShadow: "0 3px 8px rgba(245,144,20,.4)" }}>New? Start here!</span>}
           </Link>
           <div style={{ display: "flex", gap: 12 }}>
             <Link href="/leaderboard" className="opd-btn btn-sm">
-              <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
+              <GameIcon name="hud/trophy" size={20} className="ic" />
               Leaderboard
             </Link>
             <button onClick={openEdit} className="opd-btn btn-sm">
@@ -198,7 +199,7 @@ export default function Home() {
         <div style={{ textAlign: "center", padding: "8px 14px 4px" }}>
           <div title={playerName} style={{ fontSize: 18, color: "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{playerName}</div>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 3, fontSize: 11, letterSpacing: 0.5, color: "#8a98a8" }}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
+            <GameIcon name="hud/magnifier" size={12} />
             Detective
           </div>
         </div>
@@ -207,7 +208,7 @@ export default function Home() {
         <div style={{ display: "flex", alignItems: "stretch", marginTop: 10, borderTop: "1px solid var(--opd-line)" }}>
           <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "11px 4px" }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-purple)", fontSize: 18 }}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
+              <GameIcon name="hud/trophy" size={15} />
               #{rank ?? "—"}
             </span>
             <span style={{ fontSize: 10, letterSpacing: 1.2, color: "#9fb3c7" }}>RANK</span>
@@ -241,7 +242,7 @@ export default function Home() {
                 </label>
                 {avatarInput && <button onClick={() => setAvatarInput(null)} style={{ background: "none", border: "none", color: "#e0356b", cursor: "pointer", fontSize: 13 }}>Remove</button>}
               </div>
-              {avErr && <div style={{ color: "#e0356b", fontSize: 12, marginTop: 6 }}>⚠ {avErr}</div>}
+              {avErr && <div style={{ color: "#e0356b", fontSize: 12, marginTop: 6 }}><GameIcon name="feedback/warning" size={12} style={{ verticalAlign: "-2px", marginRight: 4 }} />{avErr}</div>}
             </div>
           </div>
 

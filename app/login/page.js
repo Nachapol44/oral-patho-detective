@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import GameIcon from "@/components/GameIcon";
 
 export default function LoginPage() {
   const { signIn, signUp, user, loading } = useAuth();
@@ -55,7 +56,7 @@ export default function LoginPage() {
         <div style={{ textAlign: "center", marginBottom: 22 }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}>
             <span style={{ width: 72, height: 72, borderRadius: "50%", background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(47,134,214,.4)" }}>
-              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
+              <GameIcon name="hud/magnifier" size={38} />
             </span>
           </div>
           <div style={{ fontSize: 26, color: "var(--opd-purple)", lineHeight: 1 }}>
@@ -93,7 +94,7 @@ export default function LoginPage() {
 
         {msg && (
           <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#b91c4b", background: "#fdeef2", border: "1px solid #f6c9d6", padding: 10, borderRadius: 10, marginBottom: 14 }}>
-            ⚠ {msg}
+            <GameIcon name="feedback/warning" size={14} style={{ verticalAlign: "-2px", marginRight: 4 }} />{msg}
           </p>
         )}
         {ok && (

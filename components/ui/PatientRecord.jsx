@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "@/lib/supabaseClient";
+import GameIcon from "@/components/GameIcon";
 
 // Wide "blue board" patient card — big photo on the left, info + history on the right.
 // Patient photo: image/patient/{id}_patient.png (falls back to a silhouette if missing).
@@ -36,7 +37,7 @@ export default function PatientRecord({ id, data, history = [], onNext, onClose,
           {/* washi tape */}
           <div style={{ position: "absolute", top: -11, left: "50%", transform: "translateX(-50%) rotate(-5deg)", width: 86, height: 24, background: "rgba(150,200,235,.55)", border: "1px solid rgba(255,255,255,.6)", boxShadow: "0 2px 5px rgba(0,0,0,.12)" }} />
           <div style={{ position: "relative", aspectRatio: "4 / 5", borderRadius: 3, overflow: "hidden", background: "linear-gradient(180deg,#cfe6f7,#a9d0ee)" }}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", padding: "24%", opacity: .9 }}><circle cx="12" cy="8.5" r="4" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg>
+            <GameIcon name="exam/patient-avatar" size={160} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", padding: "24%", opacity: .9 }} />
             <img src={photoUrl} alt="patient" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ position: "relative", width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
           </div>
         </div>
@@ -46,7 +47,7 @@ export default function PatientRecord({ id, data, history = [], onNext, onClose,
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", padding: "18px 46px 18px 22px", overflowY: "auto" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-purple-d)", letterSpacing: 0.5 }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>
+            <GameIcon name="hud/patient-file" size={16} />
             PATIENT RECORD
           </span>
           <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-purple)", background: "#fff", border: "1px solid var(--opd-line)", borderRadius: 20, padding: "2px 10px" }}>CASE #{id}</span>

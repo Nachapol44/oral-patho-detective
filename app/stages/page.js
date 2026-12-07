@@ -6,6 +6,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import LoadingScreen from "@/components/ui/LoadingScreen";
+import GameIcon from "@/components/GameIcon";
 
 // score → stars
 function starsFromScore(score) {
@@ -16,37 +17,10 @@ function starsFromScore(score) {
   return 0;
 }
 
-// shared gold gradient (defined once)
-function StarDefs() {
-  return (
-    <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>
-      <defs>
-        <linearGradient id="opdStarGold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffe48f" />
-          <stop offset="0.55" stopColor="#ffc24d" />
-          <stop offset="1" stopColor="#f0930e" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
 function Star({ filled, size = 30 }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      style={{ filter: filled ? "drop-shadow(0 2px 3px rgba(240,147,14,.4))" : "none" }}
-    >
-      <path
-        d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
-        fill={filled ? "url(#opdStarGold)" : "#ece3f2"}
-        stroke={filled ? "#e0860a" : "#dccdea"}
-        strokeWidth="1.1"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <GameIcon name={filled ? "feedback/star-on" : "feedback/star-off"} size={size}
+      style={{ filter: filled ? "drop-shadow(0 2px 3px rgba(240,147,14,.4))" : "none" }} />
   );
 }
 
@@ -62,10 +36,7 @@ function Stars({ n }) {
 
 function LockIcon() {
   return (
-    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#b9a6c7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="5" y="11" width="14" height="9" rx="2" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-    </svg>
+    <GameIcon name="feedback/lock" size={38} />
   );
 }
 
@@ -162,12 +133,11 @@ export default function Stages() {
   return (
     <main className="opd" style={{ minHeight: "100vh", position: "relative" }}>
       <div className="teeth-bg" />
-      <StarDefs />
 
       {/* top bar — Home */}
       <div style={{ padding: "22px 28px" }}>
         <Link href="/" title="Home" className="opd-card" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", textDecoration: "none" }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l9-8 9 8" /><path d="M5 10v10h5v-6h4v6h5V10" /></svg>
+          <GameIcon name="hud/home" size={22} />
         </Link>
       </div>
 
@@ -189,7 +159,7 @@ export default function Stages() {
         <div className="opd-card" style={{ maxWidth: 540, margin: "0 auto 34px", padding: "24px 26px", textAlign: "center", border: "3px solid var(--opd-line)" }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
             <span style={{ width: 66, height: 66, borderRadius: 18, background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(47,134,214,.4)" }}>
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z" /><path d="M7 9v5c0 1.5 2.2 3 5 3s5-1.5 5-3V9" /></svg>
+              <GameIcon name="hud/grad-cap" size={34} />
             </span>
           </div>
           <h2 style={{ fontSize: 23, color: "var(--opd-purple)", marginBottom: 6 }}>Start with the Tutorial</h2>
@@ -233,7 +203,7 @@ export default function Stages() {
                   /* completed → best record chip (same look as the result screen): #rank · pts */
                   <div style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "6px 14px", borderRadius: 20, background: "#fff", border: "1px solid var(--opd-line)", boxShadow: "0 4px 10px rgba(31,95,168,.12)" }}>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-purple)", fontSize: 14 }}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
+                      <GameIcon name="hud/trophy" size={14} />
                       #{ranks[c.id] ?? "—"}
                     </span>
                     <span style={{ width: 1, height: 14, background: "var(--opd-line)" }} />
@@ -264,7 +234,7 @@ export default function Stages() {
                 {unlocked && (
                   <Link href={`/leaderboard?case=${c.id}`} title="Case leaderboard"
                     style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none", fontSize: 13, color: "var(--opd-purple)", background: "#fff", border: "2px solid var(--opd-line)", borderRadius: 20, padding: "5px 12px", boxShadow: "0 3px 8px rgba(31,95,168,.12)" }}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
+                    <GameIcon name="hud/trophy" size={15} />
                     Ranking
                   </Link>
                 )}

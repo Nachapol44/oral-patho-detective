@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import GameIcon from "@/components/GameIcon";
 
 // Countdown shared across the dental room & sub-rooms via a sessionStorage deadline.
 // ≤ 3:00 → amber, ≤ 1:30 → red (+pulse +warning box). At 0 → force the diagnosis.
@@ -43,7 +44,7 @@ export default function GameTimer({ id, active = true, minutes = 6, onTimeUp }) 
     <div style={{ position: "relative", display: "inline-flex" }}>
       {showWarn && (
         <div style={{ position: "absolute", bottom: "calc(100% + 12px)", left: "50%", whiteSpace: "nowrap", background: "#fff", border: `2px solid ${color}`, color, fontSize: 13, padding: "6px 14px", borderRadius: 16, boxShadow: "0 6px 16px rgba(0,0,0,.16)", animation: "bubble-bob 1.1s ease-in-out infinite" }}>
-          ⏳ {warnText}
+          <GameIcon name="hud/hourglass" size={15} style={{ verticalAlign: "-2px", marginRight: 4 }} />{warnText}
           <span style={{ position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)", width: 0, height: 0, borderLeft: "7px solid transparent", borderRight: "7px solid transparent", borderTop: `8px solid ${color}` }} />
         </div>
       )}
