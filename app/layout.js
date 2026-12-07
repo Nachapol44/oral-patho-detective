@@ -15,12 +15,10 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }) {
-  // main background = image/background/main.png from Supabase storage (public bucket)
-  // set as a CSS custom property on <html> (inherits everywhere; no <head> text node → no hydration mismatch)
-  const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const mainBg = sbUrl ? `${sbUrl}/storage/v1/object/public/image/background/main.png` : null;
+  // main background = public/bg/main.webp (main-tall.webp on portrait screens), set as --opd-bg in globals.css.
+  // The old Supabase image/background/main.png is left untouched (backup: opd-asset-backup/2026-12-08).
   return (
-    <html lang="en" style={mainBg ? { "--opd-bg": `url("${mainBg}")` } : undefined}>
+    <html lang="en">
       <body className="opd opd-app m-0 p-0 overflow-x-hidden">
         <AuthProvider>{children}</AuthProvider>
       </body>

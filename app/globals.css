@@ -1035,3 +1035,25 @@ a:focus-visible .opd-stage { outline: 3px solid var(--opd-accent); outline-offse
   border: 3px dashed var(--opd-disabled); background: var(--opd-surface-2); color: var(--opd-muted);
   box-shadow: none; transform: none;
 }
+
+/* ===== generated brand art (ChatGPT, 2026-12-08; raws in public/brand/raw) ===== */
+/* main background: props at the edges, calm centre for the menu */
+:root { --opd-bg: url("/bg/main.webp"); }
+@media (max-aspect-ratio: 4/5) { :root { --opd-bg: url("/bg/main-tall.webp"); } }
+
+/* stage button = case-folder art; the number sits in the folder's white label.
+   Locked keeps the flat dashed circle, so a closed stage never looks pressable. */
+.opd-stage:not(.locked) {
+  position: relative; border: none; border-radius: 0; background: url("/brand/stage-folder.webp") center / contain no-repeat;
+  box-shadow: none; filter: drop-shadow(0 6px 0 var(--opd-outline));
+  width: 124px; height: 112px; padding-top: 25px; transition: transform 0.14s ease, filter 0.14s ease;
+  color: var(--opd-outline); -webkit-text-stroke: 0; font-size: 40px;
+}
+.opd-stage:not(.locked):hover { background: url("/brand/stage-folder.webp") center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 9px 0 var(--opd-outline)); }
+.opd-stage:not(.locked):active { filter: drop-shadow(0 2px 0 var(--opd-outline)); }
+/* current stage: accent number + a blue glow around the folder shape */
+.opd-stage.current, .opd-stage.current:hover { color: var(--opd-accent-text); box-shadow: none; animation: none; }
+.opd-stage.current { filter: drop-shadow(0 6px 0 var(--opd-outline)) drop-shadow(0 0 12px rgba(var(--opd-shadow), 0.55)); }
+.opd-stage.current:hover { filter: drop-shadow(0 9px 0 var(--opd-outline)) drop-shadow(0 0 14px rgba(var(--opd-shadow), 0.6)); }
+.opd-stage.current:active { filter: drop-shadow(0 2px 0 var(--opd-outline)) drop-shadow(0 0 12px rgba(var(--opd-shadow), 0.55)); }
+a:focus-visible .opd-stage:not(.locked) { outline: 3px solid var(--opd-accent); outline-offset: 6px; border-radius: 16px; }

@@ -1,15 +1,15 @@
-# Brand art — generated in ChatGPT (chat "Create Dental Icons Sprite Sheet")
+# Brand art — generated in ChatGPT (logo: chat "Create Dental Icons Sprite Sheet"; the rest: chat "Create game background")
 
-Backups of everything replaced: `C:/Users/LENOVO/opd-asset-backup/2026-12-08/`
+Backups of everything replaced: `C:/Users/LENOVO/opd-asset-backup/2026-12-08/` (full-size generated PNGs in `generated/`)
 (Supabase backgrounds as they were, old `public/bg`, and the old home/stages/globals code).
 
 | Asset | Status | Raw | In game |
 |---|---|---|---|
 | Title logo | done 2026-12-08 | `public/brand/raw/logo.png` | `public/brand/logo.webp` via `components/BrandLogo.jsx` (old CSS logo is the fallback) |
-| Main background 16:9 | to do (image quota) | — | replaces Supabase `background/main.png` |
-| Main background 9:16 (phones) | to do | — | new |
-| Histology room 16:9 | to do | — | replaces Supabase `background/{0,1}_histo_room.png` |
-| Stage button art (case folder) | to do | — | `.opd-stage` (number stays in code) |
+| Main background 16:9 | done 2026-12-08 | backup `generated/opd-main-bg.png` | `public/bg/main.webp` as `--opd-bg` in globals.css (Supabase `background/main.png` no longer read, left untouched) |
+| Main background 9:16 (phones) | done 2026-12-08 | backup `generated/opd-main-bg-tall.png` | `public/bg/main-tall.webp` when the screen is taller than 4:5 |
+| Histology room 16:9 | done 2026-12-08, NOT live yet | backup `generated/opd-histo-room.png` | `public/bg/room-histo.png` is only the last fallback; to show it, upload the PNG in Admin as case 0 (and case 1) "Microscope lab background" |
+| Stage button art (case folder) | done 2026-12-08 | backup `generated/opd-stage-folder.png` | `public/brand/stage-folder.webp` on `.opd-stage:not(.locked)` (number in code; locked stays a flat dashed circle) |
 
 Cut a logo-style image (white background → transparent): `node scripts/cut-logo.mjs <in> <out>`.
 
