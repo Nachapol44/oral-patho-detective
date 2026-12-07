@@ -11,6 +11,7 @@ import Modal, { modalBtn } from "@/components/ui/Modal";
 import Avatar from "@/components/ui/Avatar";
 import GameIcon from "@/components/GameIcon";
 import { GearIcon } from "@/components/OutlineIcons";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function Home() {
   const { user, loading, signOut } = useAuth();
@@ -113,6 +114,7 @@ export default function Home() {
 
       <div className="home-stack" style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
         <div className="opd-logo" style={{ marginBottom: "5vh" }}>
+          <BrandLogo fallback={<>
           <div className="l1">
             <span className="dec">
               O
@@ -151,6 +153,7 @@ export default function Home() {
               </svg>
             </span>
           </div>
+          </>} />
           <div><span className="sub">CLINICAL CASE FILES</span></div>
         </div>
 

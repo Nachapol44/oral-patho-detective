@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { clearRun } from "@/lib/run";
 import { useAuth } from "@/context/AuthContext";
 import GameIcon from "@/components/GameIcon";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function Interphase() {
   const { user, loading } = useAuth();
@@ -77,8 +78,10 @@ export default function Interphase() {
       <div className="teeth-bg" />
 
       <div className="opd-logo" style={{ textAlign: "center" }}>
-        <div className="l1">ORAL PATHO</div>
-        <div className="l2">DETECTIVE</div>
+        <BrandLogo width="min(520px, 84vw, 60vh)" fallback={<>
+          <div className="l1">ORAL PATHO</div>
+          <div className="l2">DETECTIVE</div>
+        </>} />
         <div><span className="sub">CASE {id}</span></div>
       </div>
 

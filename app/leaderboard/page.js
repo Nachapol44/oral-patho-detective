@@ -107,7 +107,7 @@ function LeaderboardInner() {
         </button>
       </div>
 
-      <h1 style={{ textAlign: "center", fontSize: 40, color: "var(--opd-purple)", margin: "6px 0 4px", textShadow: "0 3px 0 var(--opd-line)" }}>LEADERBOARD</h1>
+      <h1 className="opd-title" style={{ margin: "6px 0 4px" }}>LEADERBOARD</h1>
       {caseId && <div style={{ textAlign: "center", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 16, color: "var(--opd-muted)", marginBottom: 22 }}>{caseName}</div>}
       {!caseId && <div style={{ height: 22 }} />}
 

@@ -142,15 +142,7 @@ export default function Stages() {
       </div>
 
       {/* title */}
-      <h1
-        style={{
-          textAlign: "center",
-          fontSize: 40,
-          color: "var(--opd-purple)",
-          margin: "6px 0 36px",
-          textShadow: "0 3px 0 var(--opd-line)",
-        }}
-      >
+      <h1 className="opd-title" style={{ margin: "6px 0 36px" }}>
         SELECT CASE
       </h1>
 
