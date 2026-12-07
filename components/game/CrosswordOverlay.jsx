@@ -40,11 +40,11 @@ export default function CrosswordOverlay({ open, onClose, onContinue, id, data, 
     <div style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(8,28,52,.62)", backdropFilter: "blur(3px)", overflowY: "auto", display: "flex", padding: "24px 12px", animation: "opd-fade .25s ease both" }}>
       <div className="opd-card" style={{ position: "relative", maxWidth: 900, width: "100%", margin: "auto", padding: "22px 20px 26px", background: "linear-gradient(180deg,#ffffff 0%,#f4f9ff 100%)", animation: "pop-in-lg .4s cubic-bezier(.34,1.56,.64,1) both" }}>
         {!gated && (
-          <button onClick={firstStep ? onContinue : onClose} title="Close" aria-label="Close" style={{ position: "absolute", top: 12, right: 14, width: 34, height: 34, borderRadius: 10, border: "var(--opd-border)", background: "#fff", color: "var(--opd-purple)", fontSize: 20, lineHeight: 1, cursor: "pointer", zIndex: 2 }}>×</button>
+          <button onClick={firstStep ? onContinue : onClose} title="Close" aria-label="Close" className="opd-close" style={{ position: "absolute", top: 12, right: 14, zIndex: 2 }}>×</button>
         )}
 
         <div style={{ textAlign: "center", marginBottom: 6 }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#fff", fontSize: 20, letterSpacing: 1.5, background: "var(--opd-accent-bar)", padding: "10px 24px", borderRadius: "var(--opd-radius)", boxShadow: "var(--opd-shadow-1)", border: "var(--opd-border)" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#fff", fontSize: 20, letterSpacing: 1.5, background: "var(--opd-accent-bar)", padding: "10px 24px", borderRadius: "var(--opd-radius)", boxShadow: "none", border: "none" }}>
             <GameIcon name="exam/crossword-grid" size="md" />
             DECODE THE SLIDE
           </span>

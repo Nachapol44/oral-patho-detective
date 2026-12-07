@@ -48,7 +48,7 @@ export default function GameTimer({ id, active = true, minutes = 6, onTimeUp }) 
           <span style={{ position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)", width: 0, height: 0, borderLeft: "7px solid transparent", borderRight: "7px solid transparent", borderTop: `8px solid ${color}` }} />
         </div>
       )}
-      <div className="hud-score" style={{ gap: 9, borderColor: warn ? color : "var(--opd-outline)", animation: danger ? "opd-pulse 1s ease-in-out infinite" : "none" }}>
+      <div className="hud-score" style={{ gap: 9, borderColor: warn ? color : "var(--opd-line)", borderWidth: warn ? 2 : undefined, animation: danger ? "opd-pulse 1s ease-in-out infinite" : "none" }}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="13" r="8" />
           <path d="M12 9v4l2.5 2M9 2h6" />

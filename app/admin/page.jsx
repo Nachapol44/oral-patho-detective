@@ -71,7 +71,7 @@ export default function AdminCases() {
       {err && <div style={{ background: "#fdeef2", border: "1px solid #f6c9d6", color: "#b91c4b", borderRadius: 12, padding: "10px 14px", marginBottom: 14, fontSize: 14 }}>⚠ {err}</div>}
 
       {/* tutorial / teaching case (id 0) — configurable like any case */}
-      <Link href="/admin/cases/0" className="opd-card" style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 18px", marginBottom: 18, textDecoration: "none", background: "linear-gradient(180deg,#fff,#f3f9ff)", border: "2px dashed var(--opd-purple-l)" }}>
+      <Link href="/admin/cases/0" className="opd-card opd-press" style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 18px", marginBottom: 18, textDecoration: "none", background: "linear-gradient(180deg,#fff,#f3f9ff)", border: "2px dashed var(--opd-purple-l)" }}>
         <span style={{ width: 46, height: 46, flex: "none", borderRadius: 12, background: "linear-gradient(180deg,var(--opd-amber),var(--opd-amber-d))", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 5px 12px rgba(245,144,20,.35)" }}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z" /><path d="M7 9v5c0 1.5 2.2 3 5 3s5-1.5 5-3V9" /></svg>
         </span>

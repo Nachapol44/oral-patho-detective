@@ -68,8 +68,8 @@ export default function Quiz({ questions, onDone, onProgress, onCorrect, inline 
               const hint = highlight && !confirmed && i === q.answer && picked == null;
               if (hint) st = { ...st, borderColor: "var(--opd-success)", borderStyle: "dashed", background: "#f0fcf6", animation: "tut-pulse 1.2s ease-out infinite" };
               return (
-                <button key={i} onClick={() => pick(i)} disabled={confirmed}
-                  style={{ position: "relative", textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: compact ? 14 : 15, padding: compact ? "9px 12px" : "12px 14px", borderRadius: compact ? 10 : 12, border: "var(--opd-border)", background: "#fff", color: "var(--opd-ink)", cursor: confirmed ? "default" : "pointer", transition: "background .15s, border-color .15s, color .15s, transform .1s", animation: `quiz-choice-in .28s ease both`, animationDelay: `${0.04 * i}s`, ...st }}>
+                <button key={i} onClick={() => pick(i)} disabled={confirmed} className="quiz-choice"
+                  style={{ boxShadow: confirmed ? "none" : "0 3px 0 var(--opd-outline)", position: "relative", textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: compact ? 14 : 15, padding: compact ? "9px 12px" : "12px 14px", borderRadius: compact ? 10 : 12, border: "var(--opd-border)", background: "#fff", color: "var(--opd-ink)", cursor: confirmed ? "default" : "pointer", transition: "background .15s, border-color .15s, color .15s, transform .1s", animation: `quiz-choice-in .28s ease both`, animationDelay: `${0.04 * i}s`, ...st }}>
                   {c}{confirmed && i === q.answer ? "  ✓" : confirmed && i === picked ? "  ✗" : ""}
                   {hint && <span style={{ position: "absolute", top: "50%", right: 10, transform: "translateY(-50%)", fontSize: 11, letterSpacing: 0.5, color: "#fff", background: "var(--opd-success)", padding: "2px 8px", borderRadius: "var(--opd-radius)" }}>answer</span>}
                 </button>

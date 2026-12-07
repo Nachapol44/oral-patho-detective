@@ -215,7 +215,7 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
       </div>
 
       {/* words-solved progress */}
-      <div style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: "var(--opd-purple-d)", background: "#eaf6ff", border: "var(--opd-border)", padding: "5px 14px", borderRadius: "var(--opd-radius)" }}>
+      <div style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: "var(--opd-purple-d)", background: "var(--opd-chip-bg)", border: "var(--opd-chip-border)", padding: "5px 14px", borderRadius: 999 }}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--opd-success)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
         WORDS {solved.size}/{entries.length}
       </div>

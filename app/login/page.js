@@ -55,7 +55,7 @@ export default function LoginPage() {
       <div className="opd-card" style={{ width: "100%", maxWidth: 380, padding: 32 }}>
         <div style={{ textAlign: "center", marginBottom: 22 }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}>
-            <span style={{ width: 72, height: 72, borderRadius: "50%", background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--opd-shadow-1)" }}>
+            <span style={{ width: 72, height: 72, borderRadius: "50%", background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
               <GameIcon name="hud/magnifier" size="xl" />
             </span>
           </div>

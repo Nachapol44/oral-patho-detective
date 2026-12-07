@@ -10,13 +10,13 @@ export default function Avatar({ src, size = 64, ring = true }) {
         overflow: "hidden", background: "linear-gradient(180deg,#dcefff,#bfe0f6)",
         display: "inline-flex", alignItems: "center", justifyContent: "center",
         border: ring ? `${Math.max(2, size / 22)}px solid #fff` : "none",
-        boxShadow: "var(--opd-shadow-1)",
+        boxShadow: "0 0 0 2px var(--opd-outline)",
       }}
     >
       {/* person fallback (shows when there's no image or it fails to load) */}
       <GameIcon name="exam/patient-avatar" size={Math.round(size * 0.9)} />
       {src && (
-        <img src={src} alt="avatar" onError={(e) => { e.currentTarget.style.display = "none"; }}
+        <img src={src} alt="รูปโปรไฟล์" onError={(e) => { e.currentTarget.style.display = "none"; }}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
       )}
     </span>

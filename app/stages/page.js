@@ -136,7 +136,7 @@ export default function Stages() {
 
       {/* top bar — Home */}
       <div style={{ padding: "22px 28px" }}>
-        <Link href="/" title="Home" className="opd-card" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", textDecoration: "none" }}>
+        <Link href="/" title="Home" aria-label="Home" className="opd-press" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", textDecoration: "none" }}>
           <GameIcon alt="กลับหน้าหลัก" name="hud/home" size="md" />
         </Link>
       </div>
@@ -148,7 +148,7 @@ export default function Stages() {
           fontSize: 40,
           color: "var(--opd-purple)",
           margin: "6px 0 36px",
-          textShadow: "0 3px 0 #e6d2f2",
+          textShadow: "0 3px 0 var(--opd-line)",
         }}
       >
         SELECT CASE
@@ -158,7 +158,7 @@ export default function Stages() {
       {!tutorialDone && (
         <div className="opd-card" style={{ maxWidth: 540, margin: "0 auto 34px", padding: "24px 26px", textAlign: "center", border: "var(--opd-border)" }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
-            <span style={{ width: 66, height: 66, borderRadius: "var(--opd-radius)", background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--opd-shadow-1)" }}>
+            <span style={{ width: 66, height: 66, borderRadius: "var(--opd-radius)", background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <GameIcon name="hud/grad-cap" size="xl" />
             </span>
           </div>
@@ -201,9 +201,9 @@ export default function Stages() {
                 <Stars n={unlocked ? starsFromScore(scores[c.id]) : 0} />
                 {played.has(c.id) ? (
                   /* completed → best record chip (same look as the result screen): #rank · pts */
-                  <div style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "6px 14px", whiteSpace: "nowrap", borderRadius: "var(--opd-radius)", background: "#fff", border: "var(--opd-border)", boxShadow: "var(--opd-shadow-1)" }}>
+                  <div className="opd-chip" style={{ gap: 9, padding: "4px 14px 4px 10px", background: "var(--opd-readout-bg)" }}>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-accent-text)", fontSize: 14 }}>
-                      <GameIcon name="hud/trophy" size="md" />
+                      <GameIcon name="hud/trophy" size="sm" />
                       #{ranks[c.id] ?? "—"}
                     </span>
                     <span style={{ width: 1, height: 14, background: "var(--opd-line)" }} />
@@ -217,7 +217,7 @@ export default function Stages() {
                   </div>
                 ) : !unlocked ? (
                   /* locked → keep the word, as before */
-                  <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "#b9a6c7" }}>Locked</div>
+                  <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)" }}>Locked</div>
                 ) : (
                   <div style={{ height: 30 }} />
                 )}
@@ -233,9 +233,9 @@ export default function Stages() {
                 )}
                 {unlocked && (
                   <Link href={`/leaderboard?case=${c.id}`} title="Case leaderboard"
-                    style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none", fontSize: 13, color: "var(--opd-accent-text)", background: "#fff", border: "var(--opd-border)", borderRadius: "var(--opd-radius)", padding: "5px 12px", boxShadow: "var(--opd-shadow-1)" }}>
+                    className="opd-press" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: 14, color: "var(--opd-accent-text)", padding: "5px 14px 5px 10px" }}>
                     <GameIcon name="hud/trophy" size="md" />
-                    Ranking
+                    Ranking<span className="chev" aria-hidden>▸</span>
                   </Link>
                 )}
               </div>

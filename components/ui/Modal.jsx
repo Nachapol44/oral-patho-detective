@@ -51,7 +51,7 @@ export default function Modal({
           background: "#fff",
           border: "var(--opd-border)",
           borderRadius: "var(--opd-radius)",
-          boxShadow: "var(--opd-shadow-1)",
+          boxShadow: "var(--opd-shadow-panel)",
           padding: 28,
           position: "relative",
           animation: "opd-pop .22s ease-out both",
@@ -61,20 +61,8 @@ export default function Modal({
           <button
             onClick={onClose}
             aria-label="Close"
-            style={{
-              position: "absolute",
-              top: 14,
-              right: 14,
-              width: 30,
-              height: 30,
-              borderRadius: 8,
-              border: "none",
-              background: "transparent",
-              color: "#b9a6c7",
-              cursor: "pointer",
-              fontSize: 20,
-              lineHeight: 1,
-            }}
+            className="opd-close"
+            style={{ position: "absolute", top: 12, right: 12 }}
           >
             ×
           </button>
@@ -115,7 +103,7 @@ export default function Modal({
         </div>
 
         {footer && (
-          <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 24 }}>
+          <div className="opd-modal-foot" style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 24 }}>
             {footer}
           </div>
         )}
@@ -130,19 +118,20 @@ export const modalBtn = {
     fontFamily: "inherit",
     fontSize: 16,
     padding: "11px 22px",
-    borderRadius: 11,
+    borderRadius: 12,
     border: "var(--opd-border)",
     background: "#fff",
     color: "var(--opd-ink)",
     cursor: "pointer",
+    boxShadow: "var(--opd-shadow-1)",
   },
   primary: {
     fontFamily: "inherit",
     fontSize: 16,
     padding: "11px 24px",
-    borderRadius: 11,
-    border: "none",
-    background: "var(--opd-purple)",
+    borderRadius: 12,
+    border: "var(--opd-border)",
+    background: "var(--opd-accent-bar)",
     color: "#fff",
     cursor: "pointer",
     boxShadow: "var(--opd-shadow-1)",

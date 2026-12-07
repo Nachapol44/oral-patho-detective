@@ -24,6 +24,8 @@ export default function LogoutButton() {
       <button
         onClick={() => setOpen(true)}
         title="Log out"
+        aria-label="Log out"
+        className="opd-press"
         style={{
           position: "fixed",
           left: 20,
@@ -31,14 +33,10 @@ export default function LogoutButton() {
           width: 54,
           height: 54,
           borderRadius: "var(--opd-radius)",
-          background: "#fff",
-          border: "var(--opd-border)",
           color: "var(--opd-purple)",
-          cursor: "pointer",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          boxShadow: "var(--opd-shadow-1)",
           zIndex: 10,
         }}
       >
@@ -50,7 +48,7 @@ export default function LogoutButton() {
         onClose={() => !busy && setOpen(false)}
         size="sm"
         title="Log Out?"
-        icon={<span style={{ width: 64, height: 64, borderRadius: "50%", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--opd-shadow-1)" }}><GameIcon name="hud/logout" size="xl" /></span>}
+        icon={<span style={{ width: 64, height: 64, borderRadius: "50%", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><GameIcon name="hud/logout" size="xl" /></span>}
         footer={
           <>
             <button style={modalBtn.ghost} onClick={() => setOpen(false)} disabled={busy}>

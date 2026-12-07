@@ -102,13 +102,13 @@ function LeaderboardInner() {
 
       {/* top bar: Back (left) */}
       <div style={{ padding: "22px 28px" }}>
-        <button onClick={() => router.back()} title="Back" className="opd-card" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", cursor: "pointer", background: "#fff" }}>
+        <button onClick={() => router.back()} title="Back" aria-label="Back" className="opd-press" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", cursor: "pointer", background: "#fff" }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </button>
       </div>
 
-      <h1 style={{ textAlign: "center", fontSize: 40, color: "var(--opd-purple)", margin: "6px 0 4px", textShadow: "0 3px 0 #e6d2f2" }}>LEADERBOARD</h1>
-      {caseId && <div style={{ textAlign: "center", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 16, color: "#6d6577", marginBottom: 22 }}>{caseName}</div>}
+      <h1 style={{ textAlign: "center", fontSize: 40, color: "var(--opd-purple)", margin: "6px 0 4px", textShadow: "0 3px 0 var(--opd-line)" }}>LEADERBOARD</h1>
+      {caseId && <div style={{ textAlign: "center", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 16, color: "var(--opd-muted)", marginBottom: 22 }}>{caseName}</div>}
       {!caseId && <div style={{ height: 22 }} />}
 
       <div style={{ maxWidth: 620, margin: "0 auto", padding: "0 20px" }}>
@@ -167,12 +167,12 @@ function LeaderboardInner() {
           {rows.length > visible && (
             <button
               onClick={() => setVisible((v) => v + PAGE)}
-              style={{ background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple)", fontFamily: "inherit", fontSize: 15, padding: "11px 26px", borderRadius: 12, cursor: "pointer", boxShadow: "0 5px 14px rgba(31,95,168,.1)" }}
+              className="opd-press" style={{ color: "var(--opd-accent-text)", fontFamily: "inherit", fontSize: 15, padding: "11px 26px" }}
             >
               Show more ({rows.length - visible})
             </button>
           )}
-          <button onClick={load} title="Refresh" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple)", fontFamily: "inherit", fontSize: 15, padding: "11px 24px", borderRadius: 12, cursor: "pointer", boxShadow: "0 5px 14px rgba(31,95,168,.12)" }}>
+          <button onClick={load} title="Refresh" className="opd-press" style={{ display: "inline-flex", alignItems: "center", gap: 9, color: "var(--opd-accent-text)", fontFamily: "inherit", fontSize: 15, padding: "11px 24px" }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ animation: refreshing ? "opd-spin 0.8s linear infinite" : "none" }}>
               <path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" />
             </svg>

@@ -25,15 +25,16 @@ export default function PatientRecord({ id, data, history = [], onNext, onClose,
   return (
     <div
       onClick={(e) => e.stopPropagation()}
+      className="pr-board"
       style={{
         position: "relative", display: "flex", width: "min(95vw, 760px)", height: "min(440px, 86vh)",
         background: "linear-gradient(160deg,#d9eefc,#b6ddf6)", border: "var(--opd-border)", borderRadius: "var(--opd-radius)",
-        boxShadow: "var(--opd-shadow-1)", overflow: "hidden", ...cardStyle,
+        boxShadow: "var(--opd-shadow-panel)", overflow: "hidden", ...cardStyle,
       }}
     >
       {/* LEFT — evidence photo taped to the board (detective style, slightly tilted) */}
-      <div style={{ flex: "0 0 40%", minWidth: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-        <div style={{ position: "relative", width: "88%", maxWidth: 240, transform: "rotate(-3deg)", background: "#fff", border: "var(--opd-border)", padding: "11px 11px 28px", borderRadius: 6, boxShadow: "var(--opd-shadow-1)" }}>
+      <div className="pr-photo" style={{ flex: "0 0 40%", minWidth: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+        <div style={{ position: "relative", width: "88%", maxWidth: 240, transform: "rotate(-3deg)", background: "#fff", border: "var(--opd-border)", padding: "11px 11px 28px", borderRadius: 6, boxShadow: "var(--opd-shadow-panel)" }}>
           {/* washi tape */}
           <div style={{ position: "absolute", top: -11, left: "50%", transform: "translateX(-50%) rotate(-5deg)", width: 86, height: 24, background: "rgba(150,200,235,.55)", border: "1px solid rgba(255,255,255,.6)", boxShadow: "none" }} />
           <div style={{ position: "relative", aspectRatio: "4 / 5", borderRadius: 3, overflow: "hidden", background: "linear-gradient(180deg,#cfe6f7,#a9d0ee)" }}>
@@ -44,19 +45,19 @@ export default function PatientRecord({ id, data, history = [], onNext, onClose,
       </div>
 
       {/* RIGHT — info + history */}
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", padding: "18px 46px 18px 22px", overflowY: "auto" }}>
+      <div className="pr-info" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", padding: "18px 46px 18px 22px", overflowY: "auto" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-purple-d)", letterSpacing: 0.5 }}>
             <GameIcon name="hud/patient-file" size="sm" />
             PATIENT RECORD
           </span>
-          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-accent-text)", background: "#fff", border: "var(--opd-border)", borderRadius: "var(--opd-radius)", padding: "2px 10px" }}>CASE #{id}</span>
+          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-accent-text)", background: "var(--opd-readout-bg)", border: "var(--opd-chip-border)", borderRadius: 999, padding: "2px 10px" }}>CASE #{id}</span>
         </div>
 
         <div style={{ fontSize: 22, color: "var(--opd-ink)", lineHeight: 1.2, marginBottom: 9, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{data.patient_name || "Unknown Patient"}</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 16 }}>
-          {age != null && age !== "" && <span style={{ fontSize: 13, color: "var(--opd-purple-d)", background: "#fff", border: "var(--opd-border)", borderRadius: "var(--opd-radius)", padding: "4px 12px", boxShadow: "var(--opd-shadow-1)" }}>Age {age}</span>}
-          {gender != null && gender !== "" && <span style={{ fontSize: 13, color: "var(--opd-purple-d)", background: "#fff", border: "var(--opd-border)", borderRadius: "var(--opd-radius)", padding: "4px 12px", boxShadow: "var(--opd-shadow-1)" }}>{gender}</span>}
+          {age != null && age !== "" && <span className="opd-chip" style={{ fontSize: 13, color: "var(--opd-purple-d)", background: "var(--opd-readout-bg)", padding: "3px 12px" }}>Age {age}</span>}
+          {gender != null && gender !== "" && <span className="opd-chip" style={{ fontSize: 13, color: "var(--opd-purple-d)", background: "var(--opd-readout-bg)", padding: "3px 12px" }}>{gender}</span>}
         </div>
 
         <div style={{ marginBottom: 14 }}>
@@ -77,14 +78,14 @@ export default function PatientRecord({ id, data, history = [], onNext, onClose,
       {/* right-edge ▸ tab — blends into the board, go to the clinical exam */}
       {onNext && (
         <button onClick={onNext} title="Begin examination" aria-label="Begin examination" className={highlight ? "tut-glow" : undefined}
-          style={{ position: "absolute", right: 0, top: "50%", transform: "translateY(-50%)", width: 42, height: 66, border: "none", borderRadius: "16px 0 0 16px", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", border: "var(--opd-border)", boxShadow: "var(--opd-shadow-1)" }}>
+          style={{ position: "absolute", right: 0, top: "50%", transform: "translateY(-50%)", width: 44, height: 66, borderRadius: "16px 0 0 16px", borderRight: "none", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", border: "var(--opd-border)", boxShadow: "var(--opd-shadow-1)" }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
         </button>
       )}
 
       {/* corner × — Patient File review */}
       {onClose && (
-        <button onClick={onClose} aria-label="Close" style={{ position: "absolute", top: 12, right: 14, width: 30, height: 30, borderRadius: 9, border: "none", background: "rgba(255,255,255,.7)", color: "var(--opd-purple)", fontSize: 19, lineHeight: 1, cursor: "pointer", boxShadow: "var(--opd-shadow-1)" }}>×</button>
+        <button onClick={onClose} aria-label="Close" className="opd-close" style={{ position: "absolute", top: 10, right: 12 }}>×</button>
       )}
     </div>
   );

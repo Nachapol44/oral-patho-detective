@@ -111,6 +111,56 @@ body {
   --opd-shadow-1: 0 4px 0 var(--opd-outline);          /* flat cartoon drop, like the icons */
   --opd-shadow-1-hover: 0 6px 0 var(--opd-outline);
   --opd-shadow-1-active: 0 1px 0 var(--opd-outline);
+
+  /* ---- affordance system: 3 tiers, so pressable and static never look alike ----
+     1. button  = outline + HARD drop shadow + lift on hover + press on active (+ chevron where useful)
+     2. panel   = outline + SOFT blurred shadow, never a hard drop (cards, modals, dock, evidence)
+     3. chip    = flat: tinted surface, thin muted border, no outline, no shadow (scores, stats, counts, tags) */
+  --opd-shadow-panel: 0 6px 18px rgba(16, 26, 38, 0.14);
+  --opd-chip-bg: var(--opd-surface-2);
+  --opd-chip-border: 1.5px solid var(--opd-line);
+  --opd-readout-bg: rgba(255, 255, 255, 0.94);          /* chips that sit on busy scene art */
+  --opd-readout-shadow: 0 2px 8px rgba(16, 26, 38, 0.12);
+}
+
+/* tier 2 — panel */
+.opd-panel { background: var(--opd-surface); border: var(--opd-border); border-radius: var(--opd-radius); box-shadow: var(--opd-shadow-panel); }
+
+/* tier 3 — static info chip (never clickable) */
+.opd-chip {
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  padding: 5px 12px; border-radius: 999px; font-size: 14px; line-height: 1.2;
+  background: var(--opd-chip-bg); border: var(--opd-chip-border); box-shadow: none; cursor: default;
+}
+
+/* tier 1 — generic pressable surface for one-off buttons (icon buttons, links styled as buttons) */
+.opd-press {
+  background: var(--opd-surface); border: var(--opd-border); border-radius: var(--opd-radius);
+  box-shadow: var(--opd-shadow-1); cursor: pointer; text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+.opd-press:hover { transform: translateY(-2px); box-shadow: var(--opd-shadow-1-hover); background: #f7fbff; }
+.opd-press:active { transform: translateY(3px); box-shadow: var(--opd-shadow-1-active); }
+.opd-press .chev { color: var(--opd-accent-text); font-size: 0.9em; margin-left: 2px; }
+
+/* close (×) buttons: 44px hit area on every screen */
+.opd-close {
+  width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; border: var(--opd-border); background: var(--opd-surface); color: var(--opd-ink);
+  box-shadow: 0 3px 0 var(--opd-outline); cursor: pointer; font-size: 22px; line-height: 1;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.opd-close:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--opd-outline); }
+.opd-close:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--opd-outline); }
+
+/* keyboard focus — one visible ring for every control */
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(input[type="file"]:focus-visible) {
+  outline: 3px solid var(--opd-accent); outline-offset: 3px;
+}
+
+/* disabled buttons drop to flat: no shadow, no lift, muted */
+.opd-btn:disabled, .opd-btn[aria-disabled="true"], .opd-press:disabled {
+  box-shadow: none !important; transform: none !important; filter: saturate(0.35); opacity: 0.6; cursor: not-allowed;
 }
 
 .opd {
@@ -242,16 +292,16 @@ body {
   z-index: 30;
   width: 50px;
   height: 78px;
-  border: 3px solid var(--opd-line);
+  border: var(--opd-border);
   border-left: none;
   border-radius: 0 18px 18px 0;
   background: #fff;
-  color: var(--opd-purple);
+  color: var(--opd-accent-text);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 6px 0 16px rgba(31, 95, 168, 0.18);
+  box-shadow: 0 4px 0 var(--opd-outline);
   transition: transform 0.15s ease, background 0.15s ease;
 }
 .hud-back-mid:hover { transform: translateY(-50%) translateX(2px); background: #f0f8ff; }
@@ -318,14 +368,14 @@ body {
 .lab-split .specimen-cap {
   display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.95);
   color: var(--opd-accent-text); font-size: 13px; letter-spacing: 1px; padding: 5px 16px 5px 10px; border-radius: 999px;
-  border: var(--opd-border); box-shadow: var(--opd-shadow-1);
+  border: var(--opd-chip-border); box-shadow: var(--opd-readout-shadow);
 }
 .lab-split .quizcol { width: min(92vw, 440px); flex: 0 1 440px; }
 /* the assembled x-ray film, shown beside its quiz */
 .xray-film {
   width: min(70vw, 320px); aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden;
   background: #0c1c34; border: 6px solid #fff; outline: var(--opd-border); border-radius: var(--opd-radius);
-  box-shadow: 0 6px 0 var(--opd-outline), inset 0 0 30px rgba(95, 176, 238, 0.25);
+  box-shadow: var(--opd-shadow-panel), inset 0 0 30px rgba(95, 176, 238, 0.25);
 }
 .xray-film img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -447,7 +497,7 @@ body {
 /* small card surface (stage cards, profile, etc.) */
 .opd-card {
   background: var(--opd-surface); border: var(--opd-border) !important; border-radius: var(--opd-radius);
-  box-shadow: var(--opd-shadow-1);
+  box-shadow: var(--opd-shadow-panel);
 }
 
 /* rank chip */
@@ -609,9 +659,12 @@ body {
   display: flex; flex-direction: column; align-items: center; gap: 12px;
   padding: 13px 11px; border-radius: var(--opd-radius);
   background: rgba(255, 255, 255, 0.94); border: var(--opd-border);
-  box-shadow: var(--opd-shadow-1);
+  box-shadow: var(--opd-shadow-panel);
   backdrop-filter: blur(6px);
 }
+.hud-dock .hud-btn { width: 46px; height: 46px; border-radius: 12px; }
+.hud-dock .hud-btn:hover { transform: none; background: var(--opd-surface-2); box-shadow: inset 0 0 0 2px var(--opd-line); }
+.hud-dock .hud-btn:active { transform: translateY(1px); background: var(--opd-line); }
 .hud-dock .hud-btn .ic { width: 34px; height: 34px; filter: none; }
 .hud-dock .hud-divider { width: 60%; height: 2px; border-radius: 2px; background: var(--opd-line); }
 
@@ -675,13 +728,13 @@ body {
 .match-chip {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 9px 15px; border-radius: 12px; cursor: grab;
-  background: linear-gradient(180deg, #ffffff, #eef6fb);
-  border: 2px solid var(--opd-line); color: var(--opd-ink);
+  background: var(--opd-surface);
+  border: var(--opd-border); color: var(--opd-ink); min-height: 44px;
   font-size: 15px; line-height: 1.15; user-select: none; touch-action: none;
-  box-shadow: 0 4px 10px rgba(31, 95, 168, .12);
+  box-shadow: 0 3px 0 var(--opd-outline);
   transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
 }
-.match-chip:hover { border-color: var(--opd-purple-l); transform: translateY(-1px); box-shadow: 0 7px 16px rgba(31, 95, 168, .2); }
+.match-chip:hover { background: #f7fbff; transform: translateY(-2px); box-shadow: 0 5px 0 var(--opd-outline); }
 .match-chip:active { cursor: grabbing; }
 .match-chip.dragging { opacity: .35; }
 .match-ghost {
@@ -711,8 +764,8 @@ body {
 .hud-score {
   display: inline-flex; align-items: center; gap: 12px;
   height: 60px; padding: 0 22px 0 12px; border-radius: var(--opd-radius);
-  background: var(--opd-surface); border: var(--opd-border);
-  box-shadow: var(--opd-shadow-1);
+  background: var(--opd-readout-bg); border: var(--opd-chip-border);
+  box-shadow: var(--opd-readout-shadow); cursor: default;
 }
 .hud-score .coin {
   width: 44px; height: 44px; border-radius: 50%;
@@ -864,3 +917,90 @@ body {
   0%, 100% { box-shadow: 0 0 0 4px rgba(var(--opd-shadow), 0.22), 0 10px 26px rgba(var(--opd-shadow), 0.35); }
   50%      { box-shadow: 0 0 0 10px rgba(var(--opd-shadow), 0.08), 0 12px 30px rgba(var(--opd-shadow), 0.5); }
 }
+
+/* modal footer buttons (inline-styled via modalBtn) — same lift / press as every tier-1 button */
+.opd-modal-foot button { min-height: 44px; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.opd-modal-foot button:not(:disabled):hover { transform: translateY(-2px); box-shadow: var(--opd-shadow-1-hover) !important; }
+.opd-modal-foot button:not(:disabled):active { transform: translateY(3px); box-shadow: var(--opd-shadow-1-active) !important; }
+.opd-modal-foot button:disabled { box-shadow: none !important; opacity: 0.6; cursor: not-allowed; }
+
+/* quest steps you can jump to are real buttons: lift on hover, press on click */
+.quest-go { transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease; }
+.quest-go:hover { transform: translateY(-2px); box-shadow: var(--opd-shadow-1-hover) !important; background: #f7fbff !important; }
+.quest-go:active { transform: translateY(3px); box-shadow: var(--opd-shadow-1-active) !important; }
+
+/* quiz answer choices are buttons: small hard drop, lift on hover, press on click (flat once confirmed) */
+.quiz-choice:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--opd-outline) !important; }
+.quiz-choice:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--opd-outline) !important; }
+
+/* ===================== phones (≤ 600px) ===================== */
+@media (max-width: 600px) {
+  /* Home — logo fits the width, menu keeps a 16px margin, profile becomes a bar beside Log out */
+  .opd-logo .l1 { font-size: clamp(32px, 10.5vw, 58px); }
+  .opd-logo .l2 { font-size: clamp(38px, 12.5vw, 70px); letter-spacing: 1px; }
+  .opd-logo .sub { letter-spacing: 3px; font-size: 13px; }
+  .home-stack { padding: 64px 16px 112px; }
+  .home-menu { width: 100% !important; max-width: 440px; }
+  .home-profile {
+    left: 86px !important; right: 16px !important; bottom: 16px !important; width: auto !important;
+    display: grid; grid-template-columns: 48px 1fr; column-gap: 10px; row-gap: 2px; align-items: center;
+    padding: 8px 56px 8px 10px !important;
+  }
+  .home-profile > div:nth-child(1) { display: contents; }
+  .home-profile .home-edit { top: 50% !important; right: 8px !important; transform: translateY(-50%); }
+  .home-profile .home-edit:hover { transform: translateY(calc(-50% - 2px)); }
+  .home-profile .home-edit:active { transform: translateY(calc(-50% + 2px)); }
+  .home-profile > div:nth-child(2) { margin-top: 0 !important; grid-row: 1 / span 2; }
+  .home-profile > div:nth-child(2) > div { border-width: 2px !important; }
+  .home-profile > div:nth-child(2) > div > span { width: 44px !important; height: 44px !important; }
+  .home-profile > div:nth-child(3) { grid-column: 2; min-width: 0; text-align: left !important; padding: 0 !important; }
+  .home-profile > div:nth-child(3) > div:first-child { font-size: 15px !important; }
+  .home-profile > div:nth-child(3) > div:nth-child(2) { display: none !important; }
+  .home-profile > div:nth-child(4) { grid-column: 2; margin-top: 0 !important; border-top: none !important; justify-content: flex-start; gap: 10px; }
+  .home-profile > div:nth-child(4) > div:nth-child(2) { margin: 3px 0 !important; }
+  .home-profile > div:nth-child(4) > div:not(:nth-child(2)) { flex: none !important; flex-direction: row !important; align-items: baseline !important; gap: 4px !important; padding: 0 !important; }
+  .home-profile > div:nth-child(4) span { font-size: 14px !important; }
+  .home-profile > div:nth-child(4) > div > span:last-child { font-size: 9px !important; }
+
+  /* in-game HUD — the dock turns into a top row so it never covers a card title */
+  .hud-dock { flex-direction: row; gap: 4px; padding: 5px 7px; top: 10px !important; left: 10px !important; }
+  .hud-dock .hud-divider { width: 2px; height: 26px; }
+  .hud-dock .hud-btn { width: 44px; height: 44px; }
+  .hud-dock .hud-btn .ic { width: 30px; height: 30px; }
+  .hud-hint { top: 76px !important; left: 12px !important; max-width: min(300px, calc(100vw - 24px)) !important; }
+  .hud-hint > span:nth-child(1) { left: 22px !important; top: -10px !important; border: none !important; border-left: 9px solid transparent !important; border-right: 9px solid transparent !important; border-bottom: 10px solid var(--opd-purple) !important; }
+  .hud-hint > span:nth-child(2) { left: 23px !important; top: -7px !important; border: none !important; border-left: 8px solid transparent !important; border-right: 8px solid transparent !important; border-bottom: 8px solid #fff !important; }
+  .room-overlay, .lab-split { padding-top: 78px !important; }
+  .dx-main { padding-top: 84px !important; padding-bottom: 92px !important; }
+  .dx-timer { top: 10px !important; right: 10px !important; }
+  .dx-col { transform: none !important; }
+
+  /* score + timer: compact so the back tab fits beside them */
+  .hud-score { height: 48px; padding: 0 14px 0 8px; gap: 8px; }
+  .hud-score .coin { width: 34px; height: 34px; }
+  .hud-score .num { font-size: 22px; }
+  .hud-readouts { left: 12px !important; bottom: 14px !important; gap: 8px !important; }
+  .dx-coin { left: 12px !important; bottom: 14px !important; }
+
+  /* "<" back tab leaves the middle of the screen: bottom-right corner, clear of cards */
+  .hud-back-mid { top: auto; bottom: 14px; transform: none; left: auto; right: 0; height: 52px; width: 48px;
+    border-left: var(--opd-border); border-right: none; border-radius: 16px 0 0 16px; }
+  .hud-back-mid:hover { transform: translateX(-2px); }
+
+  /* tutorial coach: compact, and never over the report card's title */
+  .coach-dock > span:first-child { width: 44px !important; height: 44px !important; }
+  .coach-dock > div { padding: 11px 14px !important; font-size: 15px !important; }
+  .dx-main:has(.dx-report) .coach-dock { top: auto !important; bottom: 12px !important; }
+  .dx-main:has(.dx-report) { padding-bottom: 190px !important; }
+
+  /* patient record / clinical report board: stack photo over text instead of a 90px text column */
+  .pr-board { flex-direction: column !important; height: auto !important; max-height: 88vh; overflow-y: auto !important; }
+  .pr-board .pr-photo { flex: none !important; min-width: 0 !important; padding: 26px 56px 6px !important; }
+  .pr-board .pr-photo > div { max-width: 150px !important; }
+  .pr-board .pr-info { overflow: visible !important; padding: 12px 18px 18px !important; }
+}
+
+/* a card that is itself a link keeps the button tier */
+.opd-card.opd-press { box-shadow: var(--opd-shadow-1); }
+.opd-card.opd-press:hover { box-shadow: var(--opd-shadow-1-hover); }
+.opd-card.opd-press:active { box-shadow: var(--opd-shadow-1-active); }

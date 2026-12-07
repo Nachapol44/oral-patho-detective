@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PenIcon } from "@/components/OutlineIcons";
 
 // Histology labeling game — replaces the crossword before the histo quiz.
 // Empty boxes sit on the slide; drag the correct term from the pool into each box.
@@ -141,8 +142,8 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
 
         {/* title */}
         <div style={{ textAlign: "center", marginBottom: 6 }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#fff", fontSize: 19, letterSpacing: 1.3, background: "var(--opd-accent-bar)", padding: "9px 22px", borderRadius: "var(--opd-radius)", boxShadow: "var(--opd-shadow-1)", border: "var(--opd-border)" }}>
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#fff", fontSize: 19, letterSpacing: 1.3, background: "var(--opd-accent-bar)", padding: "9px 22px", borderRadius: "var(--opd-radius)", boxShadow: "none", border: "none" }}>
+            <span style={{ display: "inline-flex", background: "#fff", borderRadius: 8, padding: 2 }}><PenIcon size={22} /></span>
             LABEL THE SLIDE
           </span>
         </div>
