@@ -42,8 +42,8 @@ export default function CaseLeaderboard({ caseId, meId, meEmailPrefix }) {
     return () => { alive = false; };
   }, [caseId, meId, meEmailPrefix]);
 
-  if (rows === null) return <div style={{ padding: 24, textAlign: "center", color: "#9a8aa6" }}>Loading…</div>;
-  if (rows.length === 0) return <div style={{ padding: 24, textAlign: "center", color: "#6d6577" }}>No scores for this case yet.</div>;
+  if (rows === null) return <div style={{ padding: 24, textAlign: "center", color: "var(--opd-muted)" }}>Loading…</div>;
+  if (rows.length === 0) return <div style={{ padding: 24, textAlign: "center", color: "var(--opd-muted)" }}>No scores for this case yet.</div>;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 9, maxHeight: "58vh", overflowY: "auto", padding: "2px" }}>
@@ -52,7 +52,7 @@ export default function CaseLeaderboard({ caseId, meId, meEmailPrefix }) {
         const medal = MEDAL[rank];
         const me = r.uid === meId;
         return (
-          <div key={r.uid} style={{ display: "flex", alignItems: "center", gap: 11, padding: "10px 14px", borderRadius: 14, background: medal ? medal.bg : "#fff", border: me ? "2px solid var(--opd-purple)" : medal ? "none" : "2px solid var(--opd-line)", boxShadow: medal ? `0 6px 16px ${medal.ring}55` : "0 3px 9px rgba(31,95,168,.08)" }}>
+          <div key={r.uid} style={{ display: "flex", alignItems: "center", gap: 11, padding: "10px 14px", borderRadius: "var(--opd-radius)", background: medal ? medal.bg : "#fff", border: me ? "2px solid var(--opd-purple)" : medal ? "none" : "2px solid var(--opd-line)", boxShadow: medal ? `0 6px 16px ${medal.ring}55` : "0 3px 9px rgba(31,95,168,.08)" }}>
             <span style={{ width: 30, textAlign: "center", fontSize: 16, color: medal ? "#fff6d8" : "var(--opd-purple)" }}>{rank}</span>
             <Avatar src={r.avatar} size={34} ring={false} />
             <div style={{ flex: 1, minWidth: 0, fontSize: 15, color: medal ? "#fff6d8" : "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>

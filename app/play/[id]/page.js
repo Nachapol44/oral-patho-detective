@@ -84,7 +84,7 @@ export default function Interphase() {
 
       {/* loading bar */}
       <div style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: "12vh", width: "min(64vw, 760px)" }}>
-        <span style={{ position: "absolute", right: 0, top: -44, background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple)", padding: "3px 14px", borderRadius: 20, fontSize: 16, boxShadow: "0 4px 12px rgba(31,95,168,.18)" }}>
+        <span style={{ position: "absolute", right: 0, top: -44, background: "#fff", border: "var(--opd-border)", color: "var(--opd-accent-text)", padding: "3px 14px", borderRadius: "var(--opd-radius)", fontSize: 16, boxShadow: "var(--opd-shadow-1)" }}>
           {pct}%
         </span>
 
@@ -94,8 +94,8 @@ export default function Interphase() {
           </div>
           {/* magnifier riding the tip */}
           <div className="loadbar-tip" style={{ left: `${Math.max(4, pct)}%` }}>
-            <span style={{ width: 38, height: 38, borderRadius: "50%", background: "#fff", border: "2px solid var(--opd-purple)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 10px rgba(31,95,168,.3)" }}>
-              <GameIcon name="hud/magnifier" size={20} />
+            <span style={{ width: 38, height: 38, borderRadius: "50%", background: "#fff", border: "2px solid var(--opd-purple)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--opd-shadow-1)" }}>
+              <GameIcon name="hud/magnifier" size="sm" />
             </span>
           </div>
         </div>

@@ -55,19 +55,19 @@ export default function LoginPage() {
       <div className="opd-card" style={{ width: "100%", maxWidth: 380, padding: 32 }}>
         <div style={{ textAlign: "center", marginBottom: 22 }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 6 }}>
-            <span style={{ width: 72, height: 72, borderRadius: "50%", background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(47,134,214,.4)" }}>
-              <GameIcon name="hud/magnifier" size={38} />
+            <span style={{ width: 72, height: 72, borderRadius: "50%", background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--opd-shadow-1)" }}>
+              <GameIcon name="hud/magnifier" size="xl" />
             </span>
           </div>
           <div style={{ fontSize: 26, color: "var(--opd-purple)", lineHeight: 1 }}>
             ORAL PATHO DETECTIVE
           </div>
-          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "#9a8aa6", fontSize: 13, marginTop: 8 }}>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 13, marginTop: 8 }}>
             {mode === "login" ? "Log in to start investigating" : "Register a new student account"}
           </p>
         </div>
 
-        <label style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#6d6577", display: "block", marginBottom: 6 }}>
+        <label style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>
           Student ID
         </label>
         <input
@@ -79,7 +79,7 @@ export default function LoginPage() {
           style={{ marginBottom: 14 }}
         />
 
-        <label style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#6d6577", display: "block", marginBottom: 6 }}>
+        <label style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>
           Password
         </label>
         <input
@@ -93,12 +93,12 @@ export default function LoginPage() {
         />
 
         {msg && (
-          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#b91c4b", background: "#fdeef2", border: "1px solid #f6c9d6", padding: 10, borderRadius: 10, marginBottom: 14 }}>
-            <GameIcon name="feedback/warning" size={14} style={{ verticalAlign: "-2px", marginRight: 4 }} />{msg}
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-danger-text)", background: "var(--opd-danger-bg)", border: "1px solid #f6c9d6", padding: 10, borderRadius: 10, marginBottom: 14 }}>
+            <GameIcon name="feedback/warning" size="sm" style={{ marginRight: 4 }} />{msg}
           </p>
         )}
         {ok && (
-          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#15803d", background: "#eafaf0", border: "1px solid #bfe8cf", padding: 10, borderRadius: 10, marginBottom: 14 }}>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-success-text)", background: "#eafaf0", border: "1px solid #bfe8cf", padding: 10, borderRadius: 10, marginBottom: 14 }}>
             ✓ {ok}
           </p>
         )}
@@ -126,7 +126,7 @@ export default function LoginPage() {
             cursor: "pointer",
             fontFamily: "'IBM Plex Sans Thai',sans-serif",
             fontSize: 13,
-            color: "#9a8aa6",
+            color: "var(--opd-muted)",
             textDecoration: "underline",
             textUnderlineOffset: 3,
           }}

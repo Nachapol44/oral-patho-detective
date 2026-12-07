@@ -122,7 +122,7 @@ function LeaderboardInner() {
         </div>
 
         {rows.length === 0 ? (
-          <div className="opd-card" style={{ padding: 30, textAlign: "center", color: "#9a8aa6", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
+          <div className="opd-card" style={{ padding: 30, textAlign: "center", color: "var(--opd-muted)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
             No players yet.
           </div>
         ) : (

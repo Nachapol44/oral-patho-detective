@@ -141,7 +141,7 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, width: "100%" }}>
       {/* grid (sized to the card via wrapRef; scrolls only if it still can't fit) */}
       <div ref={wrapRef} style={{ width: "100%", overflowX: "auto", display: "flex", justifyContent: "center" }}>
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${colCount}, ${cellPx}px)`, gridAutoRows: `${cellPx}px`, padding: 10, borderRadius: 16, background: "linear-gradient(135deg,#eaf4ff 0%,#f3ecff 45%,#fff1e6 100%)", boxShadow: "0 10px 26px rgba(31,95,168,.18), inset 0 2px 0 rgba(255,255,255,.7)" }}>
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${colCount}, ${cellPx}px)`, gridAutoRows: `${cellPx}px`, padding: 10, borderRadius: "var(--opd-radius)", background: "linear-gradient(135deg,#eaf4ff 0%,#eaf4ff 45%,#fff1e6 100%)", boxShadow: "0 10px 26px rgba(31,95,168,.18), inset 0 2px 0 rgba(255,255,255,.7)" }}>
           {Array.from({ length: rowCount }).map((_, ri) =>
             Array.from({ length: colCount }).map((__, ci) => {
               const r = rMin + ri, c = cMin + ci;
@@ -157,7 +157,7 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
                 : (flashSet && flashSet.has(key) ? { animation: "cw-win .85s ease both" } : null);
               if (locked) {
                 return (
-                  <div key={key} style={{ width: cellPx, height: cellPx, border: "1px solid var(--opd-line)", background: "#e7eef5", display: "flex", alignItems: "center", justifyContent: "center", color: "#9fb3c7", fontSize: fontPx }}>
+                  <div key={key} style={{ width: cellPx, height: cellPx, border: "var(--opd-border)", background: "#e7eef5", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--opd-muted)", fontSize: fontPx }}>
                     {cell.sol === "_" ? "·" : cell.sol}
                   </div>
                 );
@@ -166,7 +166,7 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
               if (given.has(key)) {
                 return (
                   <div key={key} style={{ position: "relative", width: cellPx, height: cellPx, border: inWord ? "2px solid var(--opd-purple-l)" : "1px solid var(--opd-line)", background: "#eef6fb", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple-d)", fontSize: fontPx, fontWeight: 700, ...(wave || {}) }}>
-                    {cell.num != null && <span style={{ position: "absolute", top: 1, left: 2, fontSize: Math.max(8, Math.round(cellPx * 0.26)), color: "#6d6577", lineHeight: 1, fontFamily: "'IBM Plex Mono',monospace" }}>{cell.num}</span>}
+                    {cell.num != null && <span style={{ position: "absolute", top: 1, left: 2, fontSize: Math.max(8, Math.round(cellPx * 0.26)), color: "var(--opd-muted)", lineHeight: 1, fontFamily: "'IBM Plex Mono',monospace" }}>{cell.num}</span>}
                     {cell.sol}
                   </div>
                 );
@@ -174,7 +174,7 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
               // a correctly-solved word — locked green
               if (solvedCells.has(key)) {
                 return (
-                  <div key={key} style={{ position: "relative", width: cellPx, height: cellPx, border: "1px solid #2bd67b", background: "#e9faf0", display: "flex", alignItems: "center", justifyContent: "center", color: "#15803d", fontSize: fontPx, fontWeight: 700, ...(wave || {}) }}>
+                  <div key={key} style={{ position: "relative", width: cellPx, height: cellPx, border: "1px solid #2bd67b", background: "var(--opd-success-bg)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--opd-success-text)", fontSize: fontPx, fontWeight: 700, ...(wave || {}) }}>
                     {cell.num != null && <span style={{ position: "absolute", top: 1, left: 2, fontSize: Math.max(8, Math.round(cellPx * 0.26)), color: "#5a9c78", lineHeight: 1, fontFamily: "'IBM Plex Mono',monospace" }}>{cell.num}</span>}
                     {cell.sol}
                   </div>
@@ -182,7 +182,7 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
               }
               return (
                 <div key={key} style={{ position: "relative", width: cellPx, height: cellPx }}>
-                  {cell.num != null && <span style={{ position: "absolute", top: 1, left: 2, fontSize: Math.max(8, Math.round(cellPx * 0.26)), color: "#6d6577", lineHeight: 1, pointerEvents: "none", fontFamily: "'IBM Plex Mono',monospace" }}>{cell.num}</span>}
+                  {cell.num != null && <span style={{ position: "absolute", top: 1, left: 2, fontSize: Math.max(8, Math.round(cellPx * 0.26)), color: "var(--opd-muted)", lineHeight: 1, pointerEvents: "none", fontFamily: "'IBM Plex Mono',monospace" }}>{cell.num}</span>}
                   <input
                     ref={(el) => { inputs.current[key] = el; }}
                     value={values[key] || ""}
@@ -195,9 +195,9 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
                     aria-label={`cell ${r},${c}`}
                     style={{
                       width: cellPx, height: cellPx, textAlign: "center", textTransform: "uppercase",
-                      fontSize: fontPx, fontWeight: 600, color: isWrong ? "#b91c4b" : "var(--opd-ink)",
+                      fontSize: fontPx, fontWeight: 600, color: isWrong ? "var(--opd-danger-text)" : "var(--opd-ink)",
                       border: isWrong ? "2px solid #e0356b" : isCur ? "2px solid var(--opd-amber-d)" : inWord ? "1px solid var(--opd-purple-l)" : "1px solid #cfe0ef",
-                      background: isWrong ? "#fdeef2" : isCur ? "#fff4dc" : inWord ? "#e3f1ff" : "#fff",
+                      background: isWrong ? "var(--opd-danger-bg)" : isCur ? "#fff4dc" : inWord ? "#e3f1ff" : "#fff",
                       outline: "none", padding: 0, borderRadius: 3, caretColor: "var(--opd-amber-d)",
                       boxShadow: isCur ? "0 0 0 3px rgba(245,144,20,.25)" : "none",
                       ...(wave || {}),
@@ -215,8 +215,8 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
       </div>
 
       {/* words-solved progress */}
-      <div style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: "var(--opd-purple-d)", background: "#eaf6ff", border: "1px solid var(--opd-line)", padding: "5px 14px", borderRadius: 20 }}>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2bd67b" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+      <div style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: "var(--opd-purple-d)", background: "#eaf6ff", border: "var(--opd-border)", padding: "5px 14px", borderRadius: "var(--opd-radius)" }}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--opd-success)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
         WORDS {solved.size}/{entries.length}
       </div>
 
@@ -224,7 +224,7 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
       <div style={{ display: "flex", gap: 22, flexWrap: "wrap", justifyContent: "center", width: "100%", maxWidth: 720, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
         {[["ACROSS", across, "var(--opd-purple)", "#e7f1ff"], ["DOWN", down, "var(--opd-coral)", "#fff0f4"]].map(([label, list, accent, tint]) => (
           <div key={label} style={{ flex: "1 1 260px", minWidth: 0 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: 1, color: "#fff", background: accent, padding: "4px 12px", borderRadius: 20, marginBottom: 9, boxShadow: `0 4px 10px ${accent === "var(--opd-coral)" ? "rgba(255,111,145,.4)" : "rgba(31,95,168,.3)"}` }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: 1, color: "#fff", background: accent, padding: "4px 12px", borderRadius: "var(--opd-radius)", marginBottom: 9, boxShadow: `0 4px 10px ${accent === "var(--opd-coral)" ? "rgba(255,111,145,.4)" : "rgba(31,95,168,.3)"}` }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">{label === "ACROSS" ? <path d="M5 12h14M13 6l6 6-6 6" /> : <path d="M12 5v14M6 13l6 6 6-6" />}</svg>
               {label}
             </div>
@@ -232,11 +232,11 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
               {list.map((en) => {
                 const isActive = en.id === activeEntryId;
                 const isSolved = solved.has(en.id);
-                const col = isSolved ? "#2bd67b" : accent;
+                const col = isSolved ? "var(--opd-success)" : accent;
                 return (
-                  <button key={en.id} onClick={() => selectEntry(en)} style={{ display: "flex", alignItems: "center", gap: 7, textAlign: "left", border: isActive ? `2px solid ${col}` : "1px solid var(--opd-line)", borderLeftWidth: 4, borderLeftColor: col, background: isSolved ? "#e9faf0" : isActive ? tint : "#fff", borderRadius: 10, padding: "8px 11px", cursor: "pointer", fontSize: 13.5, lineHeight: 1.4, color: "var(--opd-ink)", boxShadow: isActive ? `0 4px 12px ${accent === "var(--opd-coral)" ? "rgba(255,111,145,.22)" : "rgba(31,95,168,.16)"}` : "none", transition: "background .12s, box-shadow .12s" }}>
-                    {isSolved && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2bd67b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}><path d="M20 6L9 17l-5-5" /></svg>}
-                    <span style={{ minWidth: 0 }}><b style={{ color: col }}>{en.num}.</b> {en.clue} <span style={{ color: "#9fb3c7" }}>({en.letters})</span></span>
+                  <button key={en.id} onClick={() => selectEntry(en)} style={{ display: "flex", alignItems: "center", gap: 7, textAlign: "left", border: isActive ? `2px solid ${col}` : "1px solid var(--opd-line)", borderLeftWidth: 4, borderLeftColor: col, background: isSolved ? "var(--opd-success-bg)" : isActive ? tint : "#fff", borderRadius: 10, padding: "8px 11px", cursor: "pointer", fontSize: 13.5, lineHeight: 1.4, color: "var(--opd-ink)", boxShadow: isActive ? `0 4px 12px ${accent === "var(--opd-coral)" ? "rgba(255,111,145,.22)" : "rgba(31,95,168,.16)"}` : "none", transition: "background .12s, box-shadow .12s" }}>
+                    {isSolved && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--opd-success)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}><path d="M20 6L9 17l-5-5" /></svg>}
+                    <span style={{ minWidth: 0 }}><b style={{ color: col }}>{en.num}.</b> {en.clue} <span style={{ color: "var(--opd-muted)" }}>({en.letters})</span></span>
                   </button>
                 );
               })}
@@ -246,7 +246,7 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
       </div>
 
       {highlight && (
-        <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#6d6577" }}>
+        <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-muted)" }}>
           Tip: tap a clue, type the answer — each word locks green on its own. You can solve a few now and finish the rest later!
         </div>
       )}

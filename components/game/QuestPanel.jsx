@@ -47,15 +47,16 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
   const items = useMemo(() => (data ? build(id, data) : []), [id, data, tick, open]);
   const doneCount = items.filter((i) => i.state === "done").length;
   const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+  const nextIdx = items.findIndex((i) => i.state !== "done" && i.state !== "locked"); // the step to do now
 
   return (
     <>
       {open && <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1190, background: "rgba(8,28,52,.35)", backdropFilter: "blur(2px)", animation: "opd-fade .2s ease both" }} />}
-      <aside style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "min(340px, 90vw)", zIndex: 1200, background: "linear-gradient(180deg,#ffffff,#eef6fb)", borderLeft: "2px solid var(--opd-line)", boxShadow: "-12px 0 40px rgba(31,95,168,.25)", transform: open ? "translateX(0)" : "translateX(105%)", transition: "transform .32s cubic-bezier(.4,1.3,.5,1)", display: "flex", flexDirection: "column" }}>
+      <aside style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "min(340px, 90vw)", zIndex: 1200, background: "var(--opd-page)", borderLeft: "var(--opd-border)", boxShadow: "-4px 0 0 var(--opd-outline)", transform: open ? "translateX(0)" : "translateX(105%)", transition: "transform .32s cubic-bezier(.4,1.3,.5,1)", display: "flex", flexDirection: "column" }}>
         {/* header */}
-        <div style={{ background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", padding: "18px 20px 16px" }}>
+        <div style={{ background: "var(--opd-accent-bar)", color: "#fff", padding: "18px 20px 16px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-            <GameIcon name="hud/quests" size={22} />
+            <GameIcon name="hud/quests" size="md" />
             <span style={{ fontSize: 19, letterSpacing: 1, flex: 1 }}>QUESTS</span>
             <button onClick={onClose} aria-label="Close" style={{ width: 32, height: 32, borderRadius: 9, border: "none", background: "rgba(255,255,255,.2)", color: "#fff", fontSize: 19, cursor: "pointer" }}>×</button>
           </div>
@@ -65,42 +66,52 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
           </div>
         </div>
 
-        {/* list */}
-        <div style={{ flex: 1, overflowY: "auto", padding: "14px 14px 22px", display: "flex", flexDirection: "column", gap: 9 }}>
-          {items.map((it) => {
+        {/* list — a vertical stepper: the rail and numbered nodes show the order, the next step stands out */}
+        <ol style={{ flex: 1, overflowY: "auto", listStyle: "none", margin: 0, padding: "16px 14px 22px 12px", display: "flex", flexDirection: "column" }}>
+          {items.map((it, idx) => {
             const done = it.state === "done";
             const locked = it.state === "locked";
             const isCw = it.action === "crossword";
             const clickable = !locked && ((isCw && onOpenCrossword) || (!done && it.goto && onGo));
+            const isNext = idx === nextIdx;
+            const prevDone = idx > 0 && items[idx - 1].state === "done";
             const onClick = !clickable ? undefined : () => {
               onClose();
               if (isCw) onOpenCrossword(); else onGo(it.goto);
             };
+            const rail = (on) => ({ flex: 1, width: 3, borderRadius: 2, background: on ? "var(--opd-success)" : "var(--opd-disabled)" });
             return (
-              <div key={it.key} onClick={onClick}
-                style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 13px", borderRadius: 14, background: done ? "#e9faf0" : "#fff", border: `2px solid ${done ? "#bfe8cf" : locked ? "#e6eef5" : "var(--opd-line)"}`, opacity: locked ? 0.55 : 1, cursor: clickable ? "pointer" : "default", boxShadow: done ? "none" : "0 4px 12px rgba(31,95,168,.07)" }}>
-                <span style={{ width: 38, height: 38, flex: "none", borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", background: done ? "linear-gradient(180deg,#5fe0a0,#21b378)" : locked ? "#c3d2df" : "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))" }}>
-                  {locked
-                    ? <GameIcon name="feedback/lock" size={18} />
-                    : (it.icon === "tooth"
-                      ? <img src="/tooth.png" alt="" width={22} height={22} style={{ objectFit: "contain" }} />
-                      : <GameIcon name={QICON[it.icon] || "hud/quests"} size={22} />)}
-                </span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14.5, color: "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.label}{it.bonus && <span style={{ fontSize: 11, color: "var(--opd-amber-d)", marginLeft: 6 }}>bonus</span>}</div>
-                  {clickable && <div style={{ fontSize: 11.5, color: "var(--opd-purple)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{isCw ? "Tap to open ▸" : "Go here ▸"}</div>}
+              <li key={it.key} style={{ display: "flex", gap: 10, alignItems: "stretch" }}>
+                {/* rail + step node */}
+                <div aria-hidden style={{ width: 28, flex: "none", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                  <span style={{ height: 14, ...rail(prevDone), visibility: idx === 0 ? "hidden" : "visible", flex: "none" }} />
+                  <span style={{ width: 28, height: 28, flex: "none", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontFamily: "'IBM Plex Mono',monospace", fontWeight: 600, border: "var(--opd-border)", background: done ? "var(--opd-success)" : isNext ? "var(--opd-accent)" : "var(--opd-surface)", color: done || isNext ? "#fff" : locked ? "var(--opd-muted)" : "var(--opd-ink)" }}>{idx + 1}</span>
+                  <span style={{ ...rail(done), visibility: idx === items.length - 1 ? "hidden" : "visible" }} />
                 </div>
-                {done ? (
-                  <GameIcon name="feedback/check" size={22} />
-                ) : it.state === "count" ? (
-                  <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 14, color: "var(--opd-purple)", background: "#eef6fb", padding: "3px 10px", borderRadius: 20 }}>{it.count}</span>
-                ) : locked ? null : (
-                  <span style={{ width: 14, height: 14, borderRadius: "50%", border: "2px solid var(--opd-line)" }} />
-                )}
-              </div>
+                {/* step card */}
+                <div onClick={onClick}
+                  style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 12, margin: "4px 0", padding: isNext ? "12px 13px" : "9px 12px", borderRadius: "var(--opd-radius)", background: done ? "var(--opd-success-bg)" : locked ? "var(--opd-surface-2)" : "var(--opd-surface)", border: isNext ? "var(--opd-border)" : done ? "2px solid #bfe8cf" : "2px dashed var(--opd-disabled)", boxShadow: isNext ? "var(--opd-shadow-1)" : "none", cursor: clickable ? "pointer" : "default" }}>
+                  <span style={{ width: 38, height: 38, flex: "none", borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", background: done ? "var(--opd-surface)" : locked ? "var(--opd-disabled)" : "var(--opd-page)", opacity: locked ? 0.7 : 1 }}>
+                    {locked
+                      ? <GameIcon name="feedback/lock" size="md" />
+                      : (it.icon === "tooth"
+                        ? <img src="/tooth.png" alt="" aria-hidden width={24} height={24} style={{ objectFit: "contain" }} />
+                        : <GameIcon name={QICON[it.icon] || "hud/quests"} size="md" />)}
+                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: isNext ? 15.5 : 14.5, fontWeight: isNext ? 600 : 500, color: locked ? "var(--opd-muted)" : "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.label}{it.bonus && <span style={{ fontSize: 11, color: "var(--opd-score-text)", marginLeft: 6 }}>bonus</span>}</div>
+                    {clickable && <div style={{ fontSize: 12, color: "var(--opd-accent-text)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{isCw ? "Tap to open ▸" : "Go here ▸"}</div>}
+                  </div>
+                  {done ? (
+                    <GameIcon alt="เสร็จแล้ว" name="feedback/check" size="md" />
+                  ) : it.state === "count" ? (
+                    <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 14, color: "var(--opd-accent-text)", background: "var(--opd-page)", border: "var(--opd-border)", padding: "2px 9px", borderRadius: 999 }}>{it.count}</span>
+                  ) : null}
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </aside>
     </>
   );

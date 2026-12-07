@@ -49,9 +49,9 @@ export default function Modal({
           width: "100%",
           maxWidth: SIZES[size] || SIZES.md,
           background: "#fff",
-          border: "3px solid var(--opd-line)",
-          borderRadius: 26,
-          boxShadow: "0 24px 60px rgba(113,1,147,.3)",
+          border: "var(--opd-border)",
+          borderRadius: "var(--opd-radius)",
+          boxShadow: "var(--opd-shadow-1)",
           padding: 28,
           position: "relative",
           animation: "opd-pop .22s ease-out both",
@@ -102,7 +102,7 @@ export default function Modal({
         <div
           style={{
             fontFamily: "'IBM Plex Sans Thai', sans-serif",
-            color: "#6d6577",
+            color: "var(--opd-muted)",
             textAlign: "center",
             fontSize: 16,
             lineHeight: 1.6,
@@ -131,7 +131,7 @@ export const modalBtn = {
     fontSize: 16,
     padding: "11px 22px",
     borderRadius: 11,
-    border: "2px solid var(--opd-line)",
+    border: "var(--opd-border)",
     background: "#fff",
     color: "var(--opd-ink)",
     cursor: "pointer",
@@ -145,6 +145,6 @@ export const modalBtn = {
     background: "var(--opd-purple)",
     color: "#fff",
     cursor: "pointer",
-    boxShadow: "0 6px 16px rgba(113,1,147,.3)",
+    boxShadow: "var(--opd-shadow-1)",
   },
 };

@@ -30,19 +30,19 @@ export default function LogoutButton() {
           bottom: 20,
           width: 54,
           height: 54,
-          borderRadius: 14,
+          borderRadius: "var(--opd-radius)",
           background: "#fff",
-          border: "2px solid var(--opd-line)",
+          border: "var(--opd-border)",
           color: "var(--opd-purple)",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          boxShadow: "0 5px 14px rgba(113,1,147,.12)",
+          boxShadow: "var(--opd-shadow-1)",
           zIndex: 10,
         }}
       >
-        <GameIcon name="hud/logout" size={26} />
+        <GameIcon alt="ออกจากระบบ" name="hud/logout" size="md" />
       </button>
 
       <Modal
@@ -50,7 +50,7 @@ export default function LogoutButton() {
         onClose={() => !busy && setOpen(false)}
         size="sm"
         title="Log Out?"
-        icon={<span style={{ width: 64, height: 64, borderRadius: "50%", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 18px rgba(31,95,168,.4)" }}><GameIcon name="hud/logout" size={32} /></span>}
+        icon={<span style={{ width: 64, height: 64, borderRadius: "50%", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--opd-shadow-1)" }}><GameIcon name="hud/logout" size="xl" /></span>}
         footer={
           <>
             <button style={modalBtn.ghost} onClick={() => setOpen(false)} disabled={busy}>

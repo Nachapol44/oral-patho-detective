@@ -29,7 +29,7 @@ export default function CoinCounter({ value = 0, style }) {
 
   return (
     <div className="hud-score" style={{ position: "relative", ...style }}>
-      <span className="coin" style={{ background: "none", boxShadow: "none" }}><GameIcon name="feedback/tooth-coin" size={44} /></span>
+      <span className="coin" style={{ background: "none", boxShadow: "none" }}><GameIcon name="feedback/tooth-coin" size="lg" /></span>
       <span className="meta"><span className="num">{shown}</span><span className="lbl">POINTS</span></span>
       {pop && <span key={pop.key} className="coin-pop" onAnimationEnd={() => setPop(null)}>+{pop.amt}</span>}
     </div>

@@ -104,8 +104,8 @@ export default function Home() {
       <div className="opd-corner" style={{ right: 24, top: 16, color: "#9fb8d0", fontSize: 13 }}>v1.0.0 · build 2026</div>
 
       {isAdmin && (
-        <Link href="/admin" title="Admin panel" style={{ position: "fixed", left: 24, top: 18, zIndex: 10, display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", padding: "9px 16px", borderRadius: 14, background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", fontSize: 15, boxShadow: "0 5px 0 var(--opd-purple-d), 0 10px 20px rgba(31,95,168,.35)" }}>
-          <GameIcon name="feedback/admin-shield" size={18} />
+        <Link href="/admin" title="Admin panel" style={{ position: "fixed", left: 24, top: 18, zIndex: 10, display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", padding: "9px 16px", borderRadius: "var(--opd-radius)", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", fontSize: 15, border: "var(--opd-border)", boxShadow: "var(--opd-shadow-1)" }}>
+          <GameIcon name="feedback/admin-shield" size="md" />
           Admin
         </Link>
       )}
@@ -159,13 +159,13 @@ export default function Home() {
             PLAY
           </Link>
           <Link href="/play/0" className={"opd-btn btn-2" + (isNew ? " tut-glow" : "")} style={{ position: "relative" }}>
-            <GameIcon name="hud/grad-cap" size={20} className="ic" />
+            <GameIcon name="hud/grad-cap" size="md" />
             Tutorial
-            {isNew && <span style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", fontSize: 12, background: "var(--opd-amber)", color: "#5a3a00", padding: "4px 11px", borderRadius: 20, boxShadow: "0 3px 8px rgba(245,144,20,.4)" }}>New? Start here!</span>}
+            {isNew && <span style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", fontSize: 12, background: "var(--opd-amber)", color: "#5a3a00", padding: "4px 11px", borderRadius: "var(--opd-radius)", boxShadow: "var(--opd-shadow-1)" }}>New? Start here!</span>}
           </Link>
           <div style={{ display: "flex", gap: 12 }}>
             <Link href="/leaderboard" className="opd-btn btn-sm">
-              <GameIcon name="hud/trophy" size={20} className="ic" />
+              <GameIcon name="hud/trophy" size="md" />
               Leaderboard
             </Link>
             <button onClick={openEdit} className="opd-btn btn-sm">
@@ -181,16 +181,16 @@ export default function Home() {
       {/* profile card — avatar + name + stats, all in one */}
       <div className="opd-card" style={{ position: "fixed", right: 28, bottom: 22, width: 226, padding: 0, overflow: "hidden" }}>
         {/* cover band */}
-        <div style={{ height: 58, background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", position: "relative" }}>
+        <div style={{ height: 58, background: "var(--opd-accent-bar)", position: "relative" }}>
           <button onClick={openEdit} title="Edit profile"
-            style={{ position: "absolute", top: 10, right: 10, width: 30, height: 30, borderRadius: 9, border: "none", background: "rgba(255,255,255,.92)", color: "var(--opd-purple)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 3px 8px rgba(0,0,0,.18)" }}>
+            style={{ position: "absolute", top: 10, right: 10, width: 30, height: 30, borderRadius: 9, border: "none", background: "rgba(255,255,255,.92)", color: "var(--opd-purple)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--opd-shadow-1)" }}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
           </button>
         </div>
 
         {/* avatar overlapping the band */}
         <div style={{ display: "flex", justifyContent: "center", marginTop: -38 }}>
-          <div style={{ borderRadius: "50%", border: "4px solid #fff", background: "#fff", boxShadow: "0 6px 16px rgba(31,95,168,.25)" }}>
+          <div style={{ borderRadius: "50%", border: "4px solid #fff", background: "#fff", boxShadow: "var(--opd-shadow-1)" }}>
             <Avatar src={avatar} size={72} ring={false} />
           </div>
         </div>
@@ -198,8 +198,8 @@ export default function Home() {
         {/* name (display name, else email prefix) */}
         <div style={{ textAlign: "center", padding: "8px 14px 4px" }}>
           <div title={playerName} style={{ fontSize: 18, color: "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{playerName}</div>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 3, fontSize: 11, letterSpacing: 0.5, color: "#8a98a8" }}>
-            <GameIcon name="hud/magnifier" size={12} />
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 3, fontSize: 11, letterSpacing: 0.5, color: "var(--opd-muted)" }}>
+            <GameIcon name="hud/magnifier" size="sm" />
             Detective
           </div>
         </div>
@@ -207,16 +207,16 @@ export default function Home() {
         {/* stats — rank | points */}
         <div style={{ display: "flex", alignItems: "stretch", marginTop: 10, borderTop: "1px solid var(--opd-line)" }}>
           <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "11px 4px" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-purple)", fontSize: 18 }}>
-              <GameIcon name="hud/trophy" size={15} />
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-accent-text)", fontSize: 18 }}>
+              <GameIcon name="hud/trophy" size="sm" />
               #{rank ?? "—"}
             </span>
-            <span style={{ fontSize: 10, letterSpacing: 1.2, color: "#9fb3c7" }}>RANK</span>
+            <span style={{ fontSize: 10, letterSpacing: 1.2, color: "var(--opd-muted)" }}>RANK</span>
           </div>
           <div style={{ width: 1, background: "var(--opd-line)", margin: "9px 0" }} />
           <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "11px 4px" }}>
-            <span style={{ fontSize: 18, color: "var(--opd-amber-d)" }}>{totalPts.toLocaleString()}</span>
-            <span style={{ fontSize: 10, letterSpacing: 1.2, color: "#9fb3c7" }}>POINTS</span>
+            <span style={{ fontSize: 18, color: "var(--opd-score-text)" }}>{totalPts.toLocaleString()}</span>
+            <span style={{ fontSize: 10, letterSpacing: 1.2, color: "var(--opd-muted)" }}>POINTS</span>
           </div>
         </div>
       </div>
@@ -234,23 +234,23 @@ export default function Home() {
           <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 18 }}>
             <Avatar src={avatarInput} size={72} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: 0.5, color: "var(--opd-purple)", marginBottom: 8 }}>PROFILE PICTURE</div>
+              <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: 0.5, color: "var(--opd-accent-text)", marginBottom: 8 }}>PROFILE PICTURE</div>
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <label className="opd-btn btn-2" style={{ width: "auto", padding: "8px 16px", fontSize: 14, cursor: avBusy ? "default" : "pointer" }}>
                   {avBusy ? "Uploading…" : "Upload image"}
                   <input type="file" accept="image/*" onChange={onPickAvatar} disabled={avBusy} style={{ display: "none" }} />
                 </label>
-                {avatarInput && <button onClick={() => setAvatarInput(null)} style={{ background: "none", border: "none", color: "#e0356b", cursor: "pointer", fontSize: 13 }}>Remove</button>}
+                {avatarInput && <button onClick={() => setAvatarInput(null)} style={{ background: "none", border: "none", color: "var(--opd-danger-text)", cursor: "pointer", fontSize: 13 }}>Remove</button>}
               </div>
-              {avErr && <div style={{ color: "#e0356b", fontSize: 12, marginTop: 6 }}><GameIcon name="feedback/warning" size={12} style={{ verticalAlign: "-2px", marginRight: 4 }} />{avErr}</div>}
+              {avErr && <div style={{ color: "var(--opd-danger-text)", fontSize: 12, marginTop: 6 }}><GameIcon name="feedback/warning" size="sm" style={{ marginRight: 4 }} />{avErr}</div>}
             </div>
           </div>
 
-          <label style={{ fontSize: 13, color: "#6d6577", display: "block", marginBottom: 6 }}>Display name</label>
+          <label style={{ fontSize: 13, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>Display name</label>
           <input className="opd-input" value={nameInput} onChange={(e) => setNameInput(e.target.value)} placeholder={user.email ? user.email.split("@")[0] : "Your name"} style={{ marginBottom: 16 }} />
 
-          <label style={{ fontSize: 13, color: "#6d6577", display: "block", marginBottom: 6 }}>Account</label>
-          <div className="opd-input" style={{ background: "#f4f8fc", color: "#6d6577", userSelect: "all" }}>{user.email}</div>
+          <label style={{ fontSize: 13, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>Account</label>
+          <div className="opd-input" style={{ background: "#f4f8fc", color: "var(--opd-muted)", userSelect: "all" }}>{user.email}</div>
         </div>
       </Modal>
     </main>

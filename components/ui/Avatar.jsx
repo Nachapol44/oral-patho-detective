@@ -10,7 +10,7 @@ export default function Avatar({ src, size = 64, ring = true }) {
         overflow: "hidden", background: "linear-gradient(180deg,#dcefff,#bfe0f6)",
         display: "inline-flex", alignItems: "center", justifyContent: "center",
         border: ring ? `${Math.max(2, size / 22)}px solid #fff` : "none",
-        boxShadow: "0 6px 16px rgba(31,95,168,.3)",
+        boxShadow: "var(--opd-shadow-1)",
       }}
     >
       {/* person fallback (shows when there's no image or it fails to load) */}

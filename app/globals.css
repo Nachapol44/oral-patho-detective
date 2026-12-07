@@ -85,6 +85,32 @@ body {
   --opd-mint: #25c878;
   --opd-coral: #ff6f91;
   --opd-shadow: 31, 95, 168; /* blue rgb for shadows */
+
+  /* ---- roles (one name per job; tints/shades of the colours above, no new hues) ---- */
+  --opd-page: var(--opd-sky);             /* page / panel background (--opd-bg is the photo url) */
+  --opd-surface: #ffffff;                 /* cards, chips, buttons */
+  --opd-surface-2: #f4f9fe;               /* inset rows inside a card */
+  --opd-accent: var(--opd-purple);        /* brand blue: fills, large titles */
+  --opd-accent-text: var(--opd-purple-d); /* blue for small text (6.4:1 on white) */
+  --opd-accent-bar: linear-gradient(135deg, var(--opd-purple), var(--opd-purple-d)); /* title bars: white text 4.5:1+ */
+  --opd-success: var(--opd-mint);         /* fills, rings */
+  --opd-success-bg: #e9faf0;
+  --opd-success-text: #12804f;            /* shade of mint, 5.0:1 on white */
+  --opd-danger: var(--opd-coral);
+  --opd-danger-bg: #fdeef2;
+  --opd-danger-text: #b91c4b;             /* 6.3:1 on white */
+  --opd-score-text: #a85a00;              /* shade of amber for numbers on white */
+  --opd-muted: #5b6b7d;                   /* secondary text, 5.5:1 on white */
+  --opd-disabled: #c3d2df;
+
+  /* ---- one outline, radius and shadow for every component (matches the icon line) ---- */
+  --opd-outline: #101a26;                 /* the generated icons' outline colour */
+  --opd-border-w: 2px;                    /* icon line weight at 32–48 px display size */
+  --opd-border: var(--opd-border-w) solid var(--opd-outline);
+  --opd-radius: 16px;                     /* cards, buttons, panels (pills stay round) */
+  --opd-shadow-1: 0 4px 0 var(--opd-outline);          /* flat cartoon drop, like the icons */
+  --opd-shadow-1-hover: 0 6px 0 var(--opd-outline);
+  --opd-shadow-1-active: 0 1px 0 var(--opd-outline);
 }
 
 .opd {
@@ -93,6 +119,9 @@ body {
   letter-spacing: 0.2px;
   color: var(--opd-ink);
 }
+/* text hierarchy: titles heavier than body, so each box reads title → content → meta */
+.opd h1, .opd h2, .opd h3 { font-weight: 600; line-height: 1.15; }
+.opd p { line-height: 1.5; }
 /* one universal font for every element */
 .opd, .opd * {
   font-family: "Fredoka", "IBM Plex Sans Thai", sans-serif !important;
@@ -135,8 +164,8 @@ body {
   width: 66px;
   height: 66px;
   border-radius: 50%;
-  background: #fff;
-  border: 3px solid var(--opd-purple);
+  background: var(--opd-surface);
+  border: var(--opd-border);
   color: var(--opd-purple);
   display: flex;
   align-items: center;
@@ -149,7 +178,7 @@ body {
 .hs-ring svg { width: 32px; height: 32px; }
 .hs-label {
   background: #fff;
-  border: 1px solid var(--opd-line);
+  border: var(--opd-border);
   color: var(--opd-ink);
   font-size: 13px;
   letter-spacing: 0.5px;
@@ -158,13 +187,13 @@ body {
   box-shadow: 0 4px 10px rgba(31, 95, 168, 0.15);
 }
 .hs-ring.locked {
-  border-color: #b9c6d3;
+  background: var(--opd-surface-2);
   color: #b9c6d3;
   animation: none;
   box-shadow: 0 6px 14px rgba(80, 100, 120, 0.2);
 }
 .hotspot.locked { cursor: not-allowed; }
-.hs-ring.done { border-color: #16a37b; color: #16a37b; animation: none; }
+.hs-ring.done { background: var(--opd-success-bg); color: var(--opd-success-text); animation: none; }
 @keyframes hs-pulse {
   0%   { box-shadow: 0 8px 20px rgba(31,95,168,.35), 0 0 0 0 rgba(47,134,214,.5); }
   70%  { box-shadow: 0 8px 20px rgba(31,95,168,.35), 0 0 0 16px rgba(47,134,214,0); }
@@ -288,15 +317,15 @@ body {
 .lab-split .specimen { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .lab-split .specimen-cap {
   display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.95);
-  color: var(--opd-purple-d); font-size: 13px; letter-spacing: 1px; padding: 6px 16px; border-radius: 20px;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  color: var(--opd-accent-text); font-size: 13px; letter-spacing: 1px; padding: 5px 16px 5px 10px; border-radius: 999px;
+  border: var(--opd-border); box-shadow: var(--opd-shadow-1);
 }
 .lab-split .quizcol { width: min(92vw, 440px); flex: 0 1 440px; }
 /* the assembled x-ray film, shown beside its quiz */
 .xray-film {
   width: min(70vw, 320px); aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden;
-  background: #0c1c34; border: 6px solid #fff;
-  box-shadow: 0 18px 44px rgba(15, 55, 110, 0.5), inset 0 0 30px rgba(95, 176, 238, 0.25);
+  background: #0c1c34; border: 6px solid #fff; outline: var(--opd-border); border-radius: var(--opd-radius);
+  box-shadow: 0 6px 0 var(--opd-outline), inset 0 0 30px rgba(95, 176, 238, 0.25);
 }
 .xray-film img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -382,7 +411,7 @@ body {
 
 /* buttons — juicy, tactile, with a solid 3D bottom edge */
 .opd-btn {
-  cursor: pointer; border: none; width: 100%; border-radius: 15px;
+  cursor: pointer; border: none; width: 100%; border-radius: var(--opd-radius);
   transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
   display: flex; align-items: center; justify-content: center; gap: 11px; letter-spacing: 0.5px;
   font-family: inherit; text-decoration: none;
@@ -391,34 +420,34 @@ body {
 
 .btn-play {
   background: linear-gradient(180deg, var(--opd-purple-l), var(--opd-purple)); color: #fff;
-  font-size: 26px; padding: 18px 20px; border: 3px solid #fff; border-radius: 17px;
-  box-shadow: 0 6px 0 var(--opd-purple-d), 0 14px 26px rgba(var(--opd-shadow), 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  font-size: 26px; padding: 18px 20px; border: var(--opd-border); border-radius: var(--opd-radius);
+  box-shadow: var(--opd-shadow-1), inset 0 2px 0 rgba(255, 255, 255, 0.45);
 }
-.btn-play:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 8px 0 var(--opd-purple-d), 0 20px 32px rgba(var(--opd-shadow), 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
-.btn-play:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--opd-purple-d), 0 7px 14px rgba(var(--opd-shadow), 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.btn-play:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: var(--opd-shadow-1-hover), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.btn-play:active { transform: translateY(3px); box-shadow: var(--opd-shadow-1-active), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
 .btn-play .ic { width: 22px; height: 22px; }
 
 .btn-2 {
-  background: #fff; color: var(--opd-ink); font-size: 19px; padding: 14px 16px; border-radius: 15px;
-  border: 2px solid var(--opd-line); box-shadow: 0 4px 0 #dcebf8, 0 9px 20px rgba(var(--opd-shadow), 0.12);
+  background: var(--opd-surface); color: var(--opd-ink); font-size: 19px; padding: 14px 16px; border-radius: var(--opd-radius);
+  border: var(--opd-border); box-shadow: var(--opd-shadow-1);
 }
 .btn-2 .ic { color: var(--opd-purple); }
-.btn-2:hover { border-color: var(--opd-purple-l); color: var(--opd-purple); transform: translateY(-2px); box-shadow: 0 6px 0 #dcebf8, 0 13px 24px rgba(var(--opd-shadow), 0.16); }
-.btn-2:active { transform: translateY(2px); box-shadow: 0 2px 0 #dcebf8, 0 5px 12px rgba(var(--opd-shadow), 0.12); }
+.btn-2:hover { color: var(--opd-accent-text); transform: translateY(-2px); box-shadow: var(--opd-shadow-1-hover); }
+.btn-2:active { transform: translateY(3px); box-shadow: var(--opd-shadow-1-active); }
 
 .btn-sm {
-  flex: 1; background: #fff; color: var(--opd-ink); font-size: 15px; padding: 14px 8px; border-radius: 15px;
-  border: 2px solid var(--opd-line); box-shadow: 0 4px 0 #dcebf8, 0 8px 16px rgba(var(--opd-shadow), 0.1);
+  flex: 1; background: var(--opd-surface); color: var(--opd-ink); font-size: 15px; padding: 14px 8px; border-radius: var(--opd-radius);
+  border: var(--opd-border); box-shadow: var(--opd-shadow-1);
   flex-direction: column; gap: 7px;
 }
 .btn-sm .ic { width: 22px; height: 22px; color: var(--opd-purple); }
-.btn-sm:hover { border-color: var(--opd-purple-l); color: var(--opd-purple); transform: translateY(-2px); }
-.btn-sm:active { transform: translateY(2px); box-shadow: 0 2px 0 #dcebf8, 0 5px 12px rgba(var(--opd-shadow), 0.1); }
+.btn-sm:hover { color: var(--opd-accent-text); transform: translateY(-2px); box-shadow: var(--opd-shadow-1-hover); }
+.btn-sm:active { transform: translateY(3px); box-shadow: var(--opd-shadow-1-active); }
 
 /* small card surface (stage cards, profile, etc.) */
 .opd-card {
-  background: #fff; border: 2px solid var(--opd-line); border-radius: 22px;
-  box-shadow: 0 14px 32px rgba(var(--opd-shadow), 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  background: var(--opd-surface); border: var(--opd-border) !important; border-radius: var(--opd-radius);
+  box-shadow: var(--opd-shadow-1);
 }
 
 /* rank chip */
@@ -578,9 +607,9 @@ body {
 /* HUD dock — a frosted panel that keeps Home/File/Evidence legible on busy scenes */
 .hud-dock {
   display: flex; flex-direction: column; align-items: center; gap: 12px;
-  padding: 13px 11px; border-radius: 20px;
-  background: rgba(255, 255, 255, 0.92); border: 2px solid var(--opd-line);
-  box-shadow: 0 10px 26px rgba(31, 95, 168, 0.26), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  padding: 13px 11px; border-radius: var(--opd-radius);
+  background: rgba(255, 255, 255, 0.94); border: var(--opd-border);
+  box-shadow: var(--opd-shadow-1);
   backdrop-filter: blur(6px);
 }
 .hud-dock .hud-btn .ic { width: 34px; height: 34px; filter: none; }
@@ -681,9 +710,9 @@ body {
 /* score — creative "tooth coin" counter */
 .hud-score {
   display: inline-flex; align-items: center; gap: 12px;
-  height: 60px; padding: 0 22px 0 12px; border-radius: 18px;
-  background: #fff; border: 2px solid var(--opd-line);
-  box-shadow: 0 6px 0 #dcebf8, 0 10px 22px rgba(var(--opd-shadow), 0.16);
+  height: 60px; padding: 0 22px 0 12px; border-radius: var(--opd-radius);
+  background: var(--opd-surface); border: var(--opd-border);
+  box-shadow: var(--opd-shadow-1);
 }
 .hud-score .coin {
   width: 44px; height: 44px; border-radius: 50%;
@@ -693,8 +722,8 @@ body {
 }
 .hud-score .coin svg { width: 22px; height: 26px; }
 .hud-score .meta { display: flex; flex-direction: column; line-height: 1; }
-.hud-score .num { font-size: 27px; color: var(--opd-amber-d); }
-.hud-score .lbl { font-size: 10px; letter-spacing: 1.6px; color: #9fb3c7; margin-top: 3px; }
+.hud-score .num { font-size: 27px; color: var(--opd-score-text); }
+.hud-score .lbl { font-size: 10px; letter-spacing: 1.6px; color: var(--opd-muted); margin-top: 3px; }
 
 /* ===== Interphase loader ===== */
 .loader-bg {

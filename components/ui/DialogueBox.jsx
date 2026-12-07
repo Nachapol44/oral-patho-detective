@@ -31,9 +31,9 @@ export default function DialogueBox({ speaker, children, actions, tone = "purple
             background: t.grad,
             color: "#fff",
             padding: "6px 18px",
-            borderRadius: 12,
+            borderRadius: "var(--opd-radius)",
             fontSize: 16,
-            boxShadow: "0 4px 12px rgba(113,1,147,.3)",
+            boxShadow: "var(--opd-shadow-1)",
           }}
         >
           {speaker}
@@ -41,7 +41,7 @@ export default function DialogueBox({ speaker, children, actions, tone = "purple
       )}
       <div
         className="opd-card"
-        style={{ padding: "26px 26px 22px", borderRadius: 22, border: `3px solid ${t.border}`, boxShadow: "0 12px 30px rgba(113,1,147,.16)" }}
+        style={{ padding: "26px 26px 22px", borderRadius: "var(--opd-radius)", border: `3px solid ${t.border}`, boxShadow: "var(--opd-shadow-1)" }}
       >
         <div
           style={{

@@ -17,16 +17,16 @@ function starsFromScore(score) {
   return 0;
 }
 
-function Star({ filled, size = 30 }) {
+function Star({ filled, size = "lg" }) {
   return (
-    <GameIcon name={filled ? "feedback/star-on" : "feedback/star-off"} size={size}
+    <GameIcon name={filled ? "feedback/star-on" : "feedback/star-off"} size={size} alt={filled ? "ได้ดาว" : "ยังไม่ได้ดาว"}
       style={{ filter: filled ? "drop-shadow(0 2px 3px rgba(240,147,14,.4))" : "none" }} />
   );
 }
 
 function Stars({ n }) {
   return (
-    <div style={{ display: "flex", gap: 5, height: 30, alignItems: "center" }}>
+    <div style={{ display: "flex", gap: 5, height: 32, alignItems: "center" }}>
       {[1, 2, 3].map((i) => (
         <Star key={i} filled={i <= n} />
       ))}
@@ -36,7 +36,7 @@ function Stars({ n }) {
 
 function LockIcon() {
   return (
-    <GameIcon name="feedback/lock" size={38} />
+    <GameIcon alt="ยังล็อกอยู่" name="feedback/lock" size="xl" />
   );
 }
 
@@ -137,7 +137,7 @@ export default function Stages() {
       {/* top bar — Home */}
       <div style={{ padding: "22px 28px" }}>
         <Link href="/" title="Home" className="opd-card" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", textDecoration: "none" }}>
-          <GameIcon name="hud/home" size={22} />
+          <GameIcon alt="กลับหน้าหลัก" name="hud/home" size="md" />
         </Link>
       </div>
 
@@ -156,14 +156,14 @@ export default function Stages() {
 
       {/* tutorial gate — must complete the tutorial (case 0) before any real case unlocks */}
       {!tutorialDone && (
-        <div className="opd-card" style={{ maxWidth: 540, margin: "0 auto 34px", padding: "24px 26px", textAlign: "center", border: "3px solid var(--opd-line)" }}>
+        <div className="opd-card" style={{ maxWidth: 540, margin: "0 auto 34px", padding: "24px 26px", textAlign: "center", border: "var(--opd-border)" }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
-            <span style={{ width: 66, height: 66, borderRadius: 18, background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(47,134,214,.4)" }}>
-              <GameIcon name="hud/grad-cap" size={34} />
+            <span style={{ width: 66, height: 66, borderRadius: "var(--opd-radius)", background: "linear-gradient(180deg,#5fb0ee,#2f86d6)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--opd-shadow-1)" }}>
+              <GameIcon name="hud/grad-cap" size="xl" />
             </span>
           </div>
           <h2 style={{ fontSize: 23, color: "var(--opd-purple)", marginBottom: 6 }}>Start with the Tutorial</h2>
-          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "#6d6577", fontSize: 15, lineHeight: 1.5, marginBottom: 18 }}>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 15, lineHeight: 1.5, marginBottom: 18 }}>
             Play the tutorial once to learn the tools — then every case unlocks. It's quick and nothing is graded.
           </p>
           <Link href="/play/0" className="opd-btn btn-play tut-glow" style={{ width: "auto", padding: "13px 34px", fontSize: 18, margin: "0 auto", display: "inline-flex" }}>
@@ -174,7 +174,7 @@ export default function Stages() {
       )}
 
       {cases.length === 0 ? (
-        <p style={{ textAlign: "center", color: "#9a8aa6", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
+        <p style={{ textAlign: "center", color: "var(--opd-muted)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
           No cases found in the database.
         </p>
       ) : (
@@ -201,13 +201,13 @@ export default function Stages() {
                 <Stars n={unlocked ? starsFromScore(scores[c.id]) : 0} />
                 {played.has(c.id) ? (
                   /* completed → best record chip (same look as the result screen): #rank · pts */
-                  <div style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "6px 14px", borderRadius: 20, background: "#fff", border: "1px solid var(--opd-line)", boxShadow: "0 4px 10px rgba(31,95,168,.12)" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-purple)", fontSize: 14 }}>
-                      <GameIcon name="hud/trophy" size={14} />
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "6px 14px", whiteSpace: "nowrap", borderRadius: "var(--opd-radius)", background: "#fff", border: "var(--opd-border)", boxShadow: "var(--opd-shadow-1)" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-accent-text)", fontSize: 14 }}>
+                      <GameIcon name="hud/trophy" size="md" />
                       #{ranks[c.id] ?? "—"}
                     </span>
                     <span style={{ width: 1, height: 14, background: "var(--opd-line)" }} />
-                    <span style={{ color: "var(--opd-amber-d)", fontSize: 14 }}>{(scores[c.id] || 0).toLocaleString()} pts</span>
+                    <span style={{ color: "var(--opd-score-text)", fontSize: 14 }}>{(scores[c.id] || 0).toLocaleString()} pts</span>
                   </div>
                 ) : c.id === currentId ? (
                   /* the case to play next */
@@ -233,8 +233,8 @@ export default function Stages() {
                 )}
                 {unlocked && (
                   <Link href={`/leaderboard?case=${c.id}`} title="Case leaderboard"
-                    style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none", fontSize: 13, color: "var(--opd-purple)", background: "#fff", border: "2px solid var(--opd-line)", borderRadius: 20, padding: "5px 12px", boxShadow: "0 3px 8px rgba(31,95,168,.12)" }}>
-                    <GameIcon name="hud/trophy" size={15} />
+                    style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none", fontSize: 13, color: "var(--opd-accent-text)", background: "#fff", border: "var(--opd-border)", borderRadius: "var(--opd-radius)", padding: "5px 12px", boxShadow: "var(--opd-shadow-1)" }}>
+                    <GameIcon name="hud/trophy" size="md" />
                     Ranking
                   </Link>
                 )}
