@@ -39,7 +39,7 @@ export default function HistoViewer({ imgUrl, size = 420, dark = false, gray = f
       {/* gray (quiz) variant keeps the slide bright — no darkening vignette/glint */}
       {!gray && <div className="scope-vig" />}
       {!gray && <div className="scope-glint" />}
-      <div className="opd-hint" style={{ position: "absolute", bottom: 14, left: "50%", transform: "translateX(-50%)", pointerEvents: "none", fontSize: 13, padding: "6px 14px" }}>
+      <div className="opd-hint" style={{ position: "absolute", bottom: 14, left: "50%", transform: "translateX(-50%)", pointerEvents: "none", fontSize: 14, padding: "6px 14px" }}>
         Drag to move the slide
       </div>
     </div>

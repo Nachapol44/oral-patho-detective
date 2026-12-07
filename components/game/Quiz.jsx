@@ -49,11 +49,11 @@ export default function Quiz({ questions, onDone, onProgress, onCorrect, inline 
           <GameIcon name="exam/flask" size="md" />
           {title}
         </span>
-        <span style={{ fontSize: compact ? 13 : 14, opacity: 0.85 }}>Q{qi + 1}/{questions.length}</span>
+        <span style={{ fontSize: compact ? 14 : 14, opacity: 0.85 }}>Q{qi + 1}/{questions.length}</span>
       </div>
       <div style={{ padding: compact ? 15 : 20, overflowY: "auto" }}>
         <div key={qi} style={{ animation: "quiz-in .3s cubic-bezier(.22,1,.36,1) both" }}>
-          <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: compact ? 15.5 : 17, color: "var(--opd-ink)", marginBottom: compact ? 13 : 18, lineHeight: 1.45 }}>{q.q}</div>
+          <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: compact ? 16.5 : 18, color: "var(--opd-ink)", marginBottom: compact ? 13 : 18, lineHeight: 1.45 }}>{q.q}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: compact ? 8 : 10 }}>
             {q.choices.map((c, i) => {
               let st = {};
@@ -69,9 +69,9 @@ export default function Quiz({ questions, onDone, onProgress, onCorrect, inline 
               if (hint) st = { ...st, borderColor: "var(--opd-success)", borderStyle: "dashed", background: "#f0fcf6", animation: "tut-pulse 1.2s ease-out infinite" };
               return (
                 <button key={i} onClick={() => pick(i)} disabled={confirmed} className="quiz-choice"
-                  style={{ boxShadow: confirmed ? "none" : "0 3px 0 var(--opd-outline)", position: "relative", textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: compact ? 14 : 15, padding: compact ? "9px 12px" : "12px 14px", borderRadius: compact ? 10 : 12, border: "var(--opd-border)", background: "#fff", color: "var(--opd-ink)", cursor: confirmed ? "default" : "pointer", transition: "background .15s, border-color .15s, color .15s, transform .1s", animation: `quiz-choice-in .28s ease both`, animationDelay: `${0.04 * i}s`, ...st }}>
+                  style={{ boxShadow: confirmed ? "none" : "0 3px 0 var(--opd-outline)", position: "relative", textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: compact ? 15 : 16, padding: compact ? "9px 12px" : "12px 14px", borderRadius: compact ? 10 : 12, border: "var(--opd-border)", background: "#fff", color: "var(--opd-ink)", cursor: confirmed ? "default" : "pointer", transition: "background .15s, border-color .15s, color .15s, transform .1s", animation: `quiz-choice-in .28s ease both`, animationDelay: `${0.04 * i}s`, ...st }}>
                   {c}{confirmed && i === q.answer ? "  ✓" : confirmed && i === picked ? "  ✗" : ""}
-                  {hint && <span style={{ position: "absolute", top: "50%", right: 10, transform: "translateY(-50%)", fontSize: 11, letterSpacing: 0.5, color: "#fff", background: "var(--opd-success)", padding: "2px 8px", borderRadius: "var(--opd-radius)" }}>answer</span>}
+                  {hint && <span style={{ position: "absolute", top: "50%", right: 10, transform: "translateY(-50%)", fontSize: 12.5, letterSpacing: 0.5, color: "#fff", background: "var(--opd-success)", padding: "2px 8px", borderRadius: "var(--opd-radius)" }}>answer</span>}
                 </button>
               );
             })}
@@ -80,14 +80,14 @@ export default function Quiz({ questions, onDone, onProgress, onCorrect, inline 
 
         <div style={{ marginTop: compact ? 13 : 18, minHeight: compact ? 40 : 44, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           {!confirmed && lockConfirm && lockHint
-            ? <span style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 12.5, color: "#e08a00" }}>{lockHint}</span>
+            ? <span style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, color: "#e08a00" }}>{lockHint}</span>
             : <span />}
           {!confirmed ? (
             <button className={"opd-btn btn-play" + (highlight && picked != null && !lockConfirm ? " tut-glow" : "")} style={{ width: "auto", padding: compact ? "9px 24px" : "11px 28px", fontSize: compact ? 16 : 17, margin: 0, opacity: (picked == null || lockConfirm) ? 0.5 : 1, cursor: (picked == null || lockConfirm) ? "not-allowed" : "pointer" }} onClick={confirm} disabled={picked == null || lockConfirm}>
               Confirm
             </button>
           ) : (
-            <span style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-muted)" }}>{isLast ? "Finishing…" : "Next question…"}</span>
+            <span style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, color: "var(--opd-muted)" }}>{isLast ? "Finishing…" : "Next question…"}</span>
           )}
         </div>
       </div>

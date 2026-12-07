@@ -27,11 +27,11 @@ export default function EvidenceLog({ id, open, onClose }) {
             <div key={"f" + i} style={{ position: "relative", background: "#fff", border: "var(--opd-chip-border)", borderRadius: "var(--opd-radius)", padding: "14px 14px 14px 18px", overflow: "hidden" }}>
               <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 6, background: "linear-gradient(180deg,#f5b748,#e08a00)" }} />
               <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 9 }}>
-                <span style={{ fontSize: 11, letterSpacing: 1, color: "var(--opd-score-text)", background: "#fdf0d8", padding: "3px 9px", borderRadius: "var(--opd-radius)" }}>FINDING</span>
-                <span style={{ color: "var(--opd-ink)", fontSize: 14 }}>{f.label}</span>
+                <span style={{ fontSize: 12.5, letterSpacing: 1, color: "var(--opd-score-text)", background: "#fdf0d8", padding: "3px 9px", borderRadius: "var(--opd-radius)" }}>FINDING</span>
+                <span style={{ color: "var(--opd-ink)", fontSize: 15 }}>{f.label}</span>
               </div>
               {f.img && <img src={f.img} alt={f.label} onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ width: "100%", borderRadius: 10, marginBottom: 9, border: "var(--opd-border)" }} />}
-              <div style={{ color: "var(--opd-muted)", fontSize: 14, lineHeight: 1.5 }}>{f.text}</div>
+              <div style={{ color: "var(--opd-ink)", fontSize: 15.5, lineHeight: 1.55 }}>{f.text}</div>
             </div>
           ))}
 
@@ -47,11 +47,11 @@ export default function EvidenceLog({ id, open, onClose }) {
             <div key={a.question} style={{ position: "relative", background: "#fff", border: "var(--opd-chip-border)", borderRadius: "var(--opd-radius)", padding: "14px 14px 14px 18px", overflow: "hidden" }}>
               <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 6, background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))" }} />
               <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 9 }}>
-                <span style={{ width: 26, height: 26, borderRadius: 8, background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, flex: "none" }}>{i + 1}</span>
-                <span style={{ fontSize: 11, letterSpacing: 1, color: "var(--opd-accent-text)", background: "var(--opd-sky)", padding: "3px 9px", borderRadius: "var(--opd-radius)" }}>HISTORY</span>
+                <span style={{ width: 26, height: 26, borderRadius: 8, background: "var(--opd-btn-fill)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, flex: "none" }}>{i + 1}</span>
+                <span style={{ fontSize: 12.5, letterSpacing: 1, color: "var(--opd-accent-text)", background: "var(--opd-sky)", padding: "3px 9px", borderRadius: "var(--opd-radius)" }}>HISTORY</span>
               </div>
-              <div style={{ color: "var(--opd-ink)", fontSize: 15, marginBottom: 9 }}>{a.question}</div>
-              <div style={{ background: "#eef6fb", borderRadius: 10, padding: "8px 12px", color: "var(--opd-ink)", fontSize: 14, lineHeight: 1.45 }}>{a.answer}</div>
+              <div style={{ color: "var(--opd-ink)", fontSize: 16, marginBottom: 9 }}>{a.question}</div>
+              <div style={{ background: "#eef6fb", borderRadius: 10, padding: "8px 12px", color: "var(--opd-ink)", fontSize: 15.5, lineHeight: 1.5 }}>{a.answer}</div>
             </div>
           ))}
         </div>

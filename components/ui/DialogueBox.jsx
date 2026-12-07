@@ -3,7 +3,7 @@
 // Reusable NPC dialogue box (visual-novel style, bottom of screen).
 // <DialogueBox speaker="MR. Petro · 45 · Male" actions={...}>line text</DialogueBox>
 const TONES = {
-  purple: { grad: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", border: "var(--opd-line)" },
+  purple: { grad: "var(--opd-btn-fill)", border: "var(--opd-line)" },
   blue: { grad: "linear-gradient(180deg,#5b9bf0,#2563eb)", border: "#cfe0fb" },
 };
 

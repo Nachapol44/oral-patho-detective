@@ -12,11 +12,11 @@ const PAGE = 10;
 
 // vivid medal blocks for top 3
 const MEDAL = {
-  1: { bg: "linear-gradient(135deg,#f6c64b,#e08a00)", ring: "#e08a00", label: "GOLD" },
-  2: { bg: "linear-gradient(135deg,#c2ccd6,#8a96a4)", ring: "#8a96a4", label: "SILVER" },
-  3: { bg: "linear-gradient(135deg,#d68f54,#a85f25)", ring: "#a85f25", label: "BRONZE" },
+  1: { bg: "linear-gradient(135deg,#f8d06a,#eea21f)", ring: "#e08a00", num: "#a85a00", label: "GOLD" },
+  2: { bg: "linear-gradient(135deg,#d3dbe3,#a3aebb)", ring: "#8a96a4", num: "#4f5b68", label: "SILVER" },
+  3: { bg: "linear-gradient(135deg,#e7a874,#c47a3e)", ring: "#a85f25", num: "#8a4a17", label: "BRONZE" },
 };
-const GOLD_TEXT = "#fff6d8";
+const GOLD_TEXT = "var(--opd-outline)"; // navy on the light medal tints: 5:1 or better
 const fmtT = (s) => (s == null ? "—" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`);
 
 function LeaderboardInner() {
@@ -113,7 +113,7 @@ function LeaderboardInner() {
 
       <div style={{ maxWidth: 620, margin: "0 auto", padding: "0 20px" }}>
         {/* header bar */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "12px 18px", marginBottom: 12, borderRadius: 14, background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-purple)", fontSize: 14, letterSpacing: 1.2 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "12px 18px", marginBottom: 12, borderRadius: 14, background: "#fff", border: "2px solid var(--opd-line)", color: "var(--opd-accent-text)", fontSize: 14, letterSpacing: 1.2 }}>
           <span style={{ width: 48 }}>RANK</span>
           <span style={{ flex: 1 }}>PLAYER</span>
           <span style={{ width: 78, textAlign: "right" }}>{caseId ? "SCORE" : "TOTAL"}</span>
@@ -144,18 +144,18 @@ function LeaderboardInner() {
                   }}
                 >
                   <div style={{ width: 48 }}>
-                    <span style={{ width: 38, height: 38, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, color: medal ? medal.ring : "var(--opd-purple)", background: "#fff", border: medal ? "none" : "2px solid var(--opd-line)" }}>{rank}</span>
+                    <span style={{ width: 38, height: 38, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, color: medal ? medal.num : "var(--opd-accent-text)", background: "#fff", border: medal ? "none" : "2px solid var(--opd-line)" }}>{rank}</span>
                   </div>
                   <Avatar src={r.avatar} size={40} ring={false} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 17, color: txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {r.name} {isMe && <span style={{ fontSize: 13, color: medal ? GOLD_TEXT : "var(--opd-purple)" }}>(you)</span>}
+                      {r.name} {isMe && <span style={{ fontSize: 14, color: medal ? GOLD_TEXT : "var(--opd-accent-text)" }}>(you)</span>}
                     </div>
-                    {medal && <div style={{ fontSize: 11, color: GOLD_TEXT, letterSpacing: 1, opacity: 0.9 }}>{medal.label}</div>}
+                    {medal && <div style={{ fontSize: 12.5, color: GOLD_TEXT, letterSpacing: 1 }}>{medal.label}</div>}
                   </div>
-                  <span style={{ width: 78, textAlign: "right", fontSize: 20, color: medal ? GOLD_TEXT : "var(--opd-purple)" }}>{r.total.toLocaleString()}</span>
-                  {!caseId && <span style={{ width: 56, textAlign: "right", fontSize: 16, color: medal ? GOLD_TEXT : "#8a7a98", opacity: medal ? 0.9 : 1 }}>{r.avg}</span>}
-                  <span style={{ width: 64, textAlign: "right", fontSize: 15, fontVariantNumeric: "tabular-nums", color: medal ? GOLD_TEXT : "#8a7a98", opacity: medal ? 0.9 : 1 }}>{fmtT(r.time)}</span>
+                  <span style={{ width: 78, textAlign: "right", fontSize: 20, color: medal ? GOLD_TEXT : "var(--opd-accent-text)" }}>{r.total.toLocaleString()}</span>
+                  {!caseId && <span style={{ width: 56, textAlign: "right", fontSize: 16, color: medal ? GOLD_TEXT : "var(--opd-muted)" }}>{r.avg}</span>}
+                  <span style={{ width: 64, textAlign: "right", fontSize: 15, fontVariantNumeric: "tabular-nums", color: medal ? GOLD_TEXT : "var(--opd-muted)" }}>{fmtT(r.time)}</span>
                 </div>
               );
             })}

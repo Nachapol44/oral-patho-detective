@@ -62,12 +62,12 @@ export default function LoginPage() {
           <div style={{ fontSize: 26, color: "var(--opd-purple)", lineHeight: 1 }}>
             ORAL PATHO DETECTIVE
           </div>
-          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 13, marginTop: 8 }}>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 14, marginTop: 8 }}>
             {mode === "login" ? "Log in to start investigating" : "Register a new student account"}
           </p>
         </div>
 
-        <label style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>
+        <label style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>
           Student ID
         </label>
         <input
@@ -79,7 +79,7 @@ export default function LoginPage() {
           style={{ marginBottom: 14 }}
         />
 
-        <label style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>
+        <label style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>
           Password
         </label>
         <input
@@ -93,12 +93,12 @@ export default function LoginPage() {
         />
 
         {msg && (
-          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-danger-text)", background: "var(--opd-danger-bg)", border: "1px solid #f6c9d6", padding: 10, borderRadius: 10, marginBottom: 14 }}>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, color: "var(--opd-danger-text)", background: "var(--opd-danger-bg)", border: "1px solid #f6c9d6", padding: 10, borderRadius: 10, marginBottom: 14 }}>
             <GameIcon name="feedback/warning" size="sm" style={{ marginRight: 4 }} />{msg}
           </p>
         )}
         {ok && (
-          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-success-text)", background: "#eafaf0", border: "1px solid #bfe8cf", padding: 10, borderRadius: 10, marginBottom: 14 }}>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, color: "var(--opd-success-text)", background: "#eafaf0", border: "1px solid #bfe8cf", padding: 10, borderRadius: 10, marginBottom: 14 }}>
             ✓ {ok}
           </p>
         )}
@@ -125,7 +125,7 @@ export default function LoginPage() {
             border: "none",
             cursor: "pointer",
             fontFamily: "'IBM Plex Sans Thai',sans-serif",
-            fontSize: 13,
+            fontSize: 14,
             color: "var(--opd-muted)",
             textDecoration: "underline",
             textUnderlineOffset: 3,

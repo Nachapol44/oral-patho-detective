@@ -138,7 +138,7 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(8,28,52,.62)", backdropFilter: "blur(3px)", overflowY: "auto", display: "flex", padding: "20px 12px", animation: "opd-fade .25s ease both" }}>
-      <div className="opd-card" style={{ position: "relative", maxWidth: 960, width: "100%", margin: "auto", padding: "20px 18px 24px", background: "linear-gradient(180deg,#ffffff 0%,#f4f9ff 100%)", animation: "pop-in-lg .4s cubic-bezier(.34,1.56,.64,1) both" }}>
+      <div className="opd-card" style={{ position: "relative", maxWidth: "min(960px, max(340px, calc((100vh - 380px) * 16 / 9 + 36px)))", width: "100%", margin: "auto", padding: "20px 18px 24px", background: "linear-gradient(180deg,#ffffff 0%,#f4f9ff 100%)", animation: "pop-in-lg .4s cubic-bezier(.34,1.56,.64,1) both" }}>
 
         {/* title */}
         <div style={{ textAlign: "center", marginBottom: 6 }}>
@@ -147,7 +147,7 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
             LABEL THE SLIDE
           </span>
         </div>
-        <p style={{ textAlign: "center", color: "var(--opd-muted)", fontSize: 14, marginBottom: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
+        <p style={{ textAlign: "center", color: "var(--opd-muted)", fontSize: 15, marginBottom: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
           Drag each term onto its empty box. Correct answers lock <b style={{ color: "var(--opd-success-text)" }}>green</b>; wrong ones bounce back. Label every box to continue.
         </p>
 
@@ -166,13 +166,19 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 1 }}>
             {boxes.map((b, i) => {
               const a = anchorOf(b), p = boxOf(b); const on = solved[i] != null;
-              return <line key={i} x1={a.x} y1={a.y} x2={p.x} y2={p.y} stroke={on ? "var(--opd-success)" : "rgba(255,255,255,.9)"} strokeWidth="0.4" strokeDasharray={on ? "0" : "1.4 1.2"} vectorEffect="non-scaling-stroke" style={{ strokeWidth: on ? 2 : 1.5 }} />;
+              // navy outline under a white dash (green once solved), so the line reads on any stain colour
+              return (
+                <g key={i}>
+                  <line x1={a.x} y1={a.y} x2={p.x} y2={p.y} stroke="var(--opd-outline)" strokeOpacity="0.85" strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: on ? 6 : 5.5 }} />
+                  <line x1={a.x} y1={a.y} x2={p.x} y2={p.y} stroke={on ? "var(--opd-success)" : "#ffffff"} strokeLinecap="round" strokeDasharray={on ? "0" : "7 5"} vectorEffect="non-scaling-stroke" style={{ strokeWidth: on ? 3 : 2.5 }} />
+                </g>
+              );
             })}
           </svg>
           {/* feature dots (anchors) */}
           {boxes.map((b, i) => {
             const a = anchorOf(b), on = solved[i] != null;
-            return <span key={"a" + i} style={{ position: "absolute", left: `${a.x}%`, top: `${a.y}%`, transform: "translate(-50%,-50%)", width: 12, height: 12, borderRadius: "50%", background: on ? "var(--opd-success)" : "#fff", border: `2px solid ${on ? "#0f7a52" : "var(--opd-purple)"}`, boxShadow: "var(--opd-shadow-1)", zIndex: 2, pointerEvents: "none" }} />;
+            return <span key={"a" + i} style={{ position: "absolute", left: `${a.x}%`, top: `${a.y}%`, transform: "translate(-50%,-50%)", width: 16, height: 16, borderRadius: "50%", background: on ? "var(--opd-success)" : "#fff", border: "3px solid var(--opd-outline)", boxShadow: "0 0 0 3px rgba(255,255,255,.85)", zIndex: 2, pointerEvents: "none" }} />;
           })}
 
           {/* label boxes (drop targets) */}
@@ -188,7 +194,7 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
                   display: "flex", alignItems: "center", justifyContent: "center",
                   fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, fontWeight: 600, lineHeight: 1.2,
                   border: on ? "2.5px solid #21b378" : wrong === i ? "2.5px solid #e0356b" : hover ? "3px solid #7bd0ff" : guideT ? "3px dashed var(--opd-amber)" : "2.5px dashed #ffffff",
-                  background: on ? "rgba(233,250,240,.97)" : wrong === i ? "rgba(253,238,242,.97)" : hover ? "rgba(47,134,214,.62)" : guideT ? "rgba(90,58,0,.4)" : "rgba(20,40,70,.42)",
+                  background: on ? "rgba(233,250,240,.97)" : wrong === i ? "rgba(253,238,242,.97)" : hover ? "rgba(47,134,214,.62)" : guideT ? "rgba(90,58,0,.4)" : "rgba(16,26,38,.66)",
                   color: on ? "var(--opd-success-text)" : wrong === i ? "var(--opd-danger-text)" : "#fff",
                   backdropFilter: on ? "none" : "blur(1px)",
                   boxShadow: on ? "0 6px 16px rgba(33,179,120,.35)" : hover ? "0 0 0 4px rgba(123,208,255,.35), 0 6px 18px rgba(0,0,0,.4)" : guideT ? "0 0 0 4px rgba(245,144,20,.28)" : "0 4px 12px rgba(0,0,0,.35)",
@@ -212,7 +218,7 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
 
         {/* progress */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "14px 2px 10px" }}>
-          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-accent-text)", letterSpacing: 0.5 }}>{count}/{boxes.length} LABELED</span>
+          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: "var(--opd-accent-text)", letterSpacing: 0.5 }}>{count}/{boxes.length} LABELED</span>
           <div style={{ flex: 1, height: 8, borderRadius: 6, background: "#e6eef5", overflow: "hidden" }}>
             <div style={{ height: "100%", width: `${boxes.length ? (count / boxes.length) * 100 : 0}%`, background: "linear-gradient(90deg,#5fe0a0,#21b378)", borderRadius: 6, transition: "width .35s ease" }} />
           </div>

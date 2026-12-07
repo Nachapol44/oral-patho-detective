@@ -154,8 +154,8 @@ export default function Stages() {
               <GameIcon name="hud/grad-cap" size="xl" />
             </span>
           </div>
-          <h2 style={{ fontSize: 23, color: "var(--opd-purple)", marginBottom: 6 }}>Start with the Tutorial</h2>
-          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 15, lineHeight: 1.5, marginBottom: 18 }}>
+          <h2 style={{ fontSize: 23, color: "var(--opd-accent-text)", marginBottom: 6 }}>Start with the Tutorial</h2>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 16, lineHeight: 1.5, marginBottom: 18 }}>
             Play the tutorial once to learn the tools — then every case unlocks. It's quick and nothing is graded.
           </p>
           <Link href="/play/0" className="opd-btn btn-play tut-glow" style={{ width: "auto", padding: "13px 34px", fontSize: 18, margin: "0 auto", display: "inline-flex" }}>

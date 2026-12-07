@@ -19,7 +19,7 @@ export default function PatientRecord({ id, data, history = [], onNext, onClose,
       ? data.history.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
       : (history || []).map((h) => (typeof h === "string" ? h : h.answer || h.question || "")).filter(Boolean);
 
-  const label = { fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-purple-d)", letterSpacing: 0.5, marginBottom: 6, textTransform: "uppercase" };
+  const label = { fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: "var(--opd-purple-d)", letterSpacing: 0.5, marginBottom: 6, textTransform: "uppercase" };
   const panel = { background: "var(--opd-surface)", borderRadius: "var(--opd-radius)", padding: "11px 14px", border: "2px solid var(--opd-line)" }; // inner box: flat, so the outer card stays the focal frame
 
   return (
@@ -27,7 +27,7 @@ export default function PatientRecord({ id, data, history = [], onNext, onClose,
       onClick={(e) => e.stopPropagation()}
       className="pr-board"
       style={{
-        position: "relative", display: "flex", width: "min(95vw, 760px)", height: "min(440px, 86vh)",
+        position: "relative", display: "flex", width: "min(95vw, 760px)", minHeight: "min(440px, 86vh)", maxHeight: "86vh",
         background: "linear-gradient(160deg,#d9eefc,#b6ddf6)", border: "var(--opd-border)", borderRadius: "var(--opd-radius)",
         boxShadow: "var(--opd-shadow-panel)", overflow: "hidden", ...cardStyle,
       }}
@@ -46,29 +46,29 @@ export default function PatientRecord({ id, data, history = [], onNext, onClose,
 
       {/* RIGHT — info + history */}
       <div className="pr-info" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", padding: "18px 46px 18px 22px", overflowY: "auto" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-purple-d)", letterSpacing: 0.5 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, paddingRight: onClose ? 30 : 0 }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: "var(--opd-purple-d)", letterSpacing: 0.5 }}>
             <GameIcon name="hud/patient-file" size="sm" />
             PATIENT RECORD
           </span>
-          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-accent-text)", background: "var(--opd-readout-bg)", border: "var(--opd-chip-border)", borderRadius: 999, padding: "2px 10px" }}>CASE #{id}</span>
+          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: "var(--opd-accent-text)", background: "var(--opd-readout-bg)", border: "var(--opd-chip-border)", borderRadius: 999, padding: "2px 10px" }}>CASE #{id}</span>
         </div>
 
-        <div style={{ fontSize: 22, color: "var(--opd-ink)", lineHeight: 1.2, marginBottom: 9, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{data.patient_name || "Unknown Patient"}</div>
+        <div style={{ fontSize: 22, color: "var(--opd-ink)", lineHeight: 1.2, marginBottom: 9 }}>{data.patient_name || "Unknown Patient"}</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 16 }}>
-          {age != null && age !== "" && <span className="opd-chip" style={{ fontSize: 13, color: "var(--opd-purple-d)", background: "var(--opd-readout-bg)", padding: "3px 12px" }}>Age {age}</span>}
-          {gender != null && gender !== "" && <span className="opd-chip" style={{ fontSize: 13, color: "var(--opd-purple-d)", background: "var(--opd-readout-bg)", padding: "3px 12px" }}>{gender}</span>}
+          {age != null && age !== "" && <span className="opd-chip" style={{ fontSize: 14, color: "var(--opd-purple-d)", background: "var(--opd-readout-bg)", padding: "3px 12px" }}>Age {age}</span>}
+          {gender != null && gender !== "" && <span className="opd-chip" style={{ fontSize: 14, color: "var(--opd-purple-d)", background: "var(--opd-readout-bg)", padding: "3px 12px" }}>{gender}</span>}
         </div>
 
         <div style={{ marginBottom: 14 }}>
           <div style={label}>Chief Complaint</div>
-          <div style={{ ...panel, fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-ink)", fontSize: 15, lineHeight: 1.55, borderLeft: "4px solid var(--opd-purple-l)" }}>{data.chief_complaint || "—"}</div>
+          <div style={{ ...panel, fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-ink)", fontSize: 16.5, lineHeight: 1.55, borderLeft: "4px solid var(--opd-purple-l)" }}>{data.chief_complaint || "—"}</div>
         </div>
 
         {items.length > 0 && (
           <div>
             <div style={label}>History</div>
-            <ul style={{ ...panel, margin: 0, paddingLeft: 32, fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-ink)", fontSize: 15, lineHeight: 1.6, listStyle: "disc" }}>
+            <ul style={{ ...panel, margin: 0, paddingLeft: 32, fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-ink)", fontSize: 16.5, lineHeight: 1.6, listStyle: "disc" }}>
               {items.map((t, i) => <li key={i} style={{ marginBottom: 4 }}>{t}</li>)}
             </ul>
           </div>

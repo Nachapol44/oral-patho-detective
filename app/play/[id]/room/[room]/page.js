@@ -361,19 +361,19 @@ export default function Room() {
 
       {/* tutorial — chat bubble pointing at the File/Evidence dock until both are opened */}
       {isTutorial && showHub && !done.xray && !tutReady && (
-        <div className="hud-hint" style={{ position: "fixed", top: 92, left: 96, zIndex: 71, maxWidth: 226, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: "var(--opd-radius)", padding: "10px 14px", boxShadow: "var(--opd-shadow-panel)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13.5, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out infinite" }}>
+        <div className="hud-hint" style={{ position: "fixed", top: 92, left: 96, zIndex: 71, maxWidth: 226, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: "var(--opd-radius)", padding: "10px 14px", boxShadow: "var(--opd-shadow-panel)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out infinite" }}>
           <span style={{ position: "absolute", left: -10, top: 22, width: 0, height: 0, borderTop: "9px solid transparent", borderBottom: "9px solid transparent", borderRight: "10px solid var(--opd-purple)" }} />
           <span style={{ position: "absolute", left: -7, top: 23, width: 0, height: 0, borderTop: "8px solid transparent", borderBottom: "8px solid transparent", borderRight: "8px solid #fff" }} />
-          <b style={{ color: "var(--opd-purple)" }}>Open these first!</b> Tap the glowing <b>Patient File</b> &amp; <b>Evidence Log</b> to review your clues.
+          <b style={{ color: "var(--opd-accent-text)" }}>Open these first!</b> Tap the glowing <b>Patient File</b> &amp; <b>Evidence Log</b> to review your clues.
         </div>
       )}
 
       {/* tutorial — introduce the Quests panel after the tools, before X-ray */}
       {isTutorial && showHub && !done.xray && tutReady && !questSeen && (
-        <div className="hud-hint" style={{ position: "fixed", top: 150, left: 96, zIndex: 71, maxWidth: 230, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: "var(--opd-radius)", padding: "10px 14px", boxShadow: "var(--opd-shadow-panel)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13.5, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out infinite" }}>
+        <div className="hud-hint" style={{ position: "fixed", top: 150, left: 96, zIndex: 71, maxWidth: 230, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: "var(--opd-radius)", padding: "10px 14px", boxShadow: "var(--opd-shadow-panel)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out infinite" }}>
           <span style={{ position: "absolute", left: -10, top: 22, width: 0, height: 0, borderTop: "9px solid transparent", borderBottom: "9px solid transparent", borderRight: "10px solid var(--opd-purple)" }} />
           <span style={{ position: "absolute", left: -7, top: 23, width: 0, height: 0, borderTop: "8px solid transparent", borderBottom: "8px solid transparent", borderRight: "8px solid #fff" }} />
-          <b style={{ color: "var(--opd-purple)" }}>Open your Quests!</b> Tap the glowing checklist to see every task — and tap a quest to jump there. Then the X-RAY unlocks.
+          <b style={{ color: "var(--opd-accent-text)" }}>Open your Quests!</b> Tap the glowing checklist to see every task — and tap a quest to jump there. Then the X-RAY unlocks.
         </div>
       )}
 
@@ -401,7 +401,7 @@ export default function Room() {
               </span>
             </div>
             <h2 style={{ fontSize: 27, color: "var(--opd-purple)", marginBottom: 6 }}>TIME LIMIT</h2>
-            <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 15, lineHeight: 1.5 }}>You have <b style={{ color: "var(--opd-score-text)" }}>6:00</b> to solve this case.<br />The timer starts now — good luck!</p>
+            <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 16, lineHeight: 1.5 }}>You have <b style={{ color: "var(--opd-score-text)" }}>6:00</b> to solve this case.<br />The timer starts now — good luck!</p>
           </div>
         </div>
       )}
@@ -451,7 +451,7 @@ export default function Room() {
             </span>
           </div>
           <h2 style={{ fontSize: 28, color: "var(--opd-purple)", marginBottom: 8 }}>{info.title}</h2>
-          <p style={{ color: "var(--opd-muted)", fontSize: 15, marginBottom: 24, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{info.desc}</p>
+          <p style={{ color: "var(--opd-muted)", fontSize: 16, marginBottom: 24, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{info.desc}</p>
           <button className={"opd-btn btn-play" + (isTutorial ? " tut-glow" : "")} style={{ width: "auto", padding: "14px 34px", fontSize: 20, margin: "0 auto" }} onClick={startAction}>{info.action}</button>
         </div>
       )}
@@ -516,7 +516,7 @@ export default function Room() {
               </span>
             </div>
             <h2 style={{ fontSize: 26, color: "var(--opd-purple)", marginBottom: 6 }}>LAB INTERPRETATION</h2>
-            <p style={{ color: "var(--opd-muted)", fontSize: 15, marginBottom: 22, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>Answer {activeQuiz.length} question{activeQuiz.length > 1 ? "s" : ""} about the {activeTask === "xray" ? "radiograph" : "slide"}.</p>
+            <p style={{ color: "var(--opd-muted)", fontSize: 16, marginBottom: 22, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>Answer {activeQuiz.length} question{activeQuiz.length > 1 ? "s" : ""} about the {activeTask === "xray" ? "radiograph" : "slide"}.</p>
             <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 36px", fontSize: 19, margin: "0 auto" }} onClick={startQuiz}>Start ▸</button>
           </div>
         </div>
@@ -574,7 +574,7 @@ export default function Room() {
             <div
               onAnimationEnd={() => { if (flying) { setPaper(null); setFlying(false); complete(); } }}
               className={"pr-board" + (flying ? " paper-fly" : "")}
-              style={{ position: "relative", display: "flex", width: "min(95vw, 760px)", height: "min(440px, 86vh)", background: "linear-gradient(160deg,#d9eefc,#b6ddf6)", border: "var(--opd-border)", borderRadius: "var(--opd-radius)", boxShadow: "var(--opd-shadow-panel)", overflow: "hidden", animation: flying ? undefined : introAnim }}
+              style={{ position: "relative", display: "flex", width: "min(95vw, 760px)", minHeight: "min(440px, 86vh)", maxHeight: "86vh", background: "linear-gradient(160deg,#d9eefc,#b6ddf6)", border: "var(--opd-border)", borderRadius: "var(--opd-radius)", boxShadow: "var(--opd-shadow-panel)", overflow: "hidden", animation: flying ? undefined : introAnim }}
             >
               {/* left — clinical photo (framed, straight; shifted right to clear the ‹ tab) */}
               <div className="pr-photo" style={{ flex: "0 0 40%", minWidth: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px 14px 20px 52px" }}>
@@ -587,11 +587,11 @@ export default function Room() {
               </div>
               {/* right — findings (header fixed; only the panel scrolls so the scrollbar stays clear of the × ) */}
               <div className="pr-info" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", padding: "20px 22px 22px 26px", overflow: "hidden" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: "var(--opd-purple-d)", letterSpacing: 0.5, marginBottom: 12, paddingRight: 28 }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: "var(--opd-purple-d)", letterSpacing: 0.5, marginBottom: 12, paddingRight: 28 }}>
                   <GameIcon name="exam/report-page" size="sm" />
                   CLINICAL EXAMINATION
                 </span>
-                <div style={{ flex: 1, overflowY: "auto", background: "#fff", borderRadius: "var(--opd-radius)", padding: "13px 16px", border: "var(--opd-border)", borderLeft: "4px solid var(--opd-purple-l)", boxShadow: "none", fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-ink)", fontSize: 15, lineHeight: 1.6 }}>{paper.text || "—"}</div>
+                <div style={{ flex: 1, overflowY: "auto", background: "#fff", borderRadius: "var(--opd-radius)", padding: "13px 16px", border: "var(--opd-border)", borderLeft: "4px solid var(--opd-purple-l)", boxShadow: "none", fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-ink)", fontSize: 16, lineHeight: 1.6 }}>{paper.text || "—"}</div>
               </div>
               {/* ‹ back tab on the left edge (mirror of the › tab) → slide back to the patient record */}
               {!flying && (
@@ -619,7 +619,7 @@ export default function Room() {
               </div>
               <div style={{ padding: 18, overflowY: "auto" }}>
                 {paper.img && <img src={paper.img} alt={paper.label} onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ width: "100%", borderRadius: 10, marginBottom: 12, border: "var(--opd-border)" }} />}
-                <p style={{ color: "var(--opd-muted)", fontSize: 14, lineHeight: 1.55, textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{paper.text || "—"}</p>
+                <p style={{ color: "var(--opd-muted)", fontSize: 15.5, lineHeight: 1.55, textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{paper.text || "—"}</p>
               </div>
               {!flying && (
                 <div style={{ padding: "0 18px 18px", textAlign: "center" }}>
@@ -640,7 +640,7 @@ export default function Room() {
 
       <Modal open={modal === "locked"} onClose={() => setModal(null)} size="sm" title="Locked"
         footer={<button style={modalBtn.primary} onClick={() => setModal(null)}>Got it</button>}>
-        Complete the <b style={{ color: "var(--opd-purple)" }}>X-Ray</b> first to unlock the microscope.
+        Complete the <b style={{ color: "var(--opd-accent-text)" }}>X-Ray</b> first to unlock the microscope.
       </Modal>
 
       <Modal open={modal === "leave"} onClose={() => setModal(null)} size="sm" title="Leave Case?"
@@ -657,7 +657,7 @@ export default function Room() {
             <GameIcon name="hud/magnifier" size="lg" />
           </span>
           <div key={coach} style={{ flex: 1, background: "var(--opd-accent-bar)", color: "#fff", border: "var(--opd-border)", borderRadius: "20px 20px 20px 6px", padding: "15px 22px", fontSize: 17, lineHeight: 1.55, fontFamily: "'IBM Plex Sans Thai',sans-serif", boxShadow: "var(--opd-shadow-panel)", animation: "opd-pop .25s ease-out both" }}>
-            <span style={{ display: "inline-block", fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, letterSpacing: 1, background: "rgba(255,255,255,.22)", padding: "2px 10px", borderRadius: "var(--opd-radius)", marginBottom: 7 }}>COACH</span>
+            <span style={{ display: "inline-block", fontFamily: "'IBM Plex Mono',monospace", fontSize: 12.5, letterSpacing: 1, background: "rgba(255,255,255,.22)", padding: "2px 10px", borderRadius: "var(--opd-radius)", marginBottom: 7 }}>COACH</span>
             <div>{coach}</div>
           </div>
         </div>

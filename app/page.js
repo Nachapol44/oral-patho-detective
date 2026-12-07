@@ -103,10 +103,10 @@ export default function Home() {
   return (
     <main className="opd" style={{ position: "fixed", inset: 0 }}>
       <div className="teeth-bg" />
-      <div className="opd-corner" style={{ right: 24, top: 16, color: "var(--opd-muted)", fontSize: 13 }}>v1.0.0 · build 2026</div>
+      <div className="opd-corner" style={{ right: 24, top: 16, color: "var(--opd-muted)", fontSize: 14 }}>v1.0.0 · build 2026</div>
 
       {isAdmin && (
-        <Link href="/admin" title="Admin panel" style={{ position: "fixed", left: 24, top: 18, zIndex: 10, display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", padding: "9px 16px", borderRadius: "var(--opd-radius)", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", fontSize: 15, border: "var(--opd-border)", boxShadow: "var(--opd-shadow-1)" }}>
+        <Link href="/admin" title="Admin panel" style={{ position: "fixed", left: 24, top: 18, zIndex: 10, display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", padding: "9px 16px", borderRadius: "var(--opd-radius)", background: "var(--opd-btn-fill)", color: "#fff", fontSize: 15, border: "var(--opd-border)", boxShadow: "var(--opd-shadow-1)" }}>
           <GameIcon name="feedback/admin-shield" size="md" />
           Admin
         </Link>
@@ -165,7 +165,7 @@ export default function Home() {
           <Link href="/play/0" className={"opd-btn btn-2" + (isNew ? " tut-glow" : "")} style={{ position: "relative" }}>
             <GameIcon name="hud/grad-cap" size="md" />
             Tutorial
-            {isNew && <span style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", fontSize: 12, background: "var(--opd-amber)", color: "#5a3a00", padding: "4px 11px", borderRadius: 999, border: "1.5px solid var(--opd-amber-d)" }}>New? Start here!</span>}
+            {isNew && <span style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", fontSize: 14, background: "var(--opd-amber)", color: "#5a3a00", padding: "4px 11px", borderRadius: 999, border: "1.5px solid var(--opd-amber-d)" }}>New? Start here!</span>}
           </Link>
           <div style={{ display: "flex", gap: 12 }}>
             <Link href="/leaderboard" className="opd-btn btn-sm">
@@ -202,7 +202,7 @@ export default function Home() {
         {/* name (display name, else email prefix) */}
         <div style={{ textAlign: "center", padding: "8px 14px 4px" }}>
           <div title={playerName} style={{ fontSize: 18, color: "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{playerName}</div>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 3, fontSize: 11, letterSpacing: 0.5, color: "var(--opd-muted)" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 3, fontSize: 14, letterSpacing: 0.3, color: "var(--opd-muted)" }}>
             <GameIcon name="hud/magnifier" size="sm" />
             Detective
           </div>
@@ -215,12 +215,12 @@ export default function Home() {
               <GameIcon name="hud/trophy" size="sm" />
               #{rank ?? "—"}
             </span>
-            <span style={{ fontSize: 10, letterSpacing: 1.2, color: "var(--opd-muted)" }}>RANK</span>
+            <span style={{ fontSize: 12.5, letterSpacing: 1.2, color: "var(--opd-muted)" }}>RANK</span>
           </div>
           <div style={{ width: 1, background: "var(--opd-line)", margin: "9px 0" }} />
           <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "11px 4px" }}>
             <span style={{ fontSize: 18, color: "var(--opd-score-text)" }}>{totalPts.toLocaleString()}</span>
-            <span style={{ fontSize: 10, letterSpacing: 1.2, color: "var(--opd-muted)" }}>POINTS</span>
+            <span style={{ fontSize: 12.5, letterSpacing: 1.2, color: "var(--opd-muted)" }}>POINTS</span>
           </div>
         </div>
       </div>
@@ -238,22 +238,22 @@ export default function Home() {
           <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 18 }}>
             <Avatar src={avatarInput} size={72} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: 0.5, color: "var(--opd-accent-text)", marginBottom: 8 }}>PROFILE PICTURE</div>
+              <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, letterSpacing: 0.5, color: "var(--opd-accent-text)", marginBottom: 8 }}>PROFILE PICTURE</div>
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <label className="opd-btn btn-2" style={{ position: "relative", width: "auto", padding: "8px 16px", fontSize: 14, cursor: avBusy ? "default" : "pointer" }}>
                   {avBusy ? "Uploading…" : "Upload image"}
                   <input type="file" accept="image/*" onChange={onPickAvatar} disabled={avBusy} style={{ position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" }} />
                 </label>
-                {avatarInput && <button onClick={() => setAvatarInput(null)} style={{ background: "none", border: "none", color: "var(--opd-danger-text)", cursor: "pointer", fontSize: 13 }}>Remove</button>}
+                {avatarInput && <button onClick={() => setAvatarInput(null)} style={{ background: "none", border: "none", color: "var(--opd-danger-text)", cursor: "pointer", fontSize: 14 }}>Remove</button>}
               </div>
-              {avErr && <div style={{ color: "var(--opd-danger-text)", fontSize: 12, marginTop: 6 }}><GameIcon name="feedback/warning" size="sm" style={{ marginRight: 4 }} />{avErr}</div>}
+              {avErr && <div style={{ color: "var(--opd-danger-text)", fontSize: 14, marginTop: 6 }}><GameIcon name="feedback/warning" size="sm" style={{ marginRight: 4 }} />{avErr}</div>}
             </div>
           </div>
 
-          <label style={{ fontSize: 13, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>Display name</label>
+          <label style={{ fontSize: 14, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>Display name</label>
           <input className="opd-input" value={nameInput} onChange={(e) => setNameInput(e.target.value)} placeholder={user.email ? user.email.split("@")[0] : "Your name"} style={{ marginBottom: 16 }} />
 
-          <label style={{ fontSize: 13, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>Account</label>
+          <label style={{ fontSize: 14, color: "var(--opd-muted)", display: "block", marginBottom: 6 }}>Account</label>
           <div className="opd-input" style={{ background: "#f4f8fc", color: "var(--opd-muted)", userSelect: "all" }}>{user.email}</div>
         </div>
       </Modal>

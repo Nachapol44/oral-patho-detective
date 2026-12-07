@@ -316,11 +316,11 @@ export default function Diagnosis() {
 
       {/* chat hint pointing at the File / Evidence dock — until both have been opened */}
       {phase !== "report" && (fileDot || evDot) && (
-        <div className="hud-hint" style={{ position: "fixed", top: 90, left: 96, zIndex: 21, maxWidth: 232, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: "var(--opd-radius)", padding: "10px 14px", boxShadow: "var(--opd-shadow-panel)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13.5, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out infinite" }}>
+        <div className="hud-hint" style={{ position: "fixed", top: 90, left: 96, zIndex: 21, maxWidth: 232, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: "var(--opd-radius)", padding: "10px 14px", boxShadow: "var(--opd-shadow-panel)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out infinite" }}>
           {/* arrow pointing left at the dock */}
           <span style={{ position: "absolute", left: -10, top: 22, width: 0, height: 0, borderTop: "9px solid transparent", borderBottom: "9px solid transparent", borderRight: "10px solid var(--opd-purple)" }} />
           <span style={{ position: "absolute", left: -7, top: 23, width: 0, height: 0, borderTop: "8px solid transparent", borderBottom: "8px solid transparent", borderRight: "8px solid #fff" }} />
-          <b style={{ color: "var(--opd-purple)" }}>Review your clues!</b> Open the <b>Patient File</b> &amp; <b>Evidence Log</b> here before you diagnose.
+          <b style={{ color: "var(--opd-accent-text)" }}>Review your clues!</b> Open the <b>Patient File</b> &amp; <b>Evidence Log</b> here before you diagnose.
         </div>
       )}
 
@@ -359,7 +359,7 @@ export default function Diagnosis() {
           <div style={{ padding: "22px 24px 26px" }}>
             {timedOut ? (
               <>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--opd-danger-bg)", border: "2px solid #e0356b", color: "var(--opd-danger-text)", borderRadius: "var(--opd-radius)", padding: "12px 16px", marginBottom: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 15 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--opd-danger-bg)", border: "2px solid #e0356b", color: "var(--opd-danger-text)", borderRadius: "var(--opd-radius)", padding: "12px 16px", marginBottom: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 16 }}>
                   <GameIcon name="feedback/stopwatch" size="md" />
                   <span><b>TIME'S UP!</b> No diagnosis was submitted in time.</span>
                 </div>
@@ -367,14 +367,14 @@ export default function Diagnosis() {
                   <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-ink)", fontSize: 14 }}>Correct diagnosis: <b>{data.correct_diagnosis || "—"}</b></div>
                 </div>
                 {hasTx ? (
-                  <div style={{ textAlign: "center", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-muted)" }}>Loading the treatment plan<span className="loader-dots" /></div>
+                  <div style={{ textAlign: "center", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, color: "var(--opd-muted)" }}>Loading the treatment plan<span className="loader-dots" /></div>
                 ) : (
                   <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 34px", fontSize: 18, margin: "0 auto" }} onClick={() => finish(0)}>See Results ▸</button>
                 )}
               </>
             ) : (
               <>
-                <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 15, marginBottom: 16, lineHeight: 1.5 }}>
+                <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 16, marginBottom: 16, lineHeight: 1.5 }}>
                   Based on the patient record and all the evidence you collected, what is your final diagnosis?
                 </p>
                 <input
@@ -400,7 +400,7 @@ export default function Diagnosis() {
                       </div>
                     </div>
                     {hasTx ? (
-                      <div style={{ marginTop: 14, textAlign: "center", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-muted)" }}>Loading the treatment plan<span className="loader-dots" /></div>
+                      <div style={{ marginTop: 14, textAlign: "center", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, color: "var(--opd-muted)" }}>Loading the treatment plan<span className="loader-dots" /></div>
                     ) : (
                       <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 34px", fontSize: 18, margin: "16px auto 0" }} onClick={() => finish(0)}>
                         See Results ▸
@@ -420,7 +420,7 @@ export default function Diagnosis() {
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderRadius: "var(--opd-radius)", background: dxCorrect ? "var(--opd-success-bg)" : "var(--opd-danger-bg)", border: `2px solid ${dxCorrect ? "var(--opd-success)" : "var(--opd-danger-text)"}`, fontFamily: "'IBM Plex Sans Thai',sans-serif", boxShadow: "none" }}>
             <GameIcon name={dxCorrect ? "feedback/check" : "feedback/cross"} size="hero" />
             <div style={{ flex: 1, textAlign: "left" }}>
-              <div style={{ fontSize: 10.5, letterSpacing: 1, color: dxCorrect ? "var(--opd-success-text)" : "var(--opd-danger-text)" }}>{dxCorrect ? "DIAGNOSIS — CORRECT" : timedOut ? "DIAGNOSIS — TIME'S UP" : "DIAGNOSIS — INCORRECT"}</div>
+              <div style={{ fontSize: 12.5, letterSpacing: 1, color: dxCorrect ? "var(--opd-success-text)" : "var(--opd-danger-text)" }}>{dxCorrect ? "DIAGNOSIS — CORRECT" : timedOut ? "DIAGNOSIS — TIME'S UP" : "DIAGNOSIS — INCORRECT"}</div>
               <div style={{ fontSize: 15, color: "var(--opd-ink)" }}><b>{data.correct_diagnosis || "—"}</b></div>
             </div>
           </div>
@@ -454,7 +454,7 @@ export default function Diagnosis() {
 
           {!isTutorial && result.timeUsed != null && (
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "7px 16px", borderRadius: 999, background: "var(--opd-chip-bg)", border: "var(--opd-chip-border)", fontSize: 15, color: "var(--opd-accent-text)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "7px 16px", borderRadius: 999, background: "var(--opd-chip-bg)", border: "var(--opd-chip-border)", fontSize: 16, color: "var(--opd-accent-text)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
                 <GameIcon name="feedback/stopwatch" size="sm" />
                 Time used <b style={{ color: "var(--opd-ink)" }}>{fmtTime(result.timeUsed)}</b>
               </span>
@@ -465,7 +465,7 @@ export default function Diagnosis() {
             <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 16px", borderRadius: 999, background: "var(--opd-chip-bg)", border: "var(--opd-chip-border)", marginBottom: 18 }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-accent-text)", fontSize: 15 }}>
                 <GameIcon name="hud/trophy" size="sm" />
-                #{caseRank} <span style={{ fontSize: 12, color: "var(--opd-muted)" }}>this case</span>
+                #{caseRank} <span style={{ fontSize: 14, color: "var(--opd-muted)" }}>this case</span>
               </span>
               <span style={{ width: 1, height: 16, background: "var(--opd-line)" }} />
               <span style={{ color: "var(--opd-score-text)", fontSize: 15 }}>{caseScore.toLocaleString()} pts</span>
@@ -488,7 +488,7 @@ export default function Diagnosis() {
 
           {data.description && (
             <div style={{ textAlign: "left", border: "2px dashed var(--opd-line)", borderRadius: "var(--opd-radius)", padding: "12px 16px", marginBottom: 18 }}>
-              <div style={{ fontSize: 12, letterSpacing: 1, color: "var(--opd-accent-text)", marginBottom: 5 }}>TEACHING POINT</div>
+              <div style={{ fontSize: 13, letterSpacing: 1, color: "var(--opd-accent-text)", marginBottom: 5 }}>TEACHING POINT</div>
               <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 14, lineHeight: 1.55 }}>{data.description}</div>
             </div>
           )}
@@ -539,7 +539,7 @@ export default function Diagnosis() {
             <GameIcon name="hud/magnifier" size="lg" />
           </span>
           <div key={coach} style={{ flex: 1, background: "var(--opd-accent-bar)", color: "#fff", border: "var(--opd-border)", borderRadius: "20px 20px 20px 6px", padding: "15px 22px", fontSize: 17, lineHeight: 1.55, fontFamily: "'IBM Plex Sans Thai',sans-serif", boxShadow: "var(--opd-shadow-panel)", animation: "opd-pop .25s ease-out both" }}>
-            <span style={{ display: "inline-block", fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, letterSpacing: 1, background: "rgba(255,255,255,.22)", padding: "2px 10px", borderRadius: "var(--opd-radius)", marginBottom: 7 }}>COACH</span>
+            <span style={{ display: "inline-block", fontFamily: "'IBM Plex Mono',monospace", fontSize: 12.5, letterSpacing: 1, background: "rgba(255,255,255,.22)", padding: "2px 10px", borderRadius: "var(--opd-radius)", marginBottom: 7 }}>COACH</span>
             <div>{coach}</div>
           </div>
         </div>
@@ -552,7 +552,7 @@ function Row({ label, value, ok }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0" }}>
       <span>{label}{ok === true ? "  ✓" : ok === false ? "  ✗" : ""}</span>
-      <b style={{ color: "var(--opd-purple)" }}>{value}</b>
+      <b style={{ color: "var(--opd-accent-text)" }}>{value}</b>
     </div>
   );
 }

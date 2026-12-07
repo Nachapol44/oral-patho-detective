@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Francois+One&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Nunito:wght@500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -35,7 +35,7 @@ body {
 
 /* Section label used across panels */
 .panel-label {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -93,6 +93,7 @@ body {
   --opd-accent: var(--opd-purple);        /* brand blue: fills, large titles */
   --opd-accent-text: var(--opd-purple-d); /* blue for small text (6.4:1 on white) */
   --opd-accent-bar: linear-gradient(135deg, var(--opd-purple), var(--opd-purple-d)); /* title bars: white text 4.5:1+ */
+  --opd-btn-fill: linear-gradient(180deg, #2875bd, var(--opd-purple-d)); /* blue fill under white text: 4.8:1 or better */
   --opd-success: var(--opd-mint);         /* fills, rings */
   --opd-success-bg: #e9faf0;
   --opd-success-text: #12804f;            /* shade of mint, 5.0:1 on white */
@@ -230,7 +231,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
   background: #fff;
   border: var(--opd-border);
   color: var(--opd-ink);
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.5px;
   padding: 4px 12px;
   border-radius: 20px;
@@ -259,7 +260,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
   background: #fff;
   border: 2px solid var(--opd-purple);
   color: var(--opd-purple-d);
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.3px;
   padding: 6px 14px;
   border-radius: 16px;
@@ -469,7 +470,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
 .opd-btn .ic { width: 20px; height: 20px; }
 
 .btn-play {
-  background: linear-gradient(180deg, var(--opd-purple-l), var(--opd-purple)); color: #fff;
+  background: var(--opd-btn-fill); color: #fff;
   font-size: 26px; padding: 18px 20px; border: var(--opd-border); border-radius: var(--opd-radius);
   box-shadow: var(--opd-shadow-1), inset 0 2px 0 rgba(255, 255, 255, 0.45);
 }
@@ -502,7 +503,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
 
 /* rank chip */
 .opd-rk {
-  background: var(--opd-purple); color: #fff; font-size: 11px; letter-spacing: 1px;
+  background: var(--opd-purple); color: #fff; font-size: 12.5px; letter-spacing: 1px;
   padding: 3px 9px; border-radius: 20px;
 }
 
@@ -524,7 +525,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
 /* readable in-game hint pill */
 .opd-hint {
   display: inline-flex; align-items: center; gap: 8px;
-  background: rgba(255, 255, 255, 0.96); color: var(--opd-purple);
+  background: rgba(255, 255, 255, 0.96); color: var(--opd-accent-text);
   padding: 9px 18px; border-radius: 22px; font-size: 15px;
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
 }
@@ -549,11 +550,11 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
   display: inline-flex; align-items: stretch; border-radius: 20px; overflow: hidden;
   border: 2px solid var(--opd-line); background: #fff;
   box-shadow: 0 4px 10px rgba(var(--opd-shadow), 0.16);
-  font-size: 13px; line-height: 1;
+  font-size: 14px; line-height: 1;
 }
 .stage-rec .rk {
   display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; color: #fff;
-  background: linear-gradient(180deg, var(--opd-purple-l), var(--opd-purple));
+  background: var(--opd-btn-fill);
 }
 .stage-rec .rk.m1 { background: linear-gradient(135deg, #f6c64b, #e08a00); }
 .stage-rec .rk.m2 { background: linear-gradient(135deg, #c2ccd6, #8a96a4); }
@@ -568,7 +569,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
 .stage-cur {
   display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px;
   border-radius: 20px; color: #fff; font-size: 13px; letter-spacing: 0.5px;
-  background: linear-gradient(180deg, var(--opd-purple-l), var(--opd-purple));
+  background: var(--opd-btn-fill);
   border: 2px solid #fff; box-shadow: 0 4px 12px rgba(var(--opd-shadow), 0.4);
   animation: tut-pulse 1.3s ease-out infinite;
 }
@@ -776,7 +777,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
 .hud-score .coin svg { width: 22px; height: 26px; }
 .hud-score .meta { display: flex; flex-direction: column; line-height: 1; }
 .hud-score .num { font-size: 27px; color: var(--opd-score-text); }
-.hud-score .lbl { font-size: 10px; letter-spacing: 1.6px; color: var(--opd-muted); margin-top: 3px; }
+.hud-score .lbl { font-size: 12.5px; letter-spacing: 1.6px; color: var(--opd-muted); margin-top: 3px; }
 
 /* ===== Interphase loader ===== */
 .loader-bg {
@@ -832,7 +833,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
   display: flex; flex-direction: column; gap: 10px; z-index: 45;
   animation: qpanel-in 0.4s ease-out both;
 }
-.tap-hint { font-family: "IBM Plex Sans Thai", sans-serif; font-size: 14px; color: #b09bc4; }
+.tap-hint { font-family: "IBM Plex Sans Thai", sans-serif; font-size: 14px; color: var(--opd-muted); }
 @keyframes qpanel-in {
   from { opacity: 0; transform: translate(20px, -50%); }
   to   { opacity: 1; transform: translate(0, -50%); }
@@ -855,7 +856,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
 .qbar.used .qdot { background: var(--opd-purple); color: #fff; }
 .qbar.begin {
   justify-content: center;
-  background: linear-gradient(180deg, var(--opd-purple-l), var(--opd-purple));
+  background: var(--opd-btn-fill);
   color: #fff; border: none; font-size: 16px; padding: 13px;
   box-shadow: 0 8px 20px rgba(113, 1, 147, 0.3);
 }
@@ -892,7 +893,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
   pointer-events: none;
 }
 .clinic-plate.current {
-  background: linear-gradient(180deg, var(--opd-purple-l), var(--opd-purple));
+  background: var(--opd-btn-fill);
   color: #fff; animation: opd-pulse 1.7s ease-in-out infinite;
 }
 .clinic-plate.locked { border-color: #c9b6d8; color: #c9b6d8; background: #f1eaf7; }
@@ -904,7 +905,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
   padding: 5px 12px; font-size: 14px; color: var(--opd-ink); white-space: nowrap;
   box-shadow: 0 4px 12px rgba(113, 1, 147, 0.12); pointer-events: none;
 }
-.clinic-name.locked { color: #b9a6c7; }
+.clinic-name.locked { color: var(--opd-muted); }
 
 /* current stage to play — filled purple + pulsing glow */
 .opd-stage.current {
@@ -960,7 +961,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:has(
   .home-profile > div:nth-child(4) > div:nth-child(2) { margin: 3px 0 !important; }
   .home-profile > div:nth-child(4) > div:not(:nth-child(2)) { flex: none !important; flex-direction: row !important; align-items: baseline !important; gap: 4px !important; padding: 0 !important; }
   .home-profile > div:nth-child(4) span { font-size: 14px !important; }
-  .home-profile > div:nth-child(4) > div > span:last-child { font-size: 9px !important; }
+  .home-profile > div:nth-child(4) > div > span:last-child { font-size: 12px !important; }
 
   /* in-game HUD — the dock turns into a top row so it never covers a card title */
   .hud-dock { flex-direction: row; gap: 4px; padding: 5px 7px; top: 10px !important; left: 10px !important; }
@@ -1057,3 +1058,29 @@ a:focus-visible .opd-stage { outline: 3px solid var(--opd-accent); outline-offse
 .opd-stage.current:hover { filter: drop-shadow(0 9px 0 var(--opd-outline)) drop-shadow(0 0 14px rgba(var(--opd-shadow), 0.6)); }
 .opd-stage.current:active { filter: drop-shadow(0 2px 0 var(--opd-outline)) drop-shadow(0 0 12px rgba(var(--opd-shadow), 0.55)); }
 a:focus-visible .opd-stage:not(.locked) { outline: 3px solid var(--opd-accent); outline-offset: 6px; border-radius: 16px; }
+
+/* ===== reading text =====
+   Fredoka stays the display face (titles, buttons, labels). Anything the components mark as
+   reading text (inline 'IBM Plex Sans Thai': history, complaint, quiz, coach speech, descriptions)
+   or with .opd-read uses Nunito: rounded like Fredoka but drawn for long sentences.
+   Thai falls back to IBM Plex Sans Thai. */
+:root { --opd-font-read: "Nunito", "IBM Plex Sans Thai", system-ui, sans-serif; }
+.opd [style*="Plex Sans Thai"], .opd [style*="Plex Sans Thai"] *,
+.opd .opd-read, .opd .opd-read *, .opd .opd-hint, .opd .opd-hint * {
+  font-family: var(--opd-font-read) !important;
+  letter-spacing: 0;
+}
+.opd [style*="Plex Sans Thai"], .opd .opd-read { font-weight: 600; }
+.opd [style*="Plex Sans Thai"] b, .opd [style*="Plex Sans Thai"] strong,
+.opd .opd-read b, .opd .opd-read strong { font-weight: 800; }
+/* form fields: reading font, 16px (stops iOS zoom on focus), placeholder at AA contrast */
+.opd input, .opd textarea, .opd select { font-family: var(--opd-font-read) !important; font-weight: 600; font-size: max(16px, 1em); }
+.opd input::placeholder, .opd textarea::placeholder { color: var(--opd-muted); opacity: 1; font-weight: 500; }
+/* current stage: the glow breathes again (the folder outline and drop stay put) */
+@keyframes stage-glow {
+  0%, 100% { filter: drop-shadow(0 6px 0 var(--opd-outline)) drop-shadow(0 0 8px rgba(var(--opd-shadow), 0.45)); }
+  50%      { filter: drop-shadow(0 6px 0 var(--opd-outline)) drop-shadow(0 0 20px rgba(var(--opd-shadow), 0.8)); }
+}
+.opd-stage.current { animation: stage-glow 1.7s ease-in-out infinite; }
+.opd-stage.current:hover, .opd-stage.current:active { animation: none; }
+@media (prefers-reduced-motion: reduce) { .opd-stage.current { animation: none; } }

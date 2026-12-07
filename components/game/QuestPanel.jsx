@@ -60,7 +60,7 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
             <span style={{ fontSize: 19, letterSpacing: 1, flex: 1 }}>QUESTS</span>
             <button onClick={onClose} aria-label="Close" className="opd-close">×</button>
           </div>
-          <div style={{ marginTop: 12, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: 0.5, opacity: 0.9 }}>{doneCount}/{items.length} COMPLETE</div>
+          <div style={{ marginTop: 12, fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, letterSpacing: 0.5, opacity: 0.9 }}>{doneCount}/{items.length} COMPLETE</div>
           <div style={{ marginTop: 6, height: 8, borderRadius: 6, background: "rgba(255,255,255,.25)", overflow: "hidden" }}>
             <div style={{ height: "100%", width: `${pct}%`, background: "linear-gradient(90deg,#ffe49a,var(--opd-amber))", borderRadius: 6, transition: "width .4s ease" }} />
           </div>
@@ -100,8 +100,8 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
                         : <GameIcon name={QICON[it.icon] || "hud/quests"} size="md" />)}
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: isNext ? 15.5 : 14.5, fontWeight: isNext ? 600 : 500, color: locked ? "var(--opd-muted)" : "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.label}{it.bonus && <span style={{ fontSize: 11, color: "var(--opd-score-text)", marginLeft: 6 }}>bonus</span>}</div>
-                    {clickable && <div style={{ fontSize: 12, color: "var(--opd-accent-text)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{isCw ? "Tap to open" : "Go here"}</div>}
+                    <div style={{ fontSize: isNext ? 15.5 : 14.5, fontWeight: isNext ? 600 : 500, color: locked ? "var(--opd-muted)" : "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.label}{it.bonus && <span style={{ fontSize: 14, color: "var(--opd-score-text)", marginLeft: 6 }}>bonus</span>}</div>
+                    {clickable && <div style={{ fontSize: 14, color: "var(--opd-accent-text)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{isCw ? "Tap to open" : "Go here"}</div>}
                   </div>
                   {done ? (
                     <GameIcon alt="เสร็จแล้ว" name="feedback/check" size="md" />

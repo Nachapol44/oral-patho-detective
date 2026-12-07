@@ -222,9 +222,9 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
 
       {/* clues — ACROSS (blue) / DOWN (coral); solved = green + check */}
       <div style={{ display: "flex", gap: 22, flexWrap: "wrap", justifyContent: "center", width: "100%", maxWidth: 720, fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
-        {[["ACROSS", across, "var(--opd-purple)", "#e7f1ff"], ["DOWN", down, "var(--opd-coral)", "#fff0f4"]].map(([label, list, accent, tint]) => (
+        {[["ACROSS", across, "var(--opd-purple)", "#e7f1ff", "var(--opd-purple-d)"], ["DOWN", down, "var(--opd-coral)", "#fff0f4", "var(--opd-danger-text)"]].map(([label, list, accent, tint, ink]) => (
           <div key={label} style={{ flex: "1 1 260px", minWidth: 0 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, letterSpacing: 1, color: "#fff", background: accent, padding: "4px 12px", borderRadius: "var(--opd-radius)", marginBottom: 9, boxShadow: `0 4px 10px ${accent === "var(--opd-coral)" ? "rgba(255,111,145,.4)" : "rgba(31,95,168,.3)"}` }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, letterSpacing: 1, color: "#fff", background: ink, padding: "4px 12px", borderRadius: "var(--opd-radius)", marginBottom: 9, boxShadow: `0 4px 10px ${accent === "var(--opd-coral)" ? "rgba(255,111,145,.4)" : "rgba(31,95,168,.3)"}` }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">{label === "ACROSS" ? <path d="M5 12h14M13 6l6 6-6 6" /> : <path d="M12 5v14M6 13l6 6 6-6" />}</svg>
               {label}
             </div>
@@ -234,9 +234,9 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
                 const isSolved = solved.has(en.id);
                 const col = isSolved ? "var(--opd-success)" : accent;
                 return (
-                  <button key={en.id} onClick={() => selectEntry(en)} style={{ display: "flex", alignItems: "center", gap: 7, textAlign: "left", border: isActive ? `2px solid ${col}` : "1px solid var(--opd-line)", borderLeftWidth: 4, borderLeftColor: col, background: isSolved ? "var(--opd-success-bg)" : isActive ? tint : "#fff", borderRadius: 10, padding: "8px 11px", cursor: "pointer", fontSize: 13.5, lineHeight: 1.4, color: "var(--opd-ink)", boxShadow: isActive ? `0 4px 12px ${accent === "var(--opd-coral)" ? "rgba(255,111,145,.22)" : "rgba(31,95,168,.16)"}` : "none", transition: "background .12s, box-shadow .12s" }}>
+                  <button key={en.id} onClick={() => selectEntry(en)} style={{ display: "flex", alignItems: "center", gap: 7, textAlign: "left", border: isActive ? `2px solid ${col}` : "1px solid var(--opd-line)", borderLeftWidth: 4, borderLeftColor: col, background: isSolved ? "var(--opd-success-bg)" : isActive ? tint : "#fff", borderRadius: 10, padding: "8px 11px", cursor: "pointer", fontSize: 15, lineHeight: 1.4, color: "var(--opd-ink)", boxShadow: isActive ? `0 4px 12px ${accent === "var(--opd-coral)" ? "rgba(255,111,145,.22)" : "rgba(31,95,168,.16)"}` : "none", transition: "background .12s, box-shadow .12s" }}>
                     {isSolved && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--opd-success)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}><path d="M20 6L9 17l-5-5" /></svg>}
-                    <span style={{ minWidth: 0 }}><b style={{ color: col }}>{en.num}.</b> {en.clue} <span style={{ color: "var(--opd-muted)" }}>({en.letters})</span></span>
+                    <span className="opd-read" style={{ minWidth: 0 }}><b style={{ color: isSolved ? "var(--opd-success-text)" : ink }}>{en.num}.</b> {en.clue} <span style={{ color: "var(--opd-muted)" }}>({en.letters})</span></span>
                   </button>
                 );
               })}
@@ -246,7 +246,7 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
       </div>
 
       {highlight && (
-        <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "var(--opd-muted)" }}>
+        <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14, color: "var(--opd-muted)" }}>
           Tip: tap a clue, type the answer — each word locks green on its own. You can solve a few now and finish the rest later!
         </div>
       )}

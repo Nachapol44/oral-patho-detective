@@ -5,9 +5,9 @@ import { supabase } from "@/lib/supabaseClient";
 import Avatar from "@/components/ui/Avatar";
 
 const MEDAL = {
-  1: { bg: "linear-gradient(135deg,#f6c64b,#e08a00)", ring: "#e08a00" },
-  2: { bg: "linear-gradient(135deg,#c2ccd6,#8a96a4)", ring: "#8a96a4" },
-  3: { bg: "linear-gradient(135deg,#d68f54,#a85f25)", ring: "#a85f25" },
+  1: { bg: "linear-gradient(135deg,#f8d06a,#eea21f)", ring: "#e08a00" },
+  2: { bg: "linear-gradient(135deg,#d3dbe3,#a3aebb)", ring: "#8a96a4" },
+  3: { bg: "linear-gradient(135deg,#e7a874,#c47a3e)", ring: "#a85f25" },
 };
 
 // Per-case ranking list (used inside the report popup).
@@ -53,12 +53,12 @@ export default function CaseLeaderboard({ caseId, meId, meEmailPrefix }) {
         const me = r.uid === meId;
         return (
           <div key={r.uid} style={{ display: "flex", alignItems: "center", gap: 11, padding: "10px 14px", borderRadius: "var(--opd-radius)", background: medal ? medal.bg : "#fff", border: me ? "2px solid var(--opd-purple)" : medal ? "none" : "2px solid var(--opd-line)", boxShadow: medal ? `0 6px 16px ${medal.ring}55` : "0 3px 9px rgba(31,95,168,.08)" }}>
-            <span style={{ width: 30, textAlign: "center", fontSize: 16, color: medal ? "#fff6d8" : "var(--opd-purple)" }}>{rank}</span>
+            <span style={{ width: 30, textAlign: "center", fontSize: 16, color: medal ? "var(--opd-outline)" : "var(--opd-accent-text)" }}>{rank}</span>
             <Avatar src={r.avatar} size={34} ring={false} />
-            <div style={{ flex: 1, minWidth: 0, fontSize: 15, color: medal ? "#fff6d8" : "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {r.name} {me && <span style={{ fontSize: 12, opacity: 0.85 }}>(you)</span>}
+            <div style={{ flex: 1, minWidth: 0, fontSize: 15, color: medal ? "var(--opd-outline)" : "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {r.name} {me && <span style={{ fontSize: 14, opacity: 0.85 }}>(you)</span>}
             </div>
-            <span style={{ fontSize: 18, color: medal ? "#fff6d8" : "var(--opd-purple)" }}>{r.score.toLocaleString()}</span>
+            <span style={{ fontSize: 18, color: medal ? "var(--opd-outline)" : "var(--opd-accent-text)" }}>{r.score.toLocaleString()}</span>
           </div>
         );
       })}
