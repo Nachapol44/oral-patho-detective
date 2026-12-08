@@ -106,8 +106,8 @@ export default function XrayJigsaw({ imgUrl, onSolved }) {
   if (!pieces) return null;
 
   return (
-    <div ref={panelRef} style={{ position: "relative", width: PANEL_W, height: PANEL_H, padding: 0, overflow: "hidden", borderRadius: 28, border: "6px solid #fff", background: "linear-gradient(160deg,#5fb0ee,#1f5fa8)", boxShadow: "0 22px 55px rgba(15,55,110,.5), 0 0 0 3px rgba(95,176,238,.5)", animation: "pop-in-lg .42s cubic-bezier(.34,1.56,.64,1) both" }}>
-      <div style={{ textAlign: "center", paddingTop: 16, color: "#fff", fontSize: 22, letterSpacing: 1, textShadow: "0 2px 4px rgba(0,0,0,.35)" }}>REASSEMBLE THE X-RAY</div>
+    <div ref={panelRef} style={{ position: "relative", width: PANEL_W, height: PANEL_H, padding: 0, overflow: "hidden", borderRadius: 28, border: "6px solid #fff", background: "linear-gradient(160deg,var(--opd-purple),#1f5fa8)", boxShadow: "0 22px 55px rgba(15,55,110,.5), 0 0 0 3px rgba(95,176,238,.5)", animation: "pop-in-lg .42s cubic-bezier(.34,1.56,.64,1) both" }}>
+      <div style={{ textAlign: "center", paddingTop: 16, color: "#fff", fontSize: 22, fontWeight: 700, letterSpacing: 1, textShadow: "0 2px 4px rgba(0,0,0,.35)" }}>REASSEMBLE THE X-RAY</div>
 
       {/* dark viewer behind the board */}
       <div style={{ position: "absolute", left: BOARD_LEFT - 10, top: BOARD_TOP - 10, width: BOARD + 20, height: BOARD + 20, background: "rgba(12,28,52,.6)", borderRadius: 14, boxShadow: "inset 0 0 26px rgba(95,176,238,.45)" }} />

@@ -35,14 +35,15 @@ export default function GameTimer({ id, active = true, minutes = 6, onTimeUp }) 
   const ss = String(left % 60).padStart(2, "0");
   const danger = left <= 90;            // ≤ 1:30
   const warn = left <= 180;             // ≤ 3:00
-  const color = danger ? "#e0356b" : warn ? "var(--opd-amber-d)" : "var(--opd-purple)";
+  const color = danger ? "#e0356b" : warn ? "var(--opd-amber-d)" : "var(--opd-purple)"; // ring/icon colour
+  const textColor = danger ? "#c4245a" : warn ? "var(--opd-score-text)" : "var(--opd-accent-text)"; // digits + chip text at AA
   const showWarn = active && warn && left > 0;
   const warnText = danger ? "Hurry — time's almost up!" : "Time is running low!";
 
   return (
     <div style={{ position: "relative", display: "inline-flex" }}>
       {showWarn && (
-        <div style={{ position: "absolute", bottom: "calc(100% + 12px)", left: "50%", whiteSpace: "nowrap", background: "#fff", border: `2px solid ${color}`, color, fontSize: 13, padding: "6px 14px", borderRadius: 16, boxShadow: "0 6px 16px rgba(0,0,0,.16)", animation: "bubble-bob 1.1s ease-in-out infinite" }}>
+        <div style={{ position: "absolute", bottom: "calc(100% + 12px)", left: "50%", whiteSpace: "nowrap", background: "#fff", border: `2px solid ${color}`, color: textColor, fontSize: 14, padding: "6px 14px", borderRadius: 16, boxShadow: "0 6px 16px rgba(0,0,0,.16)", animation: "bubble-bob 1.1s ease-in-out infinite" }}>
           ⏳ {warnText}
           <span style={{ position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)", width: 0, height: 0, borderLeft: "7px solid transparent", borderRight: "7px solid transparent", borderTop: `8px solid ${color}` }} />
         </div>
@@ -52,7 +53,7 @@ export default function GameTimer({ id, active = true, minutes = 6, onTimeUp }) 
           <circle cx="12" cy="13" r="8" />
           <path d="M12 9v4l2.5 2M9 2h6" />
         </svg>
-        <span className="num" style={{ color, fontVariantNumeric: "tabular-nums", display: "inline-block", width: "2.5em", textAlign: "center" }}>{mm}:{ss}</span>
+        <span className="num" style={{ color: textColor, fontVariantNumeric: "tabular-nums", display: "inline-block", width: "2.5em", textAlign: "center" }}>{mm}:{ss}</span>
       </div>
     </div>
   );

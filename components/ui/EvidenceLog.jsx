@@ -35,7 +35,7 @@ export default function EvidenceLog({ id, open, onClose }) {
           ))}
 
           {asked.length > 0 && (
-            <div style={{ display: "flex", alignItems: "center", gap: 10, background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", borderRadius: 12, padding: "10px 16px", boxShadow: "0 6px 16px rgba(113,1,147,.3)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--opd-btn-fill)", color: "#fff", borderRadius: 12, padding: "10px 16px", boxShadow: "0 6px 16px rgba(113,1,147,.3)" }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
               <span style={{ flex: 1, letterSpacing: 1, fontSize: 14 }}>HISTORY CLUES</span>
               <span style={{ fontSize: 22 }}>{asked.length}</span>
@@ -46,7 +46,7 @@ export default function EvidenceLog({ id, open, onClose }) {
             <div key={a.question} style={{ position: "relative", background: "#fff", border: "2px solid var(--opd-line)", borderRadius: 16, padding: "14px 14px 14px 18px", boxShadow: "0 5px 14px rgba(113,1,147,.1)", overflow: "hidden" }}>
               <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 6, background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))" }} />
               <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 9 }}>
-                <span style={{ width: 26, height: 26, borderRadius: 8, background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, flex: "none", boxShadow: "0 3px 8px rgba(113,1,147,.3)" }}>{i + 1}</span>
+                <span style={{ width: 26, height: 26, borderRadius: 8, background: "var(--opd-btn-fill)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, flex: "none", boxShadow: "0 3px 8px rgba(113,1,147,.3)" }}>{i + 1}</span>
                 <span style={{ fontSize: 11, letterSpacing: 1, color: "var(--opd-purple)", background: "#f1e3fa", padding: "3px 9px", borderRadius: 20 }}>HISTORY</span>
               </div>
               <div style={{ color: "var(--opd-ink)", fontSize: 15, marginBottom: 9 }}>{a.question}</div>

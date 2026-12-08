@@ -284,7 +284,7 @@ export default function Diagnosis() {
     `linear-gradient(160deg,#eaf4ff,#d3e8fb)`;
 
   return (
-    <main className="opd" style={{ position: "fixed", inset: 0, overflowY: "auto", display: "flex", flexDirection: "column", alignItems: "center", padding: "28px 16px 44px" }}>
+    <main className="opd dx-main" style={{ position: "fixed", inset: 0, overflowY: "auto", display: "flex", flexDirection: "column", alignItems: "center", padding: "28px 16px 44px" }}>
       {/* diagnosis uses the room scene; the result screen uses the universal background */}
       {phase === "report"
         ? <div className="teeth-bg" />
@@ -321,24 +321,24 @@ export default function Diagnosis() {
 
       {/* chat hint pointing at the File / Evidence dock — until both have been opened */}
       {phase !== "report" && (fileDot || evDot) && (
-        <div style={{ position: "fixed", top: 90, left: 96, zIndex: 21, maxWidth: 232, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: 14, padding: "10px 14px", boxShadow: "0 10px 24px rgba(31,95,168,.3)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13.5, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out infinite" }}>
+        <div style={{ position: "fixed", top: 90, left: 96, zIndex: 21, maxWidth: 232, background: "#fff", border: "2px solid var(--opd-purple)", borderRadius: 14, padding: "10px 14px", boxShadow: "0 10px 24px rgba(31,95,168,.3)", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 14.5, lineHeight: 1.45, color: "var(--opd-ink)", animation: "hint-nudge 1.5s ease-in-out infinite" }}>
           {/* arrow pointing left at the dock */}
           <span style={{ position: "absolute", left: -10, top: 22, width: 0, height: 0, borderTop: "9px solid transparent", borderBottom: "9px solid transparent", borderRight: "10px solid var(--opd-purple)" }} />
           <span style={{ position: "absolute", left: -7, top: 23, width: 0, height: 0, borderTop: "8px solid transparent", borderBottom: "8px solid transparent", borderRight: "8px solid #fff" }} />
-          <b style={{ color: "var(--opd-purple)" }}>Review your clues!</b> Open the <b>Patient File</b> &amp; <b>Evidence Log</b> here before you diagnose.
+          <b style={{ color: "var(--opd-accent-text)" }}>Review your clues!</b> Open the <b>Patient File</b> &amp; <b>Evidence Log</b> here before you diagnose.
         </div>
       )}
 
       {/* timer keeps running on the diagnosis page (tutorial has none) */}
       {!isTutorial && phase !== "report" && !timedOut && (
-        <div style={{ position: "fixed", top: 22, right: 22, zIndex: 20 }}>
+        <div className="dx-timer" style={{ position: "fixed", top: 22, right: 22, zIndex: 20 }}>
           <GameTimer id={id} active onTimeUp={() => setTimedOut(true)} />
         </div>
       )}
 
       {/* running coin (carried from the rooms; dx/treatment add to it) */}
       {!isTutorial && phase !== "report" && (
-        <div style={{ position: "fixed", bottom: 22, left: 22, zIndex: 20 }}>
+        <div className="dx-coin" style={{ position: "fixed", bottom: 22, left: 22, zIndex: 20 }}>
           <CoinCounter value={points} />
         </div>
       )}
@@ -355,11 +355,11 @@ export default function Diagnosis() {
       {phase !== "report" && <PatientReaction id={id} reaction={reaction} />}
 
       {/* ===== content column (diagnosis + inline treatment quiz, or report) ===== */}
-      <div style={{ width: "100%", maxWidth: 520, display: "flex", flexDirection: "column", gap: 16, margin: "auto 0", transform: phase === "report" ? "none" : "translateY(-5vh)", position: "relative", zIndex: 2 }}>
+      <div className="dx-col" style={{ width: "100%", maxWidth: 520, display: "flex", flexDirection: "column", gap: 16, margin: "auto 0", transform: phase === "report" ? "none" : "translateY(-5vh)", position: "relative", zIndex: 2 }}>
 
       {phase !== "report" && !showTx && (
         <div className="opd-card" style={{ width: "100%", padding: 0, overflow: "hidden", border: "3px solid var(--opd-line)" }}>
-          <div style={{ background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", padding: "16px 22px", display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ background: "var(--opd-btn-fill)", color: "#fff", padding: "16px 22px", display: "flex", alignItems: "center", gap: 10 }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
             <span style={{ letterSpacing: 1, fontSize: 19, flex: 1 }}>FINAL DIAGNOSIS</span>
           </div>
@@ -440,7 +440,7 @@ export default function Diagnosis() {
       )}
 
       {phase === "report" && result && (
-        <div className="opd-card" style={{ width: "100%", padding: "30px 28px", textAlign: "center", border: "3px solid var(--opd-line)", animation: "report-in .42s cubic-bezier(.34,1.56,.64,1) both" }}>
+        <div className="opd-card dx-report" style={{ width: "100%", padding: "30px 28px", textAlign: "center", border: "3px solid var(--opd-line)", animation: "report-in .42s cubic-bezier(.34,1.56,.64,1) both" }}>
           {/* the patient's verdict on your diagnosis */}
           {hasPatient(id) && (
             <div style={{ position: "relative", width: 124, aspectRatio: "1", margin: "-6px auto 12px", borderRadius: "50%", overflow: "hidden", background: "linear-gradient(180deg,#eaf4ff,#cfe6f7)", border: "3px solid #fff", boxShadow: "0 10px 24px rgba(var(--opd-shadow),.28)", animation: "opd-pop .4s ease-out both" }}>
@@ -551,12 +551,12 @@ export default function Diagnosis() {
 
       {/* tutorial coach */}
       {isTutorial && coach && (
-        <div style={{ position: "fixed", left: "50%", top: 16, transform: "translateX(-50%)", zIndex: 1500, display: "flex", alignItems: "flex-start", gap: 12, width: "min(94vw, 660px)", pointerEvents: "none" }}>
+        <div className="coach-dock" style={{ position: "fixed", left: "50%", top: 16, transform: "translateX(-50%)", zIndex: 1500, display: "flex", alignItems: "flex-start", gap: 12, width: "min(94vw, 660px)", pointerEvents: "none" }}>
           <span style={{ flex: "none", width: 58, height: 58, borderRadius: "50%", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(31,95,168,.5)", border: "3px solid #fff" }}>
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
           </span>
-          <div key={coach} style={{ flex: 1, background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", border: "3px solid #fff", borderRadius: "20px 20px 20px 6px", padding: "15px 22px", fontSize: 17, lineHeight: 1.55, fontFamily: "'IBM Plex Sans Thai',sans-serif", boxShadow: "0 14px 34px rgba(31,95,168,.5)", animation: "opd-pop .25s ease-out both" }}>
-            <span style={{ display: "inline-block", fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, letterSpacing: 1, background: "rgba(255,255,255,.22)", padding: "2px 10px", borderRadius: 20, marginBottom: 7 }}>COACH</span>
+          <div key={coach} style={{ flex: 1, background: "var(--opd-btn-fill)", color: "#fff", border: "3px solid #fff", borderRadius: "20px 20px 20px 6px", padding: "15px 22px", fontSize: 17, lineHeight: 1.55, fontFamily: "'IBM Plex Sans Thai',sans-serif", boxShadow: "0 14px 34px rgba(31,95,168,.5)", animation: "opd-pop .25s ease-out both" }}>
+            <span style={{ display: "inline-block", fontFamily: "'IBM Plex Mono',monospace", fontSize: 12.5, letterSpacing: 1, background: "rgba(255,255,255,.22)", padding: "2px 10px", borderRadius: 20, marginBottom: 7 }}>COACH</span>
             <div>{coach}</div>
           </div>
         </div>
@@ -569,7 +569,7 @@ function Row({ label, value, ok }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0" }}>
       <span>{label}{ok === true ? "  ✓" : ok === false ? "  ✗" : ""}</span>
-      <b style={{ color: "var(--opd-purple)" }}>{value}</b>
+      <b style={{ color: "var(--opd-accent-text)" }}>{value}</b>
     </div>
   );
 }
