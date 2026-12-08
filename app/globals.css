@@ -650,10 +650,11 @@ body {
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 /* labeling card: width follows the screen height so the 16:9 slide + term pool + button fit
-   on one screen. dvh = the height actually visible (iPad Safari's 100vh is taller than that). */
-.match-card { max-width: min(960px, max(340px, calc((100vh - 400px) * 16 / 9 + 36px))); }
+   on one screen with room for a second row of terms (470px reserved; 800px cap so the slide stays a
+   comfortable size on big screens). dvh = the height actually visible (iPad Safari's 100vh is taller). */
+.match-card { max-width: min(800px, max(340px, calc((100vh - 470px) * 16 / 9 + 36px))); }
 @supports (height: 100dvh) {
-  .match-card { max-width: min(960px, max(340px, calc((100dvh - 400px) * 16 / 9 + 36px))); }
+  .match-card { max-width: min(800px, max(340px, calc((100dvh - 470px) * 16 / 9 + 36px))); }
 }
 .match-chip {
   display: inline-flex; align-items: center; gap: 7px;
