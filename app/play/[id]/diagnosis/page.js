@@ -105,11 +105,13 @@ export default function Diagnosis() {
   }, [id]);
   useEffect(() => {
     // time's up anywhere on the diagnosis page (dx or treatment) → submit now
-    if (!timedOut || finishedRef.current || phase === "report") return;
+    // wait for the case data: arriving from a room on time-up sets timedOut on mount, while the
+    // loading screen still returns early, and finish() needs data / isTutorial from a full render
+    if (!timedOut || !data || finishedRef.current || phase === "report") return;
     finishedRef.current = true;
     if (!dxChecked) { setDxCorrect(false); setDxChecked(true); }
     finish(txLiveRef.current || 0);
-  }, [timedOut, dxChecked, phase]);
+  }, [timedOut, dxChecked, phase, data]);
 
   // once the diagnosis is revealed, swap the diagnosis box out for the treatment plan
   useEffect(() => {
