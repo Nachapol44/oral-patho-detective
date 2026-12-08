@@ -658,7 +658,7 @@ export default function Room() {
 
       {/* tutorial coach — bold step-by-step guidance (case 0 only); moves to top when a popup has bottom buttons */}
       {isTutorial && coach && (
-        <div style={{ position: "fixed", left: "50%", ...(histoOpen || cwOpen || matchOpen || quizPhase || quizIntro ? { top: 16, alignItems: "flex-start" } : { bottom: 24, alignItems: "flex-end" }), transform: "translateX(-50%)", zIndex: 1500, display: "flex", gap: 12, width: "min(94vw, 660px)", pointerEvents: "none" }}>
+        <div className={"coach-dock" + (histoOpen || cwOpen || matchOpen || quizPhase || quizIntro ? "" : " coach-low")} style={{ position: "fixed", left: "50%", ...(histoOpen || cwOpen || matchOpen || quizPhase || quizIntro ? { top: 16, alignItems: "flex-start" } : { bottom: 24, alignItems: "flex-end" }), transform: "translateX(-50%)", zIndex: 1500, display: "flex", gap: 12, width: "min(94vw, 660px)", pointerEvents: "none" }}>
           <span style={{ flex: "none", width: 58, height: 58, borderRadius: "50%", background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(31,95,168,.5)", border: "3px solid #fff" }}>
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
           </span>

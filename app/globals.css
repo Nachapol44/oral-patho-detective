@@ -835,3 +835,9 @@ body {
   0%, 100% { box-shadow: 0 0 0 4px rgba(var(--opd-shadow), 0.22), 0 10px 26px rgba(var(--opd-shadow), 0.35); }
   50%      { box-shadow: 0 0 0 10px rgba(var(--opd-shadow), 0.08), 0 12px 30px rgba(var(--opd-shadow), 0.5); }
 }
+
+/* tutorial coach docked at the bottom: below ~1320px the centred bubble reaches the score/timer
+   readouts (bottom-left) and the timer's "time is running low" chip above them — lift it clear */
+@media (max-width: 1320px) {
+  .coach-dock.coach-low { bottom: 150px !important; }
+}
