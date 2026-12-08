@@ -847,3 +847,112 @@ body {
 @media (max-width: 1320px) {
   .coach-dock.coach-low { bottom: 150px !important; }
 }
+
+/* ===== 2D patient characters (ported from redesign-ui c3eb218; transform/opacity only) ===== */
+/* ---------- 2D cutout character (components/game/Character2D.jsx) ----------
+   Layers rotate around their own transform-origin (set inline from lib/puppets/*.json).
+   --s is +1 on the left arm/leg and -1 on the right, so one keyframe serves both sides. */
+.opd-puppet { position: relative; display: inline-block; flex: none; user-select: none; }
+.opd-puppet .pp { position: absolute; display: block; max-width: none; pointer-events: none; }
+.opd-puppet .pp-all, .opd-puppet .pp-head { position: absolute; inset: 0; }
+.opd-puppet .pp-all { transform-origin: 50% 100%; }
+
+@keyframes pp-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
+@keyframes pp-hop     { 0%, 100% { transform: translateY(0) scaleY(1); } 15% { transform: translateY(0) scaleY(0.97); } 50% { transform: translateY(-3.5%) scaleY(1.01); } }
+@keyframes pp-bob     { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2%); } }
+@keyframes pp-sway    { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+@keyframes pp-head-idle  { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+@keyframes pp-head-nod   { 0%, 50%, 100% { transform: translateY(0) rotate(0); } 25%, 75% { transform: translateY(2.2%) rotate(0.6deg); } }
+@keyframes pp-head-tilt  { 0%, 100% { transform: rotate(3.5deg); } 50% { transform: rotate(5deg); } }
+@keyframes pp-head-happy { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-1deg); } }
+@keyframes pp-arm-rest   { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(calc(var(--s) * 3deg)); } }
+@keyframes pp-arm-wave   { 0% { transform: rotate(calc(var(--s) * 102deg)); } 100% { transform: rotate(calc(var(--s) * 132deg)); } }
+@keyframes pp-arm-cheer  { 0%, 100% { transform: rotate(calc(var(--s) * 110deg)); } 50% { transform: rotate(calc(var(--s) * 128deg)); } }
+@keyframes pp-arm-swing  { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes pp-arm-fold   { 0%, 100% { transform: rotate(calc(var(--s) * -16deg)); } 50% { transform: rotate(calc(var(--s) * -19deg)); } }
+@keyframes pp-leg-step   { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-3.5%); } }
+@keyframes pp-float      { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8%); } }
+
+.opd-puppet .pp-arm-l, .opd-puppet .pp-arm-r { animation: pp-arm-rest 3.2s ease-in-out infinite; }
+.opd-puppet .pp-head { animation: pp-head-idle 4.2s ease-in-out infinite; }
+.opd-puppet .pp-all  { animation: pp-breathe 3.2s ease-in-out infinite; }
+.opd-puppet .pp-sweat { animation: pp-float 1.6s ease-in-out infinite; }
+.opd-puppet .pp-thought { animation: pp-float 2s ease-in-out infinite; transform-origin: 0 100%; }
+
+.opd-puppet[data-pose="wave"] .pp-arm-r { animation: pp-arm-wave 0.42s ease-in-out infinite alternate; }
+.opd-puppet[data-pose="wave"] .pp-head  { animation: pp-head-happy 1.7s ease-in-out infinite; }
+
+.opd-puppet[data-pose="nod"] .pp-head { animation: pp-head-nod 1s ease-in-out infinite; }
+
+.opd-puppet[data-pose="cheer"] .pp-all { animation: pp-hop 0.62s ease-in-out infinite; }
+.opd-puppet[data-pose="cheer"] .pp-arm-l,
+.opd-puppet[data-pose="cheer"] .pp-arm-r { animation: pp-arm-cheer 0.62s ease-in-out infinite; }
+
+.opd-puppet[data-pose="think"] .pp-head  { animation: pp-head-tilt 2.4s ease-in-out infinite; }
+.opd-puppet[data-pose="think"] .pp-arm-l,
+.opd-puppet[data-pose="think"] .pp-arm-r { animation: pp-arm-fold 2.4s ease-in-out infinite; }
+
+.opd-puppet[data-pose="walk"] .pp-all  { animation: pp-bob 0.5s ease-in-out infinite; }
+.opd-puppet[data-pose="walk"] .pp-head { animation: pp-sway 1s ease-in-out infinite; }
+.opd-puppet[data-pose="walk"] .pp-arm-l,
+.opd-puppet[data-pose="walk"] .pp-arm-r { animation: pp-arm-swing 1s ease-in-out infinite; }
+.opd-puppet[data-pose="walk"] .pp-leg-l,
+.opd-puppet[data-pose="walk"] .pp-leg-r { animation: pp-leg-step 1s ease-in-out infinite; }
+.opd-puppet[data-pose="walk"] .pp-arm-r,
+.opd-puppet[data-pose="walk"] .pp-leg-r { animation-delay: -0.5s; }
+
+/* still (prop) or reduced motion: hold the first frame of each pose */
+.opd-puppet.pp-still *, .opd-puppet.pp-still { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .opd-puppet *, .opd-puppet { animation-play-state: paused !important; }
+}
+/* patient reaction avatar (components/game/PatientBust.jsx) — off on narrow phones so it never covers answers */
+@media (max-width: 560px) { .pp-react { display: none !important; } }
+
+/* ---------- living room background (components/game/SceneLife.jsx) ----------
+   Sits right above .room-bg, cover-fitted to it. Subtle on purpose: it must never
+   pull attention from the hotspots. */
+.scene-life { position: absolute; z-index: 0; pointer-events: none; overflow: hidden; }
+.scene-life > * { position: absolute; }
+.scene-life .scene-img { display: block; max-width: none; }
+.scene-glow {
+  border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 246, 196, 0.95), rgba(255, 236, 160, 0.45) 55%, transparent);
+  animation: scene-glow 4.2s ease-in-out infinite;
+}
+.scene-beam { inset: 0; animation: scene-beam 4.2s ease-in-out infinite; background: linear-gradient(200deg, rgba(255, 244, 190, 0.22), transparent 75%); }
+.scene-mote {
+  position: absolute; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.6) 45%, transparent 70%);
+  animation: scene-mote 10s linear infinite;
+}
+.scene-screen { inset: 0; }
+.scene-screen span {
+  position: absolute; top: 0; bottom: 0; left: 64%; width: 12%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: scene-sheen 6s ease-in-out infinite;
+}
+.scene-bowl-lid { opacity: 0; animation: scene-bowl-blink 5.3s steps(1, end) infinite; }
+.scene-sparkle { animation: scene-twinkle 2.8s ease-in-out infinite; transform-origin: 50% 50%; }
+.scene-sweat { animation: scene-sweat 1.8s ease-in-out infinite; transform-origin: 50% 0; }
+
+@keyframes scene-glow  { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.85; } }
+@keyframes scene-beam  { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes scene-mote  {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  15%  { opacity: 0.9; }
+  85%  { opacity: 0.7; }
+  100% { transform: translate(-260%, 160%); opacity: 0; }
+}
+@keyframes scene-sheen { 0%, 60% { transform: translateX(-560%); } 100% { transform: translateX(220%); } }
+@keyframes scene-bowl-blink { 0%, 95% { opacity: 0; } 96%, 98% { opacity: 1; } }
+@keyframes scene-twinkle { 0%, 100% { transform: scale(0.55); opacity: 0.35; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes scene-sweat { 0%, 100% { translate: 0 0; } 50% { translate: 0 18%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-life * { animation-play-state: paused !important; }
+}
+
+/* patient walks into the dental room (components/game/PatientEntrance.jsx) */
+.pe-rise { animation: pe-rise 0.9s cubic-bezier(.2, .9, .3, 1.08) both; }
+@keyframes pe-rise { from { transform: translateY(var(--from)); } to { transform: translateY(0); } }

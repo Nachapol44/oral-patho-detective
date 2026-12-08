@@ -20,6 +20,9 @@ import CoinCounter from "@/components/game/CoinCounter";
 import { cfgWith, addPoints } from "@/lib/score";
 import AwayWatch from "@/components/game/AwayWatch";
 import BlockBack from "@/components/game/BlockBack";
+import { hasPatient } from "@/components/game/PatientBust";
+import PatientEntrance from "@/components/game/PatientEntrance";
+import SceneLife from "@/components/game/SceneLife";
 
 const ROOM = {
   clinical: { title: "DENTAL ROOM", desc: "Examine the patient to collect clinical findings.", action: "Examine ▸" },
@@ -47,6 +50,7 @@ export default function Room() {
   const [recordSeen, setRecordSeen] = useState(false); // clinical: patient record dismissed
   const [started, setStarted] = useState(false);        // timer running
   const [intro, setIntro] = useState(false);            // "time limit" splash before the dental room
+  const [entering, setEntering] = useState(false);      // patient walks in (cases with a 2D patient), before the splash
   const [activeTask, setActiveTask] = useState(null);   // which finding is in progress: clinical | xray | histo
   const [xrayOpen, setXrayOpen] = useState(false);
   const [xraySolved, setXraySolved] = useState(false);
@@ -134,7 +138,7 @@ export default function Room() {
       const d = sessionStorage.getItem(`opd:${id}:done`); const dn = d ? JSON.parse(d) : {}; setDone(dn);
       const hasDeadline = !!sessionStorage.getItem(`opd:${id}:deadline`);
       if (hasDeadline) setStarted(true);
-      else if (room === "clinical" && !dn.clinical) setIntro(true); // first entry → time-limit splash
+      else if (room === "clinical" && !dn.clinical) { if (hasPatient(id)) setEntering(true); else setIntro(true); } // first entry → (patient walks in →) time-limit splash
       setPoints(Number(sessionStorage.getItem(`opd:${id}:points`)) || 0);
     } catch {}
   }, [id, room]);
@@ -171,9 +175,9 @@ export default function Room() {
   // histo crossword — legacy fallback (only used when no labeling game is set)
   const crossword = (!match && data.histo_crossword && data.histo_crossword.enabled !== false && Array.isArray(data.histo_crossword.entries) && data.histo_crossword.entries.length) ? data.histo_crossword : null;
 
-  const busy = intro || xrayOpen || histoOpen || cwOpen || matchOpen || quizIntro || quizPhase || paper || leaving;
+  const busy = entering || intro || xrayOpen || histoOpen || cwOpen || matchOpen || quizIntro || quizPhase || paper || leaving;
   // dental room: time-limit splash → record → after clinical done → point-and-click hub scene
-  const showRecord = isClinical && !done.clinical && !recordSeen && !intro;
+  const showRecord = isClinical && !done.clinical && !recordSeen && !intro && !entering;
   const showHub = isClinical && done.clinical && !busy;
   // x-ray / histo: plain action card
   const idle = !isClinical && !busy;
@@ -330,6 +334,7 @@ export default function Room() {
   return (
     <main className="opd" style={{ position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div className="room-bg" style={{ backgroundImage: bgCss }} />
+      {isClinical && <SceneLife id={id} room="clinic" mood={done.histo ? "happy" : done.xray ? "calm" : "worried"} />}
       <div className="flash-out" />
       <AwayWatch id={id} active={started && !isTutorial} />
       <BlockBack />
@@ -388,6 +393,8 @@ export default function Room() {
         <CoinCounter value={points} />
         <GameTimer id={id} active={started} />
       </div>
+
+      {entering && <PatientEntrance id={id} onDone={() => { setEntering(false); setIntro(true); }} />}
 
       {/* TIME-LIMIT splash — homepage-style, wiggling clock; timer starts when it ends */}
       {intro && (

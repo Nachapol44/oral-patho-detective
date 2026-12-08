@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 
 // MCQ card. questions: [{ q, choices[], answer }]
 // inline=false → centered overlay (home bg). inline=true → just the card (embed in a page).
-export default function Quiz({ questions, onDone, onProgress, onCorrect, inline = false, title = "LAB INTERPRETATION", highlight = false, compact = false, lockConfirm = false, lockHint = "" }) {
+// onAnswer(isCorrect) fires on every confirm (onCorrect only on right answers), e.g. the patient reacts.
+export default function Quiz({ questions, onDone, onProgress, onCorrect, onAnswer, inline = false, title = "LAB INTERPRETATION", highlight = false, compact = false, lockConfirm = false, lockHint = "" }) {
   const [qi, setQi] = useState(0);
   const [picked, setPicked] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
@@ -39,6 +40,7 @@ export default function Quiz({ questions, onDone, onProgress, onCorrect, inline 
     if (picked == null || confirmed) return;
     setConfirmed(true);
     if (picked === q.answer) { setCorrect((c) => c + 1); onCorrect && onCorrect(); }
+    onAnswer && onAnswer(picked === q.answer);
   }
 
   const card = (
