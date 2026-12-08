@@ -8,6 +8,8 @@ import { useAuth } from "@/context/AuthContext";
 import Modal, { modalBtn } from "@/components/ui/Modal";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import GameTimer from "@/components/ui/GameTimer";
+import { getCase, getConfigWith } from "@/lib/caseCache";
+import { optimized, useFirstImage } from "@/lib/img";
 import EvidenceLog from "@/components/ui/EvidenceLog";
 import PatientRecord from "@/components/ui/PatientRecord";
 import XrayJigsaw from "@/components/game/XrayJigsaw";
@@ -118,14 +120,26 @@ export default function Room() {
     } catch { router.replace(`/play/${id}`); }
   }, [id, room, router]);
 
+  // case row + scoring config: fetched once per run, then reused by every room (lib/caseCache.js)
   useEffect(() => {
     if (!user) return;
-    supabase.from("cases").select("clinical_desc, xray_desc, histo_desc, patient_name, patient_age, patient_gender, chief_complaint, history, xray_quiz, histo_quiz, treatment_quiz, histo_crossword, histo_match").eq("id", id).single().then(({ data }) => setData(data || {}));
+    getCase(id).then(setData);
   }, [user, id]);
 
   useEffect(() => {
-    supabase.from("game_config").select("*").eq("id", 1).maybeSingle().then(({ data }) => setCfg(cfgWith(data)));
+    getConfigWith().then(setCfg);
   }, []);
+
+  // scene background: this case's image → tutorial (case 0) image → local /bg fallback.
+  // Only the first one that loads is downloaded (WebP via the image optimizer, raw PNG if that fails).
+  const sceneKey = { clinical: "clinic", xray: "xray", histo: "histo" }[room];
+  const sceneUrl = sceneKey ? supabase.storage.from("image").getPublicUrl(`background/${id}_${sceneKey}_room.png`).data.publicUrl : null;
+  const tutUrl = sceneKey ? supabase.storage.from("image").getPublicUrl(`background/0_${sceneKey}_room.png`).data.publicUrl : null;
+  const sceneBg = useFirstImage(sceneKey ? [
+    optimized(sceneUrl), sceneUrl,
+    ...(String(id) === "0" ? [] : [optimized(tutUrl), tutUrl]),
+    optimized(`/bg/room-${room}.png`), `/bg/room-${room}.png`,
+  ] : []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -155,10 +169,7 @@ export default function Room() {
   if (!info) { router.replace(`/play/${id}/room/clinical`); return <LoadingScreen />; }
 
   const isClinical = room === "clinical";
-  // scene background: this case's image → tutorial (case 0) image → local /bg fallback
-  const sceneUrl = supabase.storage.from("image").getPublicUrl(`background/${id}_${SCENE[room]}_room.png`).data.publicUrl;
-  const tutUrl = supabase.storage.from("image").getPublicUrl(`background/0_${SCENE[room]}_room.png`).data.publicUrl;
-  const bgCss = `url("${sceneUrl}"), url("${tutUrl}"), url("/bg/room-${room}.png")`;
+  const bgCss = sceneBg ? `url("${sceneBg}")` : "none";
   const clinicalImg = supabase.storage.from("image").getPublicUrl(`clinical/${id}_clinical.png`).data.publicUrl;
   const xrayImg = supabase.storage.from("image").getPublicUrl(`xray/${id}_xray.png`).data.publicUrl;
   const histoImg = supabase.storage.from("image").getPublicUrl(`histo/${id}_histo.png`).data.publicUrl;

@@ -19,6 +19,8 @@ import QuestPanel from "@/components/game/QuestPanel";
 import CrosswordOverlay from "@/components/game/CrosswordOverlay";
 import CoinCounter from "@/components/game/CoinCounter";
 import { cfgWith, addPoints, getPoints, timeBonus as calcTimeBonus, starsFor, applyTimeoutPenalty } from "@/lib/score";
+import { getCase, getConfig } from "@/lib/caseCache";
+import { optimized, useFirstImage } from "@/lib/img";
 import { PatientBust, PatientReaction, hasPatient, useReaction } from "@/components/game/PatientBust";
 
 const TOTAL_SEC = 6 * 60;
@@ -113,11 +115,11 @@ export default function Diagnosis() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("cases").select("name, correct_diagnosis, treatment_quiz, xray_quiz, histo_quiz, histo_crossword, histo_match, patient_name, patient_age, patient_gender, chief_complaint, history").eq("id", id).single().then(({ data, error }) => { if (error) console.error("cases fetch:", error.message); setData(data || {}); });
+    getCase(id).then(setData); // cached for the run by the rooms (lib/caseCache.js)
   }, [user, id]);
 
   useEffect(() => {
-    supabase.from("game_config").select("*").eq("id", 1).maybeSingle().then(({ data }) => { if (data) setCfg(data); });
+    getConfig().then((c) => { if (c) setCfg(c); });
     setPoints(getPoints(id)); // carry the coin total over from the rooms
   }, [id]);
 
@@ -182,25 +184,36 @@ export default function Diagnosis() {
     (async () => {
       let rowId = null;
       // tutorial (case 0) saves a "played" marker (score 0) so the home nudge can hide
+      // one write: score + attempt with time / suspicious folded in. If that write is refused
+      // (e.g. a not-yet-created column) it is retried with the score fields alone, then the
+      // extras are tried one by one as before — the score save never breaks.
+      const extras = {};
+      if (!isTut && result.timeUsed != null) extras.time = result.timeUsed;
+      if (!isTut && result.suspicious) extras.suspicious = true;
+      const write = async (base) => {
+        let { error } = await base(extras);
+        if (error && Object.keys(extras).length) {
+          ({ error } = await base({}));
+          if (!error && rowId) for (const [k, v] of Object.entries(extras)) {
+            try { await supabase.from("student_progress").update({ [k]: v }).eq("id", rowId); } catch {}
+          }
+        }
+      };
       try {
         const { data: rows } = await supabase.from("student_progress").select("id, score, attempt").eq("user_id", user.id).eq("case_id", id).limit(1);
         const prev = rows && rows[0];
         if (prev) {
           rowId = prev.id;
-          await supabase.from("student_progress").update({ score: isTut ? 0 : Math.max(Number(prev.score) || 0, result.score), attempt: (Number(prev.attempt) || 0) + 1, updated_at: new Date().toISOString() }).eq("id", prev.id);
+          await write((x) => supabase.from("student_progress").update({ score: isTut ? 0 : Math.max(Number(prev.score) || 0, result.score), attempt: (Number(prev.attempt) || 0) + 1, updated_at: new Date().toISOString(), ...x }).eq("id", prev.id));
         } else {
-          const { data: ins } = await supabase.from("student_progress").insert({ user_id: user.id, case_id: id, score: isTut ? 0 : result.score, attempt: 1 }).select("id").maybeSingle();
-          rowId = ins?.id;
+          await write(async (x) => {
+            const r = await supabase.from("student_progress").insert({ user_id: user.id, case_id: id, score: isTut ? 0 : result.score, attempt: 1, ...x }).select("id").maybeSingle();
+            if (r.data?.id) rowId = r.data.id;
+            return r;
+          });
         }
       } catch {}
       if (isTut) return; // tutorial: no time/suspicious flag, no rank
-      // save time + suspicious separately so a not-yet-created column never breaks the score save
-      if (result.timeUsed != null && rowId) {
-        try { await supabase.from("student_progress").update({ time: result.timeUsed }).eq("id", rowId); } catch {}
-      }
-      if (result.suspicious && rowId) {
-        try { await supabase.from("student_progress").update({ suspicious: true }).eq("id", rowId); } catch {}
-      }
       // compute this player's rank for THIS case (students only — exclude admins / editors)
       try {
         const [{ data: all }, { data: profRows }] = await Promise.all([
@@ -219,6 +232,12 @@ export default function Diagnosis() {
       } catch {}
     })();
   }, [phase, result, user, id]);
+
+  // diagnosis-room background: this case's image → tutorial (0_diag_room) → soft gradient;
+  // only the first that loads is downloaded (WebP via the optimizer, raw PNG if that fails)
+  const diagUrl = supabase.storage.from("image").getPublicUrl(`background/${id}_diag_room.png`).data.publicUrl;
+  const diagTut = supabase.storage.from("image").getPublicUrl(`background/0_diag_room.png`).data.publicUrl;
+  const diagImg = useFirstImage([optimized(diagUrl), diagUrl, ...(String(id) === "0" ? [] : [optimized(diagTut), diagTut])]);
 
   if (loading || !user || !data) return <LoadingScreen />;
 
@@ -325,11 +344,7 @@ export default function Diagnosis() {
     clearRun(id);   // run consumed — block deep-linking back into this case
   }
 
-  // diagnosis-room background: this case's image → tutorial (0_diag_room) → soft gradient
-  const diagBg =
-    `url("${supabase.storage.from("image").getPublicUrl(`background/${id}_diag_room.png`).data.publicUrl}"), ` +
-    `url("${supabase.storage.from("image").getPublicUrl(`background/0_diag_room.png`).data.publicUrl}"), ` +
-    `linear-gradient(160deg,#eaf4ff,#d3e8fb)`;
+  const diagBg = (diagImg ? `url("${diagImg}"), ` : "") + `linear-gradient(160deg,#eaf4ff,#d3e8fb)`;
 
   return (
     <main className="opd dx-main" style={{ position: "fixed", inset: 0, overflowY: "auto", display: "flex", flexDirection: "column", alignItems: "center", padding: "28px 16px 44px" }}>

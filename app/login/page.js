@@ -37,7 +37,12 @@ export default function LoginPage() {
     setBusy(false);
 
     if (error) {
-      setMsg(error.message || "Something went wrong. Please try again.");
+      // Supabase limits sign-ins / sign-ups per network (one campus WiFi = one address):
+      // say so plainly instead of the raw error, so a busy class knows to wait, not retype
+      const limited = error.status === 429 || /rate limit|too many/i.test(error.message || "");
+      setMsg(limited
+        ? "Too many sign-ins from this network right now. Please wait about a minute, then try again."
+        : error.message || "Something went wrong. Please try again.");
       return;
     }
     if (needsConfirm) {

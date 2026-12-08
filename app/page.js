@@ -28,8 +28,15 @@ export default function Home() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("profiles").select("role").eq("id", user.id).maybeSingle()
-      .then(({ data }) => setIsAdmin(["admin", "editor"].includes((data?.role || "").toLowerCase())));
+    // role + stored name in one read; the name is only written back when it changed
+    // (it used to be upserted on every visit to Home)
+    const dn0 = user.user_metadata?.display_name;
+    const nm = dn0 && dn0 !== "-" ? dn0 : user.email ? user.email.split("@")[0] : "Player";
+    supabase.from("profiles").select("role, display_name").eq("id", user.id).maybeSingle()
+      .then(({ data, error }) => {
+        setIsAdmin(["admin", "editor"].includes((data?.role || "").toLowerCase()));
+        if (error || !data || data.display_name !== nm) supabase.from("profiles").upsert({ id: user.id, display_name: nm }).then(() => {});
+      });
     // avatar fetched separately so a missing column never breaks the page
     supabase.from("profiles").select("avatar").eq("id", user.id).maybeSingle()
       .then(({ data }) => { if (data?.avatar) setAvatar(data.avatar); });
@@ -63,12 +70,6 @@ export default function Home() {
     });
   }, [user]);
 
-  useEffect(() => {
-    if (!user) return;
-    const dn0 = user.user_metadata?.display_name;
-    const nm = dn0 && dn0 !== "-" ? dn0 : user.email ? user.email.split("@")[0] : "Player";
-    supabase.from("profiles").upsert({ id: user.id, display_name: nm }).then(() => {});
-  }, [user]);
 
   if (loading || !user) return <LoadingScreen />;
 
