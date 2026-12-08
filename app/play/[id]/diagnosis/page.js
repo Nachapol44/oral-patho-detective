@@ -18,7 +18,7 @@ import BlockBack from "@/components/game/BlockBack";
 import QuestPanel from "@/components/game/QuestPanel";
 import CrosswordOverlay from "@/components/game/CrosswordOverlay";
 import CoinCounter from "@/components/game/CoinCounter";
-import { cfgWith, addPoints, getPoints, timeBonus as calcTimeBonus, starsFor } from "@/lib/score";
+import { cfgWith, addPoints, getPoints, timeBonus as calcTimeBonus, starsFor, applyTimeoutPenalty } from "@/lib/score";
 import { PatientBust, PatientReaction, hasPatient, useReaction } from "@/components/game/PatientBust";
 
 const TOTAL_SEC = 6 * 60;
@@ -70,6 +70,7 @@ export default function Diagnosis() {
   const [points, setPoints] = useState(0); // running coin (carried over from the rooms)
   const award = (amt) => { const v = addPoints(id, amt); setPoints(v); };
   const savedRef = useRef(false);
+  const isTutorialId = String(id) === "0";
   // the case patient (cases with a 2D patient): worried until diagnosed, reacts to every answer
   const [reaction, react] = useReaction(dxChecked && dxCorrect ? "calm" : "worried");
 
@@ -135,8 +136,15 @@ export default function Diagnosis() {
     // loading screen still returns early, and finish() needs data / isTutorial from a full render
     if (!timedOut || !data || finishedRef.current || phase === "report") return;
     finishedRef.current = true;
-    if (!dxChecked) { setDxCorrect(false); setDxChecked(true); }
-    finish(txLiveRef.current || 0);
+    // auto-submit: a diagnosis typed but not yet submitted is still checked (and scored);
+    // nothing typed → the diagnosis part scores 0
+    let dxOk = dxCorrect;
+    if (!dxChecked) {
+      dxOk = !isTutorialId && answer.trim() ? checkDx(answer) : false;
+      if (dxOk) award(cfgWith(cfg).pts_dx);
+      setDxCorrect(dxOk); setDxChecked(true);
+    }
+    finish(dxOk);
   }, [timedOut, dxChecked, phase, data]);
 
   // once the diagnosis is revealed, swap the diagnosis box out for the treatment plan
@@ -243,12 +251,15 @@ export default function Diagnosis() {
     } catch { return 0; }
   }
 
+  // must match exactly or contain the full correct phrase (no loose substring matching)
+  function checkDx(ans) {
+    const a = norm(ans);
+    const c = norm(data?.correct_diagnosis);
+    return !!c && (a === c || a.includes(c));
+  }
   function submitDx() {
     if (!answer.trim()) return;
-    const a = norm(answer);
-    const c = norm(data.correct_diagnosis);
-    // must match exactly or contain the full correct phrase (no loose substring matching)
-    const ok = !!c && (a === c || a.includes(c));
+    const ok = checkDx(answer);
     setDxCorrect(ok);
     setDxChecked(true);
     react(ok);
@@ -262,7 +273,7 @@ export default function Diagnosis() {
     finish();
   }
   // build the per-activity breakdown shown on the report (sums to the score)
-  function breakdownOf(w, tBonus) {
+  function breakdownOf(w, tBonus, dxOk, deducted) {
     const j = (k) => { try { return JSON.parse(sessionStorage.getItem(`opd:${id}:${k}`) || "null"); } catch { return null; } };
     const g = (k) => { try { return sessionStorage.getItem(`opd:${id}:${k}`); } catch { return null; } };
     const qx = j("q:xray") || {}, qh = j("q:histo") || {}, qt = j("q:treatment") || {};
@@ -277,14 +288,21 @@ export default function Diagnosis() {
     if (mN) rows.push([`Histology labeling (${mS}/${mN})`, Math.round(w.pts_crossword * mS / mN)]);
     else if (cwN) rows.push([`Crossword (${cwS}/${cwN})`, Math.round(w.pts_crossword * cwS / cwN)]);
     if (hN) rows.push([`Histology quiz (${qh.correct || 0}/${hN})`, Math.round(w.pts_histo_quiz * (qh.correct || 0) / hN)]);
-    rows.push(["Diagnosis", dxCorrect ? w.pts_dx : 0]);
+    rows.push(["Diagnosis", dxOk ? w.pts_dx : 0]);
     if (tN) rows.push([`Treatment (${qt.correct || 0}/${tN})`, Math.round(w.pts_treatment * (qt.correct || 0) / tN)]);
     rows.push(["Time bonus", tBonus]);
+    if (deducted != null) rows.push(["Time-out penalty", -deducted]);
     return rows;
   }
-  function finish() {
+  // dxOk: the diagnosis result when it was decided in the same tick (time-up auto-submit),
+  // since the dxCorrect state isn't updated yet there
+  function finish(dxOk) {
     if (finishedRef.current && phase === "report") return; // guard double-finish
     finishedRef.current = true;
+    const dx = typeof dxOk === "boolean" ? dxOk : dxCorrect;
+    let tOut = timedOut;
+    try { tOut = tOut || sessionStorage.getItem(`opd:${id}:timeup`) === "1"; } catch {}
+    tOut = tOut && !isTutorial;
     const w = cfgWith(cfg);
     let timeUsed = null;
     try {
@@ -294,11 +312,13 @@ export default function Diagnosis() {
     const tBonus = isTutorial ? 0 : calcTimeBonus(w, timeUsed == null ? TOTAL_SEC : timeUsed, TOTAL_SEC);
     const total = tBonus ? addPoints(id, tBonus) : getPoints(id); // fold time into the coin
     setPoints(total);
-    const score = Math.round(total);
+    // time ran out → TIMEOUT_PENALTY off the total (lib/score.js), never below 0
+    const pen = tOut ? applyTimeoutPenalty(total) : null;
+    const score = pen ? pen.score : Math.max(0, Math.round(total));
     let suspicious = false;
     try { suspicious = sessionStorage.getItem(`opd:${id}:suspicious`) === "1"; } catch {}
-    const res = { score, stars: starsFor(score, w), suspicious, timeUsed, timeBonus: tBonus, breakdown: breakdownOf(w, tBonus) };
-    keepReport({ result: res, dxCorrect, saved: false });
+    const res = { score, stars: starsFor(score, w), suspicious, timeUsed, timeBonus: tBonus, timedOut: !!pen, penalty: pen ? pen.deducted : 0, breakdown: breakdownOf(w, tBonus, dx, pen ? pen.deducted : null) };
+    keepReport({ result: res, dxCorrect: dx, saved: false });
     setResult(res);
     setPhase("report");
     setCut(true);   // shutter closes over the switch, then opens onto the report
@@ -404,7 +424,7 @@ export default function Diagnosis() {
                 {hasTx ? (
                   <div style={{ textAlign: "center", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#9a8aa6" }}>Loading the treatment plan<span className="loader-dots" /></div>
                 ) : (
-                  <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 34px", fontSize: 18, margin: "0 auto" }} onClick={() => finish(0)}>See Results ▸</button>
+                  <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 34px", fontSize: 18, margin: "0 auto" }} onClick={() => finish()}>See Results ▸</button>
                 )}
               </>
             ) : (
@@ -437,7 +457,7 @@ export default function Diagnosis() {
                     {hasTx ? (
                       <div style={{ marginTop: 14, textAlign: "center", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: 13, color: "#9a8aa6" }}>Loading the treatment plan<span className="loader-dots" /></div>
                     ) : (
-                      <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 34px", fontSize: 18, margin: "16px auto 0" }} onClick={() => finish(0)}>
+                      <button className="opd-btn btn-play" style={{ width: "auto", padding: "13px 34px", fontSize: 18, margin: "16px auto 0" }} onClick={() => finish()}>
                         See Results ▸
                       </button>
                     )}
@@ -475,8 +495,15 @@ export default function Diagnosis() {
               <PatientBust id={id} mood={dxCorrect ? "happy" : "sad"} pose={dxCorrect ? "cheer" : "idle"} zoom={1.35} top="10%" />
             </div>
           )}
-          <div style={{ fontSize: 14, letterSpacing: 1.5, color: "var(--opd-purple)" }}>CASE COMPLETE</div>
+          <div style={{ fontSize: 14, letterSpacing: 1.5, color: result.timedOut ? "#c4245a" : "var(--opd-purple)" }}>{result.timedOut ? "TIME'S UP" : "CASE COMPLETE"}</div>
           <h1 style={{ fontSize: 27, color: "var(--opd-ink)", margin: "4px 0 14px", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{data.name || `Case ${id}`}</h1>
+
+          {result.timedOut && (
+            <div style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "center", background: "#fdeef2", border: "2px solid #e0356b", color: "#b91c4b", borderRadius: 12, padding: "10px 14px", marginBottom: 14, fontSize: 14.5, fontFamily: "'IBM Plex Sans Thai',sans-serif", textAlign: "left" }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></svg>
+              <span>The case timed out. Your answers so far were submitted and <b>{result.penalty} pts</b> were deducted.</span>
+            </div>
+          )}
 
           {/* stars — pop in one by one up to the earned count */}
           <div style={{ display: "flex", justifyContent: "center", gap: 10, marginBottom: 14, minHeight: 52 }}>
@@ -527,7 +554,7 @@ export default function Diagnosis() {
           {/* full activity breakdown (sums to the score) */}
           <div style={{ textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif", background: "#eef6fb", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14, color: "var(--opd-ink)" }}>
             {(result.breakdown || []).map(([label, val]) => (
-              <Row key={label} label={label} value={`${val} pts`} />
+              <Row key={label} label={label} value={`${val} pts`} bad={val < 0} />
             ))}
           </div>
 
@@ -593,11 +620,11 @@ export default function Diagnosis() {
   );
 }
 
-function Row({ label, value, ok }) {
+function Row({ label, value, ok, bad }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0" }}>
       <span>{label}{ok === true ? "  ✓" : ok === false ? "  ✗" : ""}</span>
-      <b style={{ color: "var(--opd-accent-text)" }}>{value}</b>
+      <b style={{ color: bad ? "#c4245a" : "var(--opd-accent-text)" }}>{value}</b>
     </div>
   );
 }
