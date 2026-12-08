@@ -100,16 +100,16 @@ export default function Home() {
   return (
     <main className="opd" style={{ position: "fixed", inset: 0 }}>
       <div className="teeth-bg" />
-      <div className="opd-corner" style={{ right: 24, top: 16, color: "#9fb8d0", fontSize: 13 }}>v1.0.0 · build 2026</div>
+      <div className="opd-corner" style={{ right: 24, top: 16, color: "var(--opd-muted)", fontSize: 13 }}>v1.0.0 · build 2026</div>
 
       {isAdmin && (
-        <Link href="/admin" title="Admin panel" style={{ position: "fixed", left: 24, top: 18, zIndex: 10, display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", padding: "9px 16px", borderRadius: 14, background: "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", fontSize: 15, boxShadow: "0 5px 0 var(--opd-purple-d), 0 10px 20px rgba(31,95,168,.35)" }}>
+        <Link href="/admin" title="Admin panel" style={{ position: "fixed", left: 24, top: 18, zIndex: 10, display: "inline-flex", alignItems: "center", gap: 8, textDecoration: "none", padding: "9px 16px", borderRadius: 14, background: "var(--opd-btn-fill)", color: "#fff", fontSize: 15, boxShadow: "0 5px 0 var(--opd-purple-d), 0 10px 20px rgba(31,95,168,.35)" }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 4v5c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V7z" /><path d="M9.5 12l1.8 1.8L15 10" /></svg>
           Admin
         </Link>
       )}
 
-      <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+      <div className="home-stack" style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
         <div className="opd-logo" style={{ marginBottom: "5vh" }}>
           <div className="l1">
             <span className="dec">
@@ -152,7 +152,7 @@ export default function Home() {
           <div><span className="sub">CLINICAL CASE FILES</span></div>
         </div>
 
-        <div style={{ width: 440, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="home-menu" style={{ width: 440, display: "flex", flexDirection: "column", gap: 12 }}>
           <Link href="/stages" className="opd-btn btn-play">
             <svg className="ic" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor" /></svg>
             PLAY
@@ -178,11 +178,11 @@ export default function Home() {
       <LogoutButton />
 
       {/* profile card — avatar + name + stats, all in one */}
-      <div className="opd-card" style={{ position: "fixed", right: 28, bottom: 22, width: 226, padding: 0, overflow: "hidden" }}>
+      <div className="opd-card home-profile" style={{ position: "fixed", right: 28, bottom: 22, width: 226, padding: 0, overflow: "hidden" }}>
         {/* cover band */}
         <div style={{ height: 58, background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", position: "relative" }}>
-          <button onClick={openEdit} title="Edit profile"
-            style={{ position: "absolute", top: 10, right: 10, width: 30, height: 30, borderRadius: 9, border: "none", background: "rgba(255,255,255,.92)", color: "var(--opd-purple)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 3px 8px rgba(0,0,0,.18)" }}>
+          <button onClick={openEdit} title="Edit profile" aria-label="Edit profile" className="opd-press home-edit"
+            style={{ position: "absolute", top: 8, right: 8, width: 40, height: 40, borderRadius: 12, color: "var(--opd-accent-text)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
           </button>
         </div>
@@ -197,7 +197,7 @@ export default function Home() {
         {/* name (display name, else email prefix) */}
         <div style={{ textAlign: "center", padding: "8px 14px 4px" }}>
           <div title={playerName} style={{ fontSize: 18, color: "var(--opd-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{playerName}</div>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 3, fontSize: 11, letterSpacing: 0.5, color: "#8a98a8" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 3, fontSize: 12.5, letterSpacing: 0.5, color: "var(--opd-muted)" }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></svg>
             Detective
           </div>
@@ -206,16 +206,16 @@ export default function Home() {
         {/* stats — rank | points */}
         <div style={{ display: "flex", alignItems: "stretch", marginTop: 10, borderTop: "1px solid var(--opd-line)" }}>
           <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "11px 4px" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-purple)", fontSize: 18 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-accent-text)", fontSize: 18 }}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
               #{rank ?? "—"}
             </span>
-            <span style={{ fontSize: 10, letterSpacing: 1.2, color: "#9fb3c7" }}>RANK</span>
+            <span style={{ fontSize: 12.5, letterSpacing: 1.2, color: "var(--opd-muted)" }}>RANK</span>
           </div>
           <div style={{ width: 1, background: "var(--opd-line)", margin: "9px 0" }} />
           <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "11px 4px" }}>
-            <span style={{ fontSize: 18, color: "var(--opd-amber-d)" }}>{totalPts.toLocaleString()}</span>
-            <span style={{ fontSize: 10, letterSpacing: 1.2, color: "#9fb3c7" }}>POINTS</span>
+            <span style={{ fontSize: 18, color: "var(--opd-score-text)" }}>{totalPts.toLocaleString()}</span>
+            <span style={{ fontSize: 12.5, letterSpacing: 1.2, color: "var(--opd-muted)" }}>POINTS</span>
           </div>
         </div>
       </div>

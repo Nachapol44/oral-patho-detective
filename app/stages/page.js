@@ -166,7 +166,7 @@ export default function Stages() {
 
       {/* top bar — Home */}
       <div style={{ padding: "22px 28px" }}>
-        <Link href="/" title="Home" className="opd-card" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", textDecoration: "none" }}>
+        <Link href="/" title="Home" aria-label="Home" className="opd-press" style={{ width: 48, height: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple)", textDecoration: "none" }}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l9-8 9 8" /><path d="M5 10v10h5v-6h4v6h5V10" /></svg>
         </Link>
       </div>
@@ -193,7 +193,7 @@ export default function Stages() {
             </span>
           </div>
           <h2 style={{ fontSize: 23, color: "var(--opd-purple)", marginBottom: 6 }}>Start with the Tutorial</h2>
-          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "#6d6577", fontSize: 15, lineHeight: 1.5, marginBottom: 18 }}>
+          <p style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)", fontSize: 16, lineHeight: 1.5, marginBottom: 18 }}>
             Play the tutorial once to learn the tools — then every case unlocks. It's quick and nothing is graded.
           </p>
           <Link href="/play/0" className="opd-btn btn-play tut-glow" style={{ width: "auto", padding: "13px 34px", fontSize: 18, margin: "0 auto", display: "inline-flex" }}>
@@ -204,7 +204,7 @@ export default function Stages() {
       )}
 
       {cases.length === 0 ? (
-        <p style={{ textAlign: "center", color: "#9a8aa6", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
+        <p style={{ textAlign: "center", color: "var(--opd-muted)", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>
           No cases found in the database.
         </p>
       ) : (
@@ -231,13 +231,13 @@ export default function Stages() {
                 <Stars n={unlocked ? starsFromScore(scores[c.id]) : 0} />
                 {played.has(c.id) ? (
                   /* completed → best record chip (same look as the result screen): #rank · pts */
-                  <div style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "6px 14px", borderRadius: 20, background: "#fff", border: "1px solid var(--opd-line)", boxShadow: "0 4px 10px rgba(31,95,168,.12)" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-purple)", fontSize: 14 }}>
+                  <div className="opd-chip" style={{ gap: 9, padding: "6px 14px" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--opd-accent-text)", fontSize: 14 }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
                       #{ranks[c.id] ?? "—"}
                     </span>
                     <span style={{ width: 1, height: 14, background: "var(--opd-line)" }} />
-                    <span style={{ color: "var(--opd-amber-d)", fontSize: 14 }}>{(scores[c.id] || 0).toLocaleString()} pts</span>
+                    <span style={{ color: "var(--opd-score-text)", fontSize: 14 }}>{(scores[c.id] || 0).toLocaleString()} pts</span>
                   </div>
                 ) : c.id === currentId ? (
                   /* the case to play next */
@@ -247,7 +247,7 @@ export default function Stages() {
                   </div>
                 ) : !unlocked ? (
                   /* locked → keep the word, as before */
-                  <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "#b9a6c7" }}>Locked</div>
+                  <div style={{ height: 30, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontFamily: "'IBM Plex Sans Thai',sans-serif", color: "var(--opd-muted)" }}>Locked</div>
                 ) : (
                   <div style={{ height: 30 }} />
                 )}
@@ -263,9 +263,9 @@ export default function Stages() {
                 )}
                 {unlocked && (
                   <Link href={`/leaderboard?case=${c.id}`} title="Case leaderboard"
-                    style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none", fontSize: 13, color: "var(--opd-purple)", background: "#fff", border: "2px solid var(--opd-line)", borderRadius: 20, padding: "5px 12px", boxShadow: "0 3px 8px rgba(31,95,168,.12)" }}>
+                    className="opd-press" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: 14, color: "var(--opd-accent-text)", padding: "5px 14px 5px 12px" }}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
-                    Ranking
+                    Ranking<span className="chev" aria-hidden>▸</span>
                   </Link>
                 )}
               </div>
