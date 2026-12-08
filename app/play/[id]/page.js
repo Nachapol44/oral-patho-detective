@@ -19,7 +19,8 @@ export default function Interphase() {
   }, [user, loading, router]);
 
   // fresh start each time a case is launched (also clears the legit-entry marker)
-  useEffect(() => { clearRun(id); }, [id]);
+  // (+ the last run's kept summary, so the new run's diagnosis page starts fresh)
+  useEffect(() => { clearRun(id); try { sessionStorage.removeItem(`opd:${id}:report`); } catch {} }, [id]);
 
   // gate: only the first case, or one whose previous case has been played, may be entered
   useEffect(() => {

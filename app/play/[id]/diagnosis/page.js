@@ -77,10 +77,33 @@ export default function Diagnosis() {
     if (!loading && !user) router.replace("/login");
   }, [user, loading, router]);
 
+  // a finished run keeps its report (opd:<id>:report, outside RUN_KEYS) so a refresh shows the
+  // same summary again instead of reopening the diagnosis / restarting the timer.
+  // Cleared when the case is launched again from the loader.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(`opd:${id}:report`) || "null");
+      if (!saved || !saved.result) return;
+      finishedRef.current = true;
+      savedRef.current = !!saved.saved;      // already written to Supabase → never save twice
+      setDxCorrect(!!saved.dxCorrect); setDxChecked(true);
+      if (saved.caseRank) { setCaseRank(saved.caseRank); setCaseScore(saved.caseScore || 0); }
+      setResult(saved.result);
+      setPhase("report");
+    } catch {}
+  }, [id]);
+  const keepReport = (patch) => {
+    try {
+      const cur = JSON.parse(sessionStorage.getItem(`opd:${id}:report`) || "{}");
+      sessionStorage.setItem(`opd:${id}:report`, JSON.stringify({ ...cur, ...patch }));
+    } catch {}
+  };
+
   // can't open the diagnosis directly — must have finished the investigation (histology)
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
+      if (sessionStorage.getItem(`opd:${id}:report`)) return; // finished run → its summary is shown
       const d = JSON.parse(sessionStorage.getItem(`opd:${id}:done`) || "{}");
       const timeup = sessionStorage.getItem(`opd:${id}:timeup`) === "1";
       if (!d.histo && !timeup) router.replace(`/play/${id}`);
@@ -146,6 +169,7 @@ export default function Diagnosis() {
   useEffect(() => {
     if (phase !== "report" || !result || savedRef.current || !user) return;
     savedRef.current = true;
+    keepReport({ saved: true }); // a refresh from here on shows the summary without saving again
     const isTut = String(id) === "0";
     (async () => {
       let rowId = null;
@@ -181,7 +205,9 @@ export default function Diagnosis() {
         (all || []).forEach((r) => { if (!blocked.has(r.user_id) || r.user_id === user.id) best[r.user_id] = Math.max(best[r.user_id] || 0, Number(r.score) || 0); });
         const mine = Math.max(best[user.id] || 0, result.score);
         setCaseScore(mine);
-        setCaseRank(Object.values(best).filter((v) => v > mine).length + 1);
+        const rank = Object.values(best).filter((v) => v > mine).length + 1;
+        setCaseRank(rank);
+        keepReport({ caseRank: rank, caseScore: mine });
       } catch {}
     })();
   }, [phase, result, user, id]);
@@ -271,7 +297,9 @@ export default function Diagnosis() {
     const score = Math.round(total);
     let suspicious = false;
     try { suspicious = sessionStorage.getItem(`opd:${id}:suspicious`) === "1"; } catch {}
-    setResult({ score, stars: starsFor(score, w), suspicious, timeUsed, timeBonus: tBonus, breakdown: breakdownOf(w, tBonus) });
+    const res = { score, stars: starsFor(score, w), suspicious, timeUsed, timeBonus: tBonus, breakdown: breakdownOf(w, tBonus) };
+    keepReport({ result: res, dxCorrect, saved: false });
+    setResult(res);
     setPhase("report");
     setCut(true);   // shutter closes over the switch, then opens onto the report
     clearRun(id);   // run consumed — block deep-linking back into this case
