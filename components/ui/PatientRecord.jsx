@@ -2,6 +2,7 @@
 
 import { supabase } from "@/lib/supabaseClient";
 import GameIcon from "@/components/GameIcon";
+import { PatientBust, hasPatient } from "@/components/game/PatientBust";
 
 // Wide "blue board" patient card — big photo on the left, info + history on the right.
 // Patient photo: image/patient/{id}_patient.png (falls back to a silhouette if missing).
@@ -38,8 +39,14 @@ export default function PatientRecord({ id, data, history = [], onNext, onClose,
           {/* washi tape */}
           <div style={{ position: "absolute", top: -11, left: "50%", transform: "translateX(-50%) rotate(-5deg)", width: 86, height: 24, background: "rgba(150,200,235,.55)", border: "1px solid rgba(255,255,255,.6)", boxShadow: "none" }} />
           <div style={{ position: "relative", aspectRatio: "4 / 5", borderRadius: 3, overflow: "hidden", background: "linear-gradient(180deg,#cfe6f7,#a9d0ee)" }}>
-            <GameIcon name="exam/patient-avatar" size="hero" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", padding: "24%", opacity: .9 }} />
-            <img src={photoUrl} alt="patient" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ position: "relative", width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+            {hasPatient(id) ? (
+              <PatientBust id={id} mood="worried" />
+            ) : (
+              <>
+                <GameIcon name="exam/patient-avatar" size="hero" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", padding: "24%", opacity: .9 }} />
+                <img src={photoUrl} alt="patient" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ position: "relative", width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              </>
+            )}
           </div>
         </div>
       </div>

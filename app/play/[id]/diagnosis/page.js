@@ -20,6 +20,7 @@ import CrosswordOverlay from "@/components/game/CrosswordOverlay";
 import CoinCounter from "@/components/game/CoinCounter";
 import { cfgWith, addPoints, getPoints, timeBonus as calcTimeBonus, starsFor } from "@/lib/score";
 import GameIcon from "@/components/GameIcon";
+import { PatientBust, PatientReaction, hasPatient, useReaction } from "@/components/game/PatientBust";
 
 const TOTAL_SEC = 6 * 60;
 
@@ -70,6 +71,8 @@ export default function Diagnosis() {
   const [points, setPoints] = useState(0); // running coin (carried over from the rooms)
   const award = (amt) => { const v = addPoints(id, amt); setPoints(v); };
   const savedRef = useRef(false);
+  // the case patient (cases with a 2D patient): worried until diagnosed, reacts to every answer
+  const [reaction, react] = useReaction(dxChecked && dxCorrect ? "calm" : "worried");
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -221,6 +224,7 @@ export default function Diagnosis() {
     const ok = !!c && (a === c || a.includes(c));
     setDxCorrect(ok);
     setDxChecked(true);
+    react(ok);
     if (ok) award(cfgWith(cfg).pts_dx); // +points for the correct diagnosis
   }
 
@@ -347,6 +351,8 @@ export default function Diagnosis() {
 
       <EvidenceLog id={id} open={evidenceOpen} onClose={() => setEvidenceOpen(false)} />
 
+      {phase !== "report" && <PatientReaction id={id} reaction={reaction} />}
+
       {/* ===== content column (diagnosis + inline treatment quiz, or report) ===== */}
       <div className="dx-col" style={{ width: "100%", maxWidth: phase === "report" ? 520 : 580, display: "flex", flexDirection: "column", gap: 16, margin: "auto 0", transform: phase === "report" ? "none" : "translateY(-5vh)", position: "relative", zIndex: 2 }}>
 
@@ -424,7 +430,7 @@ export default function Diagnosis() {
               <div style={{ fontSize: 15, color: "var(--opd-ink)" }}><b>{data.correct_diagnosis || "—"}</b></div>
             </div>
           </div>
-          <Quiz inline compact title="TREATMENT PLAN" questions={txQuiz} onDone={onTreatmentDone} highlight={isTutorial}
+          <Quiz inline compact title="TREATMENT PLAN" questions={txQuiz} onDone={onTreatmentDone} highlight={isTutorial} onAnswer={react}
             onCorrect={() => award(cfgWith(cfg).pts_treatment / (txQuiz.length || 1))}
             onProgress={(p) => { txLiveRef.current = p.correct; try { sessionStorage.setItem(`opd:${id}:q:treatment`, JSON.stringify({ answered: p.answered, correct: p.correct, total: p.total })); } catch {} bumpQuest(); }} />
         </div>
@@ -432,6 +438,12 @@ export default function Diagnosis() {
 
       {phase === "report" && result && (
         <div className="opd-card dx-report" style={{ width: "100%", padding: "30px 28px", textAlign: "center", border: "var(--opd-border)", animation: "report-in .42s cubic-bezier(.34,1.56,.64,1) both" }}>
+          {/* the patient's verdict on your diagnosis */}
+          {hasPatient(id) && (
+            <div style={{ position: "relative", width: 124, aspectRatio: "1", margin: "-6px auto 12px", borderRadius: "50%", overflow: "hidden", background: "linear-gradient(180deg,var(--opd-sky),#cfe6f7)", border: "3px solid #fff", boxShadow: "0 0 0 2.5px var(--opd-outline), var(--opd-shadow-panel)", animation: "opd-pop .4s ease-out both" }}>
+              <PatientBust id={id} mood={dxCorrect ? "happy" : "sad"} pose={dxCorrect ? "cheer" : "idle"} zoom={1.35} top="10%" />
+            </div>
+          )}
           <div style={{ fontSize: 14, letterSpacing: 1.5, color: "var(--opd-accent-text)" }}>CASE COMPLETE</div>
           <h1 style={{ fontSize: 27, color: "var(--opd-ink)", margin: "4px 0 14px", fontFamily: "'IBM Plex Sans Thai',sans-serif" }}>{data.name || `Case ${id}`}</h1>
 
