@@ -1071,7 +1071,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 }
 
 /* phones: the home profile card becomes a slim bar so it never covers the menu */
-@media (max-width: 600px) {
+@media (max-width: 900px) {
   .home-profile {
     left: 86px !important; right: 16px !important; bottom: 16px !important; width: auto !important;
     display: grid; grid-template-columns: 48px 1fr; column-gap: 10px; row-gap: 2px; align-items: center;
