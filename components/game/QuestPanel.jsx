@@ -59,7 +59,7 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
       {open && <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1190, background: "rgba(8,28,52,.35)", backdropFilter: "blur(2px)", animation: "opd-fade .2s ease both" }} />}
       <aside style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "min(340px, 90vw)", zIndex: 1200, background: "linear-gradient(180deg,#ffffff,#eef6fb)", borderLeft: "2px solid var(--opd-line)", boxShadow: "-12px 0 40px rgba(31,95,168,.25)", transform: open ? "translateX(0)" : "translateX(105%)", transition: "transform .32s cubic-bezier(.4,1.3,.5,1)", display: "flex", flexDirection: "column" }}>
         {/* header */}
-        <div style={{ background: "var(--opd-btn-fill)", color: "#fff", padding: "18px 20px 16px" }}>
+        <div style={{ background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", padding: "18px 20px 16px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
             <span style={{ fontSize: 19, letterSpacing: 1, flex: 1 }}>QUESTS</span>

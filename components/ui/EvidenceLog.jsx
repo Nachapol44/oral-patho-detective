@@ -35,7 +35,7 @@ export default function EvidenceLog({ id, open, onClose }) {
           ))}
 
           {asked.length > 0 && (
-            <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--opd-btn-fill)", color: "#fff", borderRadius: 12, padding: "10px 16px", boxShadow: "0 6px 16px rgba(113,1,147,.3)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, background: "linear-gradient(135deg,var(--opd-purple-l),var(--opd-purple))", color: "#fff", borderRadius: 12, padding: "10px 16px", boxShadow: "0 6px 16px rgba(113,1,147,.3)" }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
               <span style={{ flex: 1, letterSpacing: 1, fontSize: 14 }}>HISTORY CLUES</span>
               <span style={{ fontSize: 22 }}>{asked.length}</span>

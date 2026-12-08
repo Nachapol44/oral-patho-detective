@@ -159,7 +159,7 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
 
         {/* title */}
         <div style={{ textAlign: "center", marginBottom: 6 }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#fff", fontSize: 19, letterSpacing: 1.3, background: "linear-gradient(135deg,#2875bd 0%,#1f5fa8 55%,#5a3fd0 100%)", padding: "9px 22px", borderRadius: 24, boxShadow: "0 8px 22px rgba(47,134,214,.4)", border: "2px solid #fff" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "#fff", fontSize: 19, letterSpacing: 1.3, background: "linear-gradient(135deg,#5fb0ee 0%,#2f86d6 55%,#7a5cf0 100%)", padding: "9px 22px", borderRadius: 24, boxShadow: "0 8px 22px rgba(47,134,214,.4)", border: "2px solid #fff" }}>
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
             LABEL THE SLIDE
           </span>

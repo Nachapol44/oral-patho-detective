@@ -87,7 +87,7 @@ body {
   --opd-shadow: 31, 95, 168; /* blue rgb for shadows */
   /* readability helpers (same palette, darker shades only where small text needs AA 4.5:1) */
   --opd-accent-text: var(--opd-purple-d); /* blue for small text: 6.4:1 on white */
-  --opd-btn-fill: linear-gradient(180deg, #2875bd, var(--opd-purple-d)); /* blue fill under white text: 4.8:1+ */
+  --opd-btn-fill: linear-gradient(180deg, var(--opd-purple-l), var(--opd-purple)); /* = main's original button gradient (user: keep the original, not a solid fill) */
   --opd-muted: #5b6b7d;                   /* secondary text: 5.4:1 on white */
   --opd-score-text: #a85a00;              /* amber shade for small numbers: 5.2:1 */
   --opd-font-read: "Nunito", "IBM Plex Sans Thai", system-ui, sans-serif; /* long text */
@@ -429,7 +429,7 @@ body {
 
 /* rank chip */
 .opd-rk {
-  background: var(--opd-purple-d); color: #fff; font-size: 12.5px; letter-spacing: 1px;
+  background: var(--opd-purple); color: #fff; font-size: 12.5px; letter-spacing: 1px;
   padding: 3px 9px; border-radius: 20px;
 }
 
