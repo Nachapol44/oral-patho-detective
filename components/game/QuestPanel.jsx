@@ -63,7 +63,7 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
           <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
             <span style={{ fontSize: 19, letterSpacing: 1, flex: 1 }}>QUESTS</span>
-            <button onClick={onClose} aria-label="Close" className="opd-close">×</button>
+            <button onClick={onClose} aria-label="Close" style={{ width: 44, height: 44, borderRadius: 11, border: "none", background: "rgba(255,255,255,.2)", color: "#fff", fontSize: 22, cursor: "pointer" }}>×</button>
           </div>
           <div style={{ marginTop: 12, fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, letterSpacing: 0.5 }}>{doneCount}/{items.length} COMPLETE</div>
           <div style={{ marginTop: 6, height: 8, borderRadius: 6, background: "rgba(255,255,255,.25)", overflow: "hidden" }}>
@@ -96,8 +96,8 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
                 </div>
                 {/* step card — a button only when it can take you somewhere */}
                 <Tag onClick={onClick} type={clickable ? "button" : undefined} className={clickable ? "quest-go" : undefined}
-                  style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 12, margin: "4px 0", padding: isNext ? "12px 13px" : "9px 12px", minHeight: 48, textAlign: "left", font: "inherit", color: "inherit", borderRadius: 14, background: done ? "#e9faf0" : locked ? "#f4f8fb" : "#fff", border: clickable ? `2px solid ${isNext ? "var(--opd-purple-l)" : "var(--opd-line)"}` : done ? "2px solid #bfe8cf" : locked ? "2px dashed #d6e2ec" : "1px solid var(--opd-line)", boxShadow: clickable ? "0 4px 0 #dcebf8, 0 8px 16px rgba(31,95,168,.1)" : "none", cursor: clickable ? "pointer" : "default" }}>
-                  <span style={{ width: 38, height: 38, flex: "none", borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", background: done ? "linear-gradient(180deg,#5fe0a0,#21b378)" : locked ? "#c3d2df" : "var(--opd-btn-fill)" }}>
+                  style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 12, margin: "4px 0", padding: isNext ? "12px 13px" : "9px 12px", minHeight: 48, textAlign: "left", font: "inherit", color: "inherit", borderRadius: 14, background: done ? "#e9faf0" : locked ? "#f4f8fb" : "#fff", border: clickable ? `2px solid ${isNext ? "var(--opd-purple-l)" : "var(--opd-line)"}` : done ? "2px solid #bfe8cf" : locked ? "2px dashed #d6e2ec" : "1px solid var(--opd-line)", boxShadow: clickable ? "0 4px 0 #dcebf8, 0 8px 16px rgba(31,95,168,.1)" : done ? "none" : "0 4px 12px rgba(31,95,168,.07)", cursor: clickable ? "pointer" : "default" }}>
+                  <span style={{ width: 38, height: 38, flex: "none", borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", background: done ? "linear-gradient(180deg,#5fe0a0,#21b378)" : locked ? "#c3d2df" : "linear-gradient(180deg,var(--opd-purple-l),var(--opd-purple))" }}>
                     {locked
                       ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
                       : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICON[it.icon]}</svg>}
