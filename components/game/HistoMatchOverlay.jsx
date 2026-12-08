@@ -26,6 +26,11 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
   const [done, setDone] = useState(false);
   const [hoverBox, setHoverBox] = useState(null); // box the pointer is over/near while dragging
   const [guide, setGuide] = useState(null);       // tutorial: {fx,fy,tx,ty} demo-hand path
+  // drag near the top/bottom edge scrolls the overlay, so a box that is off-screen
+  // (tablets, long term pools) can still be reached mid-drag
+  const scrollRef = useRef(null);
+  const edgeRef = useRef(0);                       // -1 scroll up, 1 scroll down, 0 none
+  const rafRef = useRef(0);
   const chipRefs = useRef({});                     // pool chip DOM nodes (key → el)
 
   // pool = every answer + distractors, shuffled once per open
@@ -66,6 +71,8 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
     return inHit >= 0 ? inHit : nrHit;
   }
   function detach() {
+    edgeRef.current = 0;
+    if (rafRef.current) { clearInterval(rafRef.current); rafRef.current = 0; }
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerup", onUp);
     window.removeEventListener("pointercancel", onUp);
@@ -93,6 +100,16 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
     lastRef.current = { x: e.clientX, y: e.clientY };
     setDrag((d) => (d ? { ...d, x: e.clientX, y: e.clientY } : d));
     setHoverBox(nearestBox(e.clientX, e.clientY));
+    const EDGE = 80;
+    edgeRef.current = e.clientY < EDGE ? -1 : e.clientY > window.innerHeight - EDGE ? 1 : 0;
+    if (edgeRef.current && !rafRef.current) rafRef.current = setInterval(edgeScroll, 16);
+  }
+  // keeps scrolling while the finger rests at the edge (no pointermove events then)
+  function edgeScroll() {
+    const el = scrollRef.current;
+    if (!dragRef.current || !edgeRef.current || !el) { clearInterval(rafRef.current); rafRef.current = 0; return; }
+    el.scrollTop += edgeRef.current * 10;
+    setHoverBox(nearestBox(lastRef.current.x, lastRef.current.y)); // boxes moved under the finger
   }
   function onUp(e) {
     const cx = e && Number.isFinite(e.clientX) ? e.clientX : lastRef.current.x;
@@ -136,8 +153,9 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
   const count = Object.keys(solved).length;
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(8,28,52,.62)", backdropFilter: "blur(3px)", overflowY: "auto", display: "flex", padding: "20px 12px", animation: "opd-fade .25s ease both" }}>
-      <div className="opd-card" style={{ position: "relative", maxWidth: 960, width: "100%", margin: "auto", padding: "20px 18px 24px", background: "linear-gradient(180deg,#ffffff 0%,#f4f9ff 100%)", animation: "pop-in-lg .4s cubic-bezier(.34,1.56,.64,1) both" }}>
+    <div ref={scrollRef} style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(8,28,52,.62)", backdropFilter: "blur(3px)", overflowY: "auto", display: "flex", padding: "20px 12px", animation: "opd-fade .25s ease both" }}>
+      {/* width is sized from the screen height (globals.css .match-card) so the slide, term pool and button fit without scrolling */}
+      <div className="opd-card match-card" style={{ position: "relative", width: "100%", margin: "auto", padding: "20px 18px 24px", background: "linear-gradient(180deg,#ffffff 0%,#f4f9ff 100%)", animation: "pop-in-lg .4s cubic-bezier(.34,1.56,.64,1) both" }}>
 
         {/* title */}
         <div style={{ textAlign: "center", marginBottom: 6 }}>
