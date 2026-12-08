@@ -1092,4 +1092,28 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
   .home-profile > div:nth-child(4) > div:not(:nth-child(2)) { flex: none !important; flex-direction: row !important; align-items: baseline !important; gap: 4px !important; padding: 0 !important; }
   .home-profile > div:nth-child(4) span { font-size: 14px !important; }
   .home-profile > div:nth-child(4) > div > span:last-child { font-size: 12px !important; }
+  .home-profile > div:nth-child(4) span { letter-spacing: 0 !important; }
+  .home-profile > div:nth-child(4) { gap: 7px !important; }
+}
+
+/* ===== title logo: recoloured generated wordmark + main's gliding magnifier =====
+   numbers are in the 1200x504 image: lens centre glides x 140 -> 960 at y 332,
+   magnified circle r 56 at 1.55x, lens drawing 220 wide (glass centre 87 from its corner) */
+.brand-logo { position: relative; width: min(500px, 86vw, 58vh); aspect-ratio: 1200 / 504; margin: 0 auto; user-select: none;
+  filter: drop-shadow(0 10px 18px rgba(var(--opd-shadow), 0.22)); }
+.brand-logo .bl-base { display: block; width: 100%; height: auto; }
+.brand-logo .bl-track { position: absolute; inset: 0; pointer-events: none; animation: bl-glide 5.5s ease-in-out infinite; }
+.brand-logo .bl-mag { position: absolute; left: 7%; top: 54.762%; width: 9.333%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+.brand-logo .bl-mag-img { position: absolute; left: 0; top: 0; width: 1071.43%; max-width: none; height: auto; transform-origin: 0 0;
+  animation: bl-magnify 5.5s ease-in-out infinite; }
+.brand-logo .bl-lens { position: absolute; left: 4.408%; top: 48.591%; width: 18.333%; height: auto; z-index: 2;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.32)); }
+@keyframes bl-glide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(68.333%); } }
+@keyframes bl-magnify {
+  0%, 100% { transform: translate(-13.417%, -90.99%) scale(1.55); }
+  50%      { transform: translate(-119.333%, -90.99%) scale(1.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo .bl-track, .brand-logo .bl-mag-img { animation: none; }
+  .brand-logo .bl-mag-img { transform: translate(-13.417%, -90.99%) scale(1.55); }
 }

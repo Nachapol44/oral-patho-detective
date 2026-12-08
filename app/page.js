@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import LogoutButton from "@/components/ui/LogoutButton";
+import BrandLogo from "@/components/BrandLogo";
 import Modal, { modalBtn } from "@/components/ui/Modal";
 import Avatar from "@/components/ui/Avatar";
 
@@ -111,44 +112,46 @@ export default function Home() {
 
       <div className="home-stack" style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
         <div className="opd-logo" style={{ marginBottom: "5vh" }}>
-          <div className="l1">
-            <span className="dec">
-              O
-              {/* detective deerstalker hat, tipped over the O */}
-              <svg className="hat" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
-                <ellipse cx="40" cy="44" rx="36" ry="11" fill="#6f5436" />
-                <ellipse cx="40" cy="42" rx="24" ry="8" fill="#8a6843" />
-                <path d="M12 44 Q12 14 40 11 Q68 14 68 44 Z" fill="#9c7a4f" />
-                <path d="M40 11 V44" stroke="#7a5c3a" strokeWidth="2.5" />
-                <path d="M22 24 Q40 18 58 24" stroke="#7a5c3a" strokeWidth="2" fill="none" />
-                <circle cx="40" cy="11" r="4.5" fill="#6b4f33" />
-              </svg>
-            </span>
-            RAL PATHO
-          </div>
-          <div className="l2">
-            <span className="word">
-              DETECTIVE
-              {/* magnified copy of the word — clipped to the travelling lens circle */}
-              <span className="mag" aria-hidden="true">DETECTIVE</span>
-              {/* magnifying glass: convex (domed) glass, mostly clear so the enlarged letters show through */}
-              <svg className="roam-lens" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <radialGradient id="lensGlass" cx="36%" cy="28%" r="80%">
-                    <stop offset="0%" stopColor="rgba(255,255,255,0.5)" />
-                    <stop offset="38%" stopColor="rgba(210,236,255,0.14)" />
-                    <stop offset="100%" stopColor="rgba(150,200,245,0.1)" />
-                  </radialGradient>
-                </defs>
-                <line x1="29" y1="29" x2="44" y2="44" stroke="#b9701a" strokeWidth="7" strokeLinecap="round" />
-                <line x1="29" y1="29" x2="44" y2="44" stroke="#f5a623" strokeWidth="4" strokeLinecap="round" />
-                <circle cx="19" cy="19" r="15" fill="url(#lensGlass)" stroke="#f5a623" strokeWidth="4.5" />
-                <circle cx="19" cy="19" r="15" fill="none" stroke="#fff" strokeWidth="1.4" opacity="0.85" />
-                {/* convex shine */}
-                <ellipse cx="13" cy="11.5" rx="4.5" ry="2.6" fill="rgba(255,255,255,0.85)" transform="rotate(-32 13 11.5)" />
-              </svg>
-            </span>
-          </div>
+          <BrandLogo fallback={<>
+              <div className="l1">
+                <span className="dec">
+                  O
+                  {/* detective deerstalker hat, tipped over the O */}
+                  <svg className="hat" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="40" cy="44" rx="36" ry="11" fill="#6f5436" />
+                    <ellipse cx="40" cy="42" rx="24" ry="8" fill="#8a6843" />
+                    <path d="M12 44 Q12 14 40 11 Q68 14 68 44 Z" fill="#9c7a4f" />
+                    <path d="M40 11 V44" stroke="#7a5c3a" strokeWidth="2.5" />
+                    <path d="M22 24 Q40 18 58 24" stroke="#7a5c3a" strokeWidth="2" fill="none" />
+                    <circle cx="40" cy="11" r="4.5" fill="#6b4f33" />
+                  </svg>
+                </span>
+                RAL PATHO
+              </div>
+              <div className="l2">
+                <span className="word">
+                  DETECTIVE
+                  {/* magnified copy of the word — clipped to the travelling lens circle */}
+                  <span className="mag" aria-hidden="true">DETECTIVE</span>
+                  {/* magnifying glass: convex (domed) glass, mostly clear so the enlarged letters show through */}
+                  <svg className="roam-lens" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <radialGradient id="lensGlass" cx="36%" cy="28%" r="80%">
+                        <stop offset="0%" stopColor="rgba(255,255,255,0.5)" />
+                        <stop offset="38%" stopColor="rgba(210,236,255,0.14)" />
+                        <stop offset="100%" stopColor="rgba(150,200,245,0.1)" />
+                      </radialGradient>
+                    </defs>
+                    <line x1="29" y1="29" x2="44" y2="44" stroke="#b9701a" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="29" y1="29" x2="44" y2="44" stroke="#f5a623" strokeWidth="4" strokeLinecap="round" />
+                    <circle cx="19" cy="19" r="15" fill="url(#lensGlass)" stroke="#f5a623" strokeWidth="4.5" />
+                    <circle cx="19" cy="19" r="15" fill="none" stroke="#fff" strokeWidth="1.4" opacity="0.85" />
+                    {/* convex shine */}
+                    <ellipse cx="13" cy="11.5" rx="4.5" ry="2.6" fill="rgba(255,255,255,0.85)" transform="rotate(-32 13 11.5)" />
+                  </svg>
+                </span>
+              </div>
+          </>} />
           <div><span className="sub">CLINICAL CASE FILES</span></div>
         </div>
 
