@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import GameIcon from "@/components/GameIcon";
 
 // Objective tracker — reads live progress from sessionStorage for the case.
@@ -47,6 +47,15 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
   const items = useMemo(() => (data ? build(id, data) : []), [id, data, tick, open]);
   const doneCount = items.filter((i) => i.state === "done").length;
   const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+  // motion only: steps finished since the panel was last opened pop once
+  const seenDone = useRef(null);
+  const [fresh, setFresh] = useState([]);
+  useEffect(() => {
+    if (!open) return;
+    const now = items.filter((i) => i.state === "done").map((i) => i.key);
+    setFresh(seenDone.current ? now.filter((k) => !seenDone.current.includes(k)) : []);
+    seenDone.current = now;
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const nextIdx = items.findIndex((i) => i.state !== "done" && i.state !== "locked"); // the step to do now
 
   return (
@@ -86,7 +95,7 @@ export default function QuestPanel({ open, onClose, id, data, tick, onOpenCrossw
                 {/* rail + step node */}
                 <div aria-hidden style={{ width: 28, flex: "none", display: "flex", flexDirection: "column", alignItems: "center" }}>
                   <span style={{ height: 14, ...rail(prevDone), visibility: idx === 0 ? "hidden" : "visible", flex: "none" }} />
-                  <span style={{ width: 28, height: 28, flex: "none", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontFamily: "'IBM Plex Mono',monospace", fontWeight: 600, border: "var(--opd-border)", background: done ? "var(--opd-success)" : isNext ? "var(--opd-accent)" : "var(--opd-surface)", color: done || isNext ? "#fff" : locked ? "var(--opd-muted)" : "var(--opd-ink)" }}>{idx + 1}</span>
+                  <span className={"quest-node" + (open && isNext ? " is-next" : "") + (open && done && fresh.includes(it.key) ? " just-done" : "")} style={{ width: 28, height: 28, flex: "none", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontFamily: "'IBM Plex Mono',monospace", fontWeight: 600, border: "var(--opd-border)", background: done ? "var(--opd-success)" : isNext ? "var(--opd-accent)" : "var(--opd-surface)", color: done || isNext ? "#fff" : locked ? "var(--opd-muted)" : "var(--opd-ink)" }}>{idx + 1}</span>
                   <span style={{ ...rail(done), visibility: idx === items.length - 1 ? "hidden" : "visible" }} />
                 </div>
                 {/* step card */}

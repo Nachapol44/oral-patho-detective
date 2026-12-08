@@ -70,7 +70,7 @@ export default function Quiz({ questions, onDone, onProgress, onCorrect, inline 
               return (
                 <button key={i} onClick={() => pick(i)} disabled={confirmed} className="quiz-choice"
                   style={{ boxShadow: confirmed ? "none" : "0 3px 0 var(--opd-outline)", position: "relative", textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: compact ? 15 : 16, padding: compact ? "9px 12px" : "12px 14px", borderRadius: compact ? 10 : 12, border: "var(--opd-border)", background: "#fff", color: "var(--opd-ink)", cursor: confirmed ? "default" : "pointer", transition: "background .15s, border-color .15s, color .15s, transform .1s", animation: `quiz-choice-in .28s ease both`, animationDelay: `${0.04 * i}s`, ...st }}>
-                  {c}{confirmed && i === q.answer ? "  ✓" : confirmed && i === picked ? "  ✗" : ""}
+                  {c}{confirmed && i === q.answer ? <span className="quiz-mark ok">✓</span> : confirmed && i === picked ? <span className="quiz-mark bad">✗</span> : null}
                   {hint && <span style={{ position: "absolute", top: "50%", right: 10, transform: "translateY(-50%)", fontSize: 12.5, letterSpacing: 0.5, color: "#fff", background: "var(--opd-success)", padding: "2px 8px", borderRadius: "var(--opd-radius)" }}>answer</span>}
                 </button>
               );

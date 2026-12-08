@@ -573,7 +573,7 @@ export default function Room() {
             /* clinical report — same blue board (fixed size) as the patient record */
             <div
               onAnimationEnd={() => { if (flying) { setPaper(null); setFlying(false); complete(); } }}
-              className={"pr-board" + (flying ? " paper-fly" : "")}
+              className={"pr-board" + (flying ? " paper-fly" : " panel-in")}
               style={{ position: "relative", display: "flex", width: "min(95vw, 760px)", minHeight: "min(440px, 86vh)", maxHeight: "86vh", background: "linear-gradient(160deg,#d9eefc,#b6ddf6)", border: "var(--opd-border)", borderRadius: "var(--opd-radius)", boxShadow: "var(--opd-shadow-panel)", overflow: "hidden", animation: flying ? undefined : introAnim }}
             >
               {/* left — clinical photo (framed, straight; shifted right to clear the ‹ tab) */}
@@ -609,7 +609,7 @@ export default function Room() {
           ) : (
             /* radiograph / histopathology — standard report card */
             <div
-              className={flying ? "paper-fly" : ""}
+              className={flying ? "paper-fly" : "panel-in"}
               onAnimationEnd={() => { if (flying) { setPaper(null); setFlying(false); complete(); } }}
               style={{ background: "#fff", borderRadius: "var(--opd-radius)", border: "var(--opd-border)", boxShadow: "var(--opd-shadow-panel)", maxWidth: 480, width: "90%", maxHeight: "86vh", overflow: "hidden", display: "flex", flexDirection: "column" }}
             >
