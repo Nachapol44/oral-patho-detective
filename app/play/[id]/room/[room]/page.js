@@ -20,7 +20,6 @@ import CoinCounter from "@/components/game/CoinCounter";
 import { cfgWith, addPoints } from "@/lib/score";
 import AwayWatch from "@/components/game/AwayWatch";
 import BlockBack from "@/components/game/BlockBack";
-import { hasPatient } from "@/components/game/PatientBust";
 import PatientEntrance from "@/components/game/PatientEntrance";
 import SceneLife from "@/components/game/SceneLife";
 
@@ -138,7 +137,7 @@ export default function Room() {
       const d = sessionStorage.getItem(`opd:${id}:done`); const dn = d ? JSON.parse(d) : {}; setDone(dn);
       const hasDeadline = !!sessionStorage.getItem(`opd:${id}:deadline`);
       if (hasDeadline) setStarted(true);
-      else if (room === "clinical" && !dn.clinical) { if (hasPatient(id)) setEntering(true); else setIntro(true); } // first entry → (patient walks in →) time-limit splash
+      else if (room === "clinical" && !dn.clinical) setIntro(true); // first entry → time-limit splash (patient walk-in greeting turned off; PatientEntrance kept for later)
       setPoints(Number(sessionStorage.getItem(`opd:${id}:points`)) || 0);
     } catch {}
   }, [id, room]);
