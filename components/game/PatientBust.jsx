@@ -55,17 +55,17 @@ export function PatientReaction({ id, reaction, size = "clamp(86px, 13vw, 132px)
     <div className="pp-react" style={{ position: "fixed", right: 22, bottom: 22, zIndex: 65, display: "flex", alignItems: "flex-end", gap: 10, pointerEvents: "none", ...style }}>
       {reaction.say && (
         <div key={reaction.say} className="opd-read" style={{
-          position: "relative", marginBottom: "calc(" + size + " * 0.55)", maxWidth: 200, background: "var(--opd-surface)",
-          border: "var(--opd-border)", borderRadius: "16px 16px 4px 16px", padding: "9px 13px",
+          position: "relative", marginBottom: "calc(" + size + " * 0.55)", maxWidth: 200, background: "#fff",
+          border: "2px solid var(--opd-line)", borderRadius: "16px 16px 4px 16px", padding: "9px 13px",
           fontFamily: "var(--opd-font-read)", fontSize: 16, lineHeight: 1.4, color: "var(--opd-ink)",
-          boxShadow: "var(--opd-shadow-panel)", animation: "opd-pop .22s ease-out both",
+          boxShadow: "0 8px 20px rgba(var(--opd-shadow),.22)", animation: "opd-pop .22s ease-out both",
         }}>
           {reaction.say}
         </div>
       )}
       <div style={{
         position: "relative", width: size, aspectRatio: "1", borderRadius: "50%", overflow: "hidden", flex: "none",
-        background: "linear-gradient(180deg,var(--opd-sky),#cfe6f7)", border: "3px solid #fff", boxShadow: "0 0 0 2.5px var(--opd-outline), var(--opd-shadow-panel)",
+        background: "linear-gradient(180deg,#eaf4ff,#cfe6f7)", border: "3px solid #fff", boxShadow: "0 10px 24px rgba(var(--opd-shadow),.32)",
       }}>
         <PatientBust id={id} mood={reaction.mood} pose={reaction.pose} zoom={1.35} top="6%" />
       </div>

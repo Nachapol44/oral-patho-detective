@@ -108,7 +108,7 @@ export default function PatientEntrance({ id, onDone, contained = false }) {
     <div ref={ref} className="opd" onClick={finish} role="button" aria-label="Skip intro"
       style={{ position: contained ? "absolute" : "fixed", inset: 0, zIndex: contained ? 1 : 1050, overflow: "hidden", cursor: "pointer", opacity: closing ? 0 : 1, transition: "opacity .45s ease", pointerEvents: closing ? "none" : undefined }}>
       <div className="room-bg" style={bg ? { backgroundImage: `url("${bg}")`, animation: "opd-fade .3s ease both" } : undefined} />
-      {!bg && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--opd-accent-text)", fontSize: 15, fontWeight: 700 }}>Loading<span className="loader-dots" /></div>}
+      {!bg && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--opd-purple-d)", fontSize: 15 }}>Loading<span className="loader-dots" /></div>}
 
       {st && bg && (
         <div className="pe-rise" style={{ position: "absolute", left: st.left, top: st.top, width: st.w, height: st.h, "--from": `${st.from}px`, animationDuration: `${RISE_MS}ms` }}>
@@ -117,19 +117,19 @@ export default function PatientEntrance({ id, onDone, contained = false }) {
       )}
       {st && bg && phase === "greet" && (
         <div className="opd-read" style={{
-          position: "absolute", width: "max-content", ...st.bubble, background: "var(--opd-surface)",
+          position: "absolute", width: "max-content", ...st.bubble, background: "#fff",
           boxSizing: "border-box", overflowWrap: "break-word",
-          border: "var(--opd-border)", padding: "0.6em 0.9em",
+          border: "2.5px solid var(--opd-line)", padding: "0.6em 0.9em",
           fontFamily: "var(--opd-font-read)", fontSize: st.font, fontWeight: 600, lineHeight: 1.4, color: "var(--opd-ink)",
-          boxShadow: "var(--opd-shadow-panel)", animation: "opd-pop .25s ease-out both",
+          boxShadow: "0 10px 24px rgba(var(--opd-shadow),.25)", animation: "opd-pop .25s ease-out both",
         }}>
           {LINE}
         </div>
       )}
 
-      <button className="opd-press" onClick={(e) => { e.stopPropagation(); finish(); }}
-        style={{ position: "absolute", right: 22, bottom: 22, minHeight: 44, padding: "9px 18px", color: "var(--opd-accent-text)", fontSize: 16, fontWeight: 700, fontFamily: "inherit" }}>
-        Skip <span className="chev">▸</span>
+      <button className="opd-btn btn-2" onClick={(e) => { e.stopPropagation(); finish(); }}
+        style={{ position: "absolute", right: 22, bottom: 22, width: "auto", minHeight: 44, padding: "9px 18px", color: "var(--opd-purple-d)", fontSize: 16 }}>
+        Skip ▸
       </button>
     </div>
   );
