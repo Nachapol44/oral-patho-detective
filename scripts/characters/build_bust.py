@@ -189,6 +189,10 @@ def build(case, src_dir, root, preview=None):
     out = os.path.join(root, "public", "characters", f"case{case}", "puppet")
     os.makedirs(out, exist_ok=True)
     boxes = {}
+    # no crop shows more than ~1.1 frame widths below the head top (polaroid 4:5 at zoom 1.1,
+    # round crops at zoom 1.35 x headFit): drop the shirt below 1.3 widths, it is never seen
+    y_max = int(frame[1] + 1.3 * frame[2])
+    body[y_max:, :, 3] = 0
     for name, arr in (("body", body), ("head", head)):
         m = arr[..., 3] > 0
         ys, xs = np.nonzero(m)
