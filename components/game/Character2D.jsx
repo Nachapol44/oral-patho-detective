@@ -9,7 +9,7 @@
 // pose : "idle" | "wave" | "nod" | "cheer" | "think" | "walk"   (same names as the 3D model)
 // mood : "calm" | "happy" | "worried" | "surprised" | "sad" | "angry" | "blink"
 // Calm blinks by itself every few seconds (not with reduced motion).
-// Bust puppets (cases 2+, cut from the head-and-shoulders portrait) have only body + head:
+// Bust puppets (cut from a head-and-shoulders portrait, see lib/characters.js) have only body + head:
 // layers a puppet doesn't have are skipped, so the arm / leg keyframes simply have nothing to move.
 
 import { useEffect, useState } from "react";
