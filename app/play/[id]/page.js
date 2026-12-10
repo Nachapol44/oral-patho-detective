@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { clearRun } from "@/lib/run";
+import { dropCase } from "@/lib/caseCache";
 import { useAuth } from "@/context/AuthContext";
 
 export default function Interphase() {
@@ -20,7 +21,7 @@ export default function Interphase() {
 
   // fresh start each time a case is launched (also clears the legit-entry marker)
   // (+ the last run's kept summary, so the new run's diagnosis page starts fresh)
-  useEffect(() => { clearRun(id); try { sessionStorage.removeItem(`opd:${id}:report`); } catch {} }, [id]);
+  useEffect(() => { clearRun(id); dropCase(id); try { sessionStorage.removeItem(`opd:${id}:report`); } catch {} }, [id]);
 
   // gate: only the first case, or one whose previous case has been played, may be entered
   useEffect(() => {

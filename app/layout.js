@@ -15,10 +15,10 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }) {
-  // main background = image/background/main.png from Supabase storage (public bucket)
-  // set as a CSS custom property on <html> (inherits everywhere; no <head> text node → no hydration mismatch)
-  const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const mainBg = sbUrl ? `${sbUrl}/storage/v1/object/public/image/background/main.png` : null;
+  // main background = public/bg/main.webp: storage image/background/main.png with the test-tube rack
+  // painted out, 80 KB instead of 1.9 MB and served from the Vercel CDN (no Supabase egress).
+  // Set as a CSS custom property on <html> (inherits everywhere; no <head> text node → no hydration mismatch)
+  const mainBg = "/bg/main.webp";
   return (
     <html lang="en" style={mainBg ? { "--opd-bg": `url("${mainBg}")` } : undefined}>
       <body className="opd opd-app m-0 p-0 overflow-x-hidden">

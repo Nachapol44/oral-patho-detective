@@ -14,7 +14,8 @@ const norm = (s) => String(s || "").trim().toLowerCase();
 const anchorOf = (b) => ({ x: b.ax != null ? b.ax : b.x || 0, y: b.ay != null ? b.ay : b.y || 0 });
 const boxOf = (b) => ({ x: b.bx != null ? b.bx : b.x || 0, y: b.by != null ? b.by : b.y || 0 });
 
-export default function HistoMatchOverlay({ open, id, image, data, isTutorial = false, boxPts = 0, onPoints, onContinue, onChange }) {
+// onAnswer(isCorrect): fires when a term is dropped on a box (right or wrong), e.g. the patient reacts
+export default function HistoMatchOverlay({ open, id, image, data, isTutorial = false, boxPts = 0, onPoints, onContinue, onChange, onAnswer }) {
   const boxes = data && Array.isArray(data.boxes) ? data.boxes : [];
   const boxRefs = useRef([]);
   const dragRef = useRef(null);              // active chip while dragging
@@ -88,10 +89,11 @@ export default function HistoMatchOverlay({ open, id, image, data, isTutorial = 
       setSolved((s) => ({ ...s, [hit]: chip.text }));
       setPool((p) => p.filter((c) => c.key !== chip.key));
       try { const v = (Number(sessionStorage.getItem(`opd:${id}:points`)) || 0) + boxPts; sessionStorage.setItem(`opd:${id}:points`, String(v)); if (onPoints) onPoints(v); } catch {}
+      if (onAnswer) onAnswer(true);
       return;
     }
     // wrong (or dropped on nothing) → shake the box (if any) and bounce the chip back
-    if (hit >= 0) { setWrong(hit); setTimeout(() => setWrong((w) => (w === hit ? null : w)), 480); }
+    if (hit >= 0) { setWrong(hit); setTimeout(() => setWrong((w) => (w === hit ? null : w)), 480); if (onAnswer) onAnswer(false); }
     setDrag({ ...chip, x: startRef.current.x, y: startRef.current.y, returning: true });
     setTimeout(() => setDrag(null), 200);
   }
