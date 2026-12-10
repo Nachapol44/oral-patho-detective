@@ -507,7 +507,7 @@ export default function Diagnosis() {
           {/* the patient's verdict on your diagnosis */}
           {hasPatient(id) && (
             <div style={{ position: "relative", width: 124, aspectRatio: "1", margin: "-6px auto 12px", borderRadius: "50%", overflow: "hidden", background: "linear-gradient(180deg,#eaf4ff,#cfe6f7)", border: "3px solid #fff", boxShadow: "0 10px 24px rgba(var(--opd-shadow),.28)", animation: "opd-pop .4s ease-out both" }}>
-              <PatientBust id={id} mood={dxCorrect ? "happy" : "sad"} pose={dxCorrect ? "cheer" : "idle"} zoom={1.35} top="10%" />
+              <PatientBust id={id} mood={dxCorrect ? "happy" : "sad"} pose={dxCorrect ? "cheer" : "idle"} zoom={1.35} top="10%" head />
             </div>
           )}
           <div style={{ fontSize: 14, letterSpacing: 1.5, color: result.timedOut ? "#c4245a" : "var(--opd-purple)" }}>{result.timedOut ? "TIME'S UP" : "CASE COMPLETE"}</div>

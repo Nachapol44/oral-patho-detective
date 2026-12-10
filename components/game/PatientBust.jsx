@@ -14,8 +14,11 @@ import Character2D from "./Character2D";
 
 export const hasPatient = (id) => !!CHARACTERS[Number(id)]?.puppet;
 
-export function PatientBust({ id, mood = "calm", pose = "idle", zoom = 1.1, top = "4%" }) {
+// head : a round head-and-shoulders crop (corner avatar, report). Bust puppets have longer,
+//        adult heads than case 1's chibi, so they zoom out by their headFit there.
+export function PatientBust({ id, mood = "calm", pose = "idle", zoom = 1.1, top = "4%", head = false }) {
   if (!hasPatient(id)) return null;
+  if (head) zoom *= CHARACTERS[Number(id)].puppet.headFit || 1;
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
       <Character2D
@@ -67,7 +70,7 @@ export function PatientReaction({ id, reaction, size = "clamp(86px, 13vw, 132px)
         position: "relative", width: size, aspectRatio: "1", borderRadius: "50%", overflow: "hidden", flex: "none",
         background: "linear-gradient(180deg,#eaf4ff,#cfe6f7)", border: "3px solid #fff", boxShadow: "0 10px 24px rgba(var(--opd-shadow),.32)",
       }}>
-        <PatientBust id={id} mood={reaction.mood} pose={reaction.pose} zoom={1.35} top="6%" />
+        <PatientBust id={id} mood={reaction.mood} pose={reaction.pose} zoom={1.35} top="6%" head />
       </div>
     </div>
   );

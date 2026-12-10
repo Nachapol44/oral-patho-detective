@@ -58,8 +58,10 @@ const MOTES = [
   [75, 60, 0.6, 8, -5], [55, 20, 0.7, 13, -8], [15, 60, 1, 10, -4], [85, 45, 0.8, 9, -7],
 ];
 
-export default function SceneLife({ id, room = "clinic", mood = "worried" }) {
+export default function SceneLife({ id, room = "clinic", mood: want = "worried" }) {
   const sc = sceneFor(id, room);
+  // scenes made for cases 2+ only carry the moods the room shows (worried / calm / happy)
+  const mood = !sc || sc.moods.includes(want) ? want : "worried";
   const ref = useRef(null);
   const [W, H] = sc ? sc.size : [1, 1];
   const box = useCover(ref, W, H);
@@ -120,10 +122,11 @@ export default function SceneLife({ id, room = "clinic", mood = "worried" }) {
       {/* the painted patient: clean plate + current expression */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="scene-img" src={`${sc.src}/plate.webp`} alt="" style={rect(sc.plate)} />
-      {used.map((m) => [m, `${m}_blink`]).flat().map((name) => {
+      {/* happy never blinks (its eyes are already closed), so it has no blink frame */}
+      {used.map((m) => (m === "happy" ? [m] : [m, `${m}_blink`])).flat().map((name) => {
         const isBlink = name.endsWith("_blink");
         const base = name.replace("_blink", "");
-        const on = shown(base) && (isBlink ? blink : !blink);
+        const on = shown(base) && (isBlink ? blink : !blink || base === "happy");
         return (
           // eslint-disable-next-line @next/next/no-img-element
           <img key={name} className="scene-img scene-face" src={`${sc.src}/face_${name}.webp`} alt=""

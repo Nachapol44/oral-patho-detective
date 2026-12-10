@@ -9,6 +9,8 @@
 // pose : "idle" | "wave" | "nod" | "cheer" | "think" | "walk"   (same names as the 3D model)
 // mood : "calm" | "happy" | "worried" | "surprised" | "sad" | "angry" | "blink"
 // Calm blinks by itself every few seconds (not with reduced motion).
+// Bust puppets (cases 2+, cut from the head-and-shoulders portrait) have only body + head:
+// layers a puppet doesn't have are skipped, so the arm / leg keyframes simply have nothing to move.
 
 import { useEffect, useState } from "react";
 import { CHARACTERS } from "@/lib/characters";
@@ -46,14 +48,16 @@ function useBlink(enabled) {
 export default function Character2D({ character = 1, pose = "idle", mood, height = 340, width, animate = true, style, className = "" }) {
   const c = CHARACTERS[character] || CHARACTERS[1];
   const p = c.puppet;
-  const face = mood || c.mood || "calm";
+  // a mood this puppet has no face for falls back to calm (bust puppets only ship the moods the game shows)
+  const want = mood || c.mood || "calm";
+  const face = p?.face?.moods?.includes(want) ? want : "calm";
   const blink = useBlink(animate && face === "calm");
   if (!p) return null;
 
   const { frame, layers: L, pivots: P } = p;
   const [fx, fy, fw, fh] = frame;
   const shown = blink ? "blink" : face;
-  const img = (name, extra = {}) => (
+  const img = (name, extra = {}) => L[name] && (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       key={name}
@@ -95,14 +99,14 @@ export default function Character2D({ character = 1, pose = "idle", mood, height
             />
           ))}
           {face === "worried" && (
-            <svg className="pp pp-sweat" viewBox="0 0 20 28" style={at(392, 212, 26, 36)}>
+            <svg className="pp pp-sweat" viewBox="0 0 20 28" style={at(...(p.sweat || [392, 212, 26, 36]))}>
               <path d="M10 1 C 14 9, 19 14, 19 19 a9 9 0 0 1 -18 0 C 1 14, 6 9, 10 1 Z" fill="#9ed4f2" stroke="#2a2e3a" strokeWidth="1.6" />
               <ellipse cx="7" cy="18" rx="2" ry="3" fill="#fff" opacity=".8" />
             </svg>
           )}
         </div>
         {pose === "think" && (
-          <svg className="pp pp-thought" viewBox="0 0 60 40" style={at(640, 70, 120, 80)}>
+          <svg className="pp pp-thought" viewBox="0 0 60 40" style={at(...(p.thought || [640, 70, 120, 80]))}>
             {[[10, 32, 4], [22, 22, 6], [42, 12, 10]].map(([x, y, r]) => (
               <circle key={x} cx={x} cy={y} r={r} fill="#fff" stroke="#2a2e3a" strokeWidth="1.6" />
             ))}
