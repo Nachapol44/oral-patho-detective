@@ -21,6 +21,17 @@ BUST = {
             reink={"darken": 0.55, "thicken": 0.6, "contour": 3.0}),
 }
 
+# full-body A-pose art (generated from each portrait, 1080x1080 on white) -> build_apose.py
+APOSE = {
+    2: dict(eyes=[(487, 252), (588, 252)], hair_rgb=(62, 59, 56), hair_tol=45, hair_drop=2.3,
+            brow_tilt=14, mouth_keep={"worried": True},
+            extra_boxes={"tears": (-0.75, 0.08, 0.75, 0.42)}, extras={"worried": ["tears"], "sad": ["tears"]}),
+    3: dict(eyes=[(487, 254), (584, 255)], hair_rgb=(62, 56, 53), hair_tol=45, brow_tilt=12),
+    4: dict(eyes=[(481, 273), (581, 273)], hair_rgb=(58, 50, 46), hair_tol=45, brow_tilt=0),
+    5: dict(eyes=[(478, 267), (578, 267)], seed=(528, 252), hair_rgb=[(100, 88, 80), (68, 56, 48)], hair_tol=45, hair_drop=1.5,
+            brow_tilt=0, mouth_keep={"calm": True}),
+}
+
 # clinic rooms (background pixels). The painted patients of 2-4 are worried (their mouth and
 # tears are kept for "worried"); 5-7 smile (their mouth is kept for "calm").
 SCENE = {
