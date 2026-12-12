@@ -18,7 +18,14 @@ body {
   color: var(--ink);
   font-family: "IBM Plex Sans", "IBM Plex Sans Thai", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%; /* iPad landscape: Safari must not inflate text */
+  -webkit-tap-highlight-color: transparent; /* no grey flash on every tap */
 }
+
+/* iPad touch: no double-tap zoom / 300ms delay on controls, and no
+   "Save image" callout when a finger rests on game art while dragging */
+button, a, [role="button"], input, select, textarea, label { touch-action: manipulation; }
+img { -webkit-touch-callout: none; -webkit-user-drag: none; }
 
 * {
   scrollbar-width: thin;

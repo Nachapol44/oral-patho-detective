@@ -192,6 +192,7 @@ export default function CrosswordPuzzle({ data, solvedInit = [], onWordSolved, o
                     onClick={() => onClickCell(key)}
                     inputMode="text"
                     autoCapitalize="characters"
+                    autoComplete="off" autoCorrect="off" spellCheck={false}
                     aria-label={`cell ${r},${c}`}
                     style={{
                       width: cellPx, height: cellPx, textAlign: "center", textTransform: "uppercase",

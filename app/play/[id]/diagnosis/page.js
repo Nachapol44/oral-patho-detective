@@ -454,6 +454,7 @@ export default function Diagnosis() {
                   onChange={(e) => setAnswer(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && !dxChecked && submitDx()}
                   placeholder="Type your diagnosis…"
+                  autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"
                   style={{ marginBottom: 16 }}
                 />
 
