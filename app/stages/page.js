@@ -6,6 +6,8 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import LoadingScreen from "@/components/ui/LoadingScreen";
+import CaseLeaderboard from "@/components/ui/CaseLeaderboard";
+import ModalUI, { modalBtn as mBtn } from "@/components/ui/Modal";
 
 // score → stars
 function starsFromScore(score) {
@@ -76,6 +78,7 @@ export default function Stages() {
   const [scores, setScores] = useState({}); // { case_id: bestScore }
   const [ranks, setRanks] = useState({});   // { case_id: myRankForThatCase }
   const [played, setPlayed] = useState(new Set()); // case_ids with a progress record
+  const [lbCase, setLbCase] = useState(null); // case whose ranking popup is open (stays on this page)
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -229,17 +232,23 @@ export default function Stages() {
                   <div style={{ cursor: "not-allowed" }}>{node}</div>
                 )}
                 {unlocked && (
-                  <Link href={`/leaderboard?case=${c.id}`} title="Case leaderboard"
-                    className="opd-press" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: 14, color: "var(--opd-accent-text)", padding: "5px 14px 5px 12px" }}>
+                  <button type="button" onClick={() => setLbCase(c)} title="Case leaderboard"
+                    className="opd-press" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: 14, color: "var(--opd-accent-text)", padding: "5px 14px 5px 12px", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
                     Ranking<span className="chev" aria-hidden>▸</span>
-                  </Link>
+                  </button>
                 )}
               </div>
             );
           })}
         </div>
       )}
+
+      {/* per-case ranking popup over the stage map (same popup as the case report) */}
+      <ModalUI open={!!lbCase} onClose={() => setLbCase(null)} title={`${lbCase?.name || "Case"} — Ranking`} size="md"
+        footer={<button style={mBtn.primary} onClick={() => setLbCase(null)}>Close</button>}>
+        {lbCase && <CaseLeaderboard caseId={lbCase.id} meId={user.id} meEmailPrefix={user.email ? user.email.split("@")[0] : null} />}
+      </ModalUI>
     </main>
   );
 }
