@@ -195,7 +195,7 @@ export default function Stages() {
 
             const node = (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: 130 }}>
-                <div className={"opd-stage" + (!unlocked ? " locked" : played.has(c.id) ? " done" : c.id === currentId ? " current" : "")}>
+                <div className={"opd-stage" + (!unlocked ? " locked" : played.has(c.id) ? ` done-${Math.max(1, starsFromScore(scores[c.id]))}` : c.id === currentId ? " current" : "")}>
                   {unlocked ? i + 1 : <LockIcon />}
                 </div>
                 <Stars n={unlocked ? starsFromScore(scores[c.id]) : 0} />
