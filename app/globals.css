@@ -845,6 +845,21 @@ img { -webkit-touch-callout: none; -webkit-user-drag: none; }
 .clinic-name.locked { color: var(--opd-muted); }
 
 /* current stage to play — filled purple + pulsing glow */
+/* finished stage: mint fill + a check badge, so done vs not-yet is clear at a glance */
+.opd-stage.done {
+  position: relative;
+  background: linear-gradient(180deg, #4fdc95, var(--opd-mint));
+  color: #fff; border-color: #fff;
+  box-shadow: 0 8px 0 #bfeed6, 0 14px 28px rgba(37, 200, 120, 0.3);
+}
+.opd-stage.done:hover { border-color: #fff; box-shadow: 0 12px 0 #bfeed6, 0 22px 40px rgba(37, 200, 120, 0.4); }
+.opd-stage.done::after {
+  content: "✓"; position: absolute; top: -4px; right: -4px;
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--opd-mint); background: #fff;
+  border: 3px solid var(--opd-mint); box-shadow: 0 3px 8px rgba(37, 200, 120, 0.35);
+}
 .opd-stage.current {
   background: linear-gradient(180deg, var(--opd-purple-l), var(--opd-purple));
   color: #fff;
