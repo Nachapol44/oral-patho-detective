@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import Avatar from "@/components/ui/Avatar";
+import MyRankBar from "@/components/ui/MyRankBar";
 
 const MEDAL = {
   1: { bg: "linear-gradient(135deg,#f6c64b,#e08a00)", ring: "#e08a00" },
@@ -13,6 +14,7 @@ const MEDAL = {
 // Per-case ranking list (used inside the report popup).
 export default function CaseLeaderboard({ caseId, meId, meEmailPrefix }) {
   const [rows, setRows] = useState(null);
+  const [me, setMe] = useState(null); // my pinned row: { rank|null, score, name, avatar, staff }
 
   useEffect(() => {
     let alive = true;
@@ -37,16 +39,28 @@ export default function CaseLeaderboard({ caseId, meId, meEmailPrefix }) {
         avatar: avatarMap[uid] || null,
       }));
       list.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-      if (alive) setRows(list);
+      // my own best (staff included), placed against the students on the board
+      let myBest = null;
+      (prog || []).forEach((r) => { if (r.user_id === meId) myBest = Math.max(myBest ?? 0, Number(r.score) || 0); });
+      const mine = {
+        rank: myBest == null ? null : list.filter((r) => r.score > myBest).length + 1,
+        score: myBest,
+        name: nameMap[meId] || meEmailPrefix || "You",
+        avatar: avatarMap[meId] || null,
+        staff: blocked.has(meId),
+      };
+      if (alive) { setRows(list); setMe(mine); }
     })();
     return () => { alive = false; };
   }, [caseId, meId, meEmailPrefix]);
 
   if (rows === null) return <div style={{ padding: 24, textAlign: "center", color: "#9a8aa6" }}>Loading…</div>;
-  if (rows.length === 0) return <div style={{ padding: 24, textAlign: "center", color: "#6d6577" }}>No scores for this case yet.</div>;
+  const pinned = me && <MyRankBar compact rank={me.rank} name={me.name} avatar={me.avatar} value={me.score} staff={me.staff} />;
+  if (rows.length === 0) return <div><div style={{ padding: 24, textAlign: "center", color: "#6d6577" }}>No scores for this case yet.</div>{pinned}</div>;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 9, maxHeight: "58vh", overflowY: "auto", padding: "2px" }}>
+    <div style={{ display: "flex", flexDirection: "column" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 9, maxHeight: "46vh", overflowY: "auto", padding: "2px" }}>
       {rows.map((r, i) => {
         const rank = i + 1;
         const medal = MEDAL[rank];
@@ -62,6 +76,8 @@ export default function CaseLeaderboard({ caseId, meId, meEmailPrefix }) {
           </div>
         );
       })}
+    </div>
+    {pinned}
     </div>
   );
 }

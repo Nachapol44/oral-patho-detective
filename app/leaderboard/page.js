@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import Avatar from "@/components/ui/Avatar";
+import MyRankBar from "@/components/ui/MyRankBar";
 
 const PAGE = 10;
 
@@ -25,6 +26,7 @@ function LeaderboardInner() {
   const params = useSearchParams();
   const caseId = params.get("case");
   const [rows, setRows] = useState(null);
+  const [me, setMe] = useState(null); // my pinned row under the list
   const [caseName, setCaseName] = useState("");
   const [visible, setVisible] = useState(PAGE);
   const [refreshing, setRefreshing] = useState(false);
@@ -84,6 +86,19 @@ function LeaderboardInner() {
       avatar: avatarMap[uid] || null,
     }));
     list.sort((x, y) => y.total - x.total || x.name.localeCompare(y.name));
+    // pinned "your rank": my place on the board, or (staff / not listed) where my score would land
+    const a = agg[user.id];
+    const idx = list.findIndex((r) => r.uid === user.id);
+    const myTotal = a?.total || 0;
+    setMe({
+      rank: !a ? null : idx >= 0 ? idx + 1 : list.filter((r) => r.total > myTotal).length + 1,
+      total: myTotal,
+      avg: a?.count ? Math.round(a.total / a.count) : 0,
+      time: caseId ? (a?.bestTime ?? null) : (a?.time || null),
+      name: nameMap[user.id] || emailPrefix || "You",
+      avatar: avatarMap[user.id] || null,
+      staff: blocked.has(user.id),
+    });
     setRows(list);
     setRefreshing(false);
   }, [user, caseId]);
@@ -127,7 +142,7 @@ function LeaderboardInner() {
           </div>
         ) : (
           // scrollable list area
-          <div style={{ maxHeight: "calc(100vh - 250px)", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, paddingBottom: 6 }}>
+          <div style={{ maxHeight: "calc(100vh - 360px)", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, paddingBottom: 6 }}>
             {shown.map((r, i) => {
               const rank = i + 1;
               const medal = MEDAL[rank];
@@ -160,6 +175,12 @@ function LeaderboardInner() {
               );
             })}
           </div>
+        )}
+
+        {/* pinned "your rank" bar — always visible under the list */}
+        {me && (
+          <MyRankBar rank={me.rank} name={me.name} avatar={me.avatar} value={me.total} staff={me.staff}
+            extra={[...(!caseId ? [{ width: 56, text: String(me.avg), size: 16 }] : []), { width: 64, text: fmtT(me.time) }]} />
         )}
 
         {/* footer: show more + a centered refresh button (kept clear of the rows) */}
