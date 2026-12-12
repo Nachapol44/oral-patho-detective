@@ -233,7 +233,7 @@ export default function Stages() {
                 )}
                 {unlocked && (
                   <button type="button" onClick={() => setLbCase(c)} title="Case leaderboard"
-                    className="opd-press" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: 14, color: "var(--opd-accent-text)", padding: "5px 14px 5px 12px", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}>
+                    className="opd-press" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: 14, color: "var(--opd-accent-text)", padding: "5px 14px 5px 12px", fontFamily: "inherit" }}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /><path d="M9 18h6M10 20h4M12 13v5" /></svg>
                     Ranking<span className="chev" aria-hidden>▸</span>
                   </button>
