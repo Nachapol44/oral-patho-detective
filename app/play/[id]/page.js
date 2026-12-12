@@ -37,7 +37,7 @@ export default function Interphase() {
       if (!alive || !caseRows) return;
       const idx = caseRows.findIndex((c) => String(c.id) === String(id));
       if (idx === -1) { router.replace("/stages"); return; } // not found or unpublished
-      // no fixed order: any published case may be played (the tutorial gate lives on /stages)
+      // no fixed order and no tutorial requirement: any published case may be played
       try { sessionStorage.setItem(`opd:${id}:no`, String(idx + 1)); } catch {} // stage number shown to players (1..n in play order)
       try { sessionStorage.setItem(`opd:${id}:play`, "1"); } catch {}
       setUnlocked(true);
