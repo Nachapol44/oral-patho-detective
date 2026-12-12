@@ -23,7 +23,7 @@ export default function Interphase() {
   // (+ the last run's kept summary, so the new run's diagnosis page starts fresh)
   useEffect(() => { clearRun(id); dropCase(id); try { sessionStorage.removeItem(`opd:${id}:report`); } catch {} }, [id]);
 
-  // gate: only the first case, or one whose previous case has been played, may be entered
+  // gate: the case must exist and be published (any order)
   useEffect(() => {
     if (loading || !user) return;
     let alive = true;
@@ -37,12 +37,8 @@ export default function Interphase() {
       if (!alive || !caseRows) return;
       const idx = caseRows.findIndex((c) => String(c.id) === String(id));
       if (idx === -1) { router.replace("/stages"); return; } // not found or unpublished
-      if (idx > 0) {
-        const prevId = caseRows[idx - 1].id;
-        const { data: prog } = await supabase.from("student_progress").select("case_id").eq("user_id", user.id).eq("case_id", prevId).limit(1);
-        if (!alive) return;
-        if (!prog || prog.length === 0) { setUnlocked(false); router.replace("/stages"); return; }
-      }
+      // no fixed order: any published case may be played (the tutorial gate lives on /stages)
+      try { sessionStorage.setItem(`opd:${id}:no`, String(idx + 1)); } catch {} // stage number shown to players (1..n in play order)
       try { sessionStorage.setItem(`opd:${id}:play`, "1"); } catch {}
       setUnlocked(true);
     })();

@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+// random display order for each question's choices (Fisher–Yates on the indexes).
+// The answer stays an index into the ORIGINAL choices, so scoring is unchanged.
+function shuffledOrder(n) {
+  const a = Array.from({ length: n }, (_, k) => k);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
 
 // MCQ card. questions: [{ q, choices[], answer }]
 // inline=false → centered overlay (home bg). inline=true → just the card (embed in a page).
@@ -13,6 +21,12 @@ export default function Quiz({ questions, onDone, onProgress, onCorrect, onAnswe
 
   const q = questions[qi];
   const isLast = qi >= questions.length - 1;
+
+  // shuffle once per quiz (keyed on the content, so a re-render never reshuffles mid-question)
+  const sig = JSON.stringify(questions.map((x) => x.choices?.length || 0));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const orders = useMemo(() => questions.map((x) => shuffledOrder(x.choices?.length || 0)), [sig]);
+  const order = orders[qi] || (q?.choices || []).map((_, k) => k);
 
   // report live progress (answered/correct/total) to the quest tracker
   useEffect(() => {
@@ -56,7 +70,8 @@ export default function Quiz({ questions, onDone, onProgress, onCorrect, onAnswe
         <div key={qi} style={{ animation: "quiz-in .3s cubic-bezier(.22,1,.36,1) both" }}>
           <div style={{ fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: compact ? 16.5 : 18, color: "var(--opd-ink)", marginBottom: compact ? 13 : 18, lineHeight: 1.45 }}>{q.q}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: compact ? 8 : 10 }}>
-            {q.choices.map((c, i) => {
+            {order.map((i, pos) => {
+              const c = q.choices[i];
               let st = {};
               if (confirmed) {
                 if (i === q.answer) st = { background: "#e9faf0", borderColor: "#2bd67b", color: "#15803d" };
@@ -70,7 +85,7 @@ export default function Quiz({ questions, onDone, onProgress, onCorrect, onAnswe
               if (hint) st = { ...st, borderColor: "#2bd67b", borderStyle: "dashed", background: "#f0fcf6", animation: "tut-pulse 1.2s ease-out infinite" };
               return (
                 <button key={i} onClick={() => pick(i)} disabled={confirmed}
-                  style={{ position: "relative", textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: compact ? 15 : 16, padding: compact ? "9px 12px" : "12px 14px", borderRadius: compact ? 10 : 12, border: "2px solid var(--opd-line)", background: "#fff", color: "var(--opd-ink)", cursor: confirmed ? "default" : "pointer", transition: "background .15s, border-color .15s, color .15s, transform .1s", animation: `quiz-choice-in .28s ease both`, animationDelay: `${0.04 * i}s`, ...st }}>
+                  style={{ position: "relative", textAlign: "left", fontFamily: "'IBM Plex Sans Thai',sans-serif", fontSize: compact ? 15 : 16, padding: compact ? "9px 12px" : "12px 14px", borderRadius: compact ? 10 : 12, border: "2px solid var(--opd-line)", background: "#fff", color: "var(--opd-ink)", cursor: confirmed ? "default" : "pointer", transition: "background .15s, border-color .15s, color .15s, transform .1s", animation: `quiz-choice-in .28s ease both`, animationDelay: `${0.04 * pos}s`, ...st }}>
                   {c}{confirmed && i === q.answer ? "  ✓" : confirmed && i === picked ? "  ✗" : ""}
                   {hint && <span style={{ position: "absolute", top: "50%", right: 10, transform: "translateY(-50%)", fontSize: 12.5, letterSpacing: 0.5, color: "#fff", background: "#2bd67b", padding: "2px 8px", borderRadius: 20 }}>answer</span>}
                 </button>

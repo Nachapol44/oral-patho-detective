@@ -147,17 +147,8 @@ export default function Stages() {
 
   if (loading || !user || cases === null) return <LoadingScreen />;
 
-  // the stage to play next = first unlocked case not yet played (only once the tutorial is done)
-  let currentId = null;
-  if (tutorialDone) {
-    for (let i = 0; i < cases.length; i++) {
-      const unlocked = i === 0 || played.has(cases[i - 1].id);
-      if (unlocked && !played.has(cases[i].id)) {
-        currentId = cases[i].id;
-        break;
-      }
-    }
-  }
+  // the suggested next stage = first case not yet played (only once the tutorial is done)
+  const currentId = tutorialDone ? (cases.find((c) => !played.has(c.id))?.id ?? null) : null;
 
   return (
     <main className="opd" style={{ minHeight: "100vh", position: "relative" }}>
@@ -220,13 +211,13 @@ export default function Stages() {
           }}
         >
           {cases.map((c, i) => {
-            // locked until the tutorial is done; then: first case OR previous case played
-            const unlocked = tutorialDone && (i === 0 || played.has(cases[i - 1].id));
+            // locked only until the tutorial is done; after that every case is open (no fixed order)
+            const unlocked = tutorialDone;
 
             const node = (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: 130 }}>
                 <div className={"opd-stage" + (!unlocked ? " locked" : c.id === currentId ? " current" : "")}>
-                  {unlocked ? c.id : <LockIcon />}
+                  {unlocked ? i + 1 : <LockIcon />}
                 </div>
                 <Stars n={unlocked ? starsFromScore(scores[c.id]) : 0} />
                 {played.has(c.id) ? (

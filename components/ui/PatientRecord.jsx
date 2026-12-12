@@ -9,6 +9,9 @@ import { PatientBust, hasPatient } from "@/components/game/PatientBust";
 // onClose -> shows the × in the corner (Patient File review)
 export default function PatientRecord({ id, data, history = [], onNext, onClose, cardStyle, highlight }) {
   const photoUrl = supabase.storage.from("image").getPublicUrl(`patient/${id}_patient.png`).data.publicUrl;
+  // players see the stage number (1..n in play order), not the internal case id
+  let caseNo = id;
+  try { caseNo = sessionStorage.getItem(`opd:${id}:no`) || id; } catch {}
   const age = data.patient_age;
   const gender = data.patient_gender;
 
@@ -57,7 +60,7 @@ export default function PatientRecord({ id, data, history = [], onNext, onClose,
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>
             PATIENT RECORD
           </span>
-          <span className="opd-chip" style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: "var(--opd-accent-text)", padding: "2px 10px" }}>CASE #{id}</span>
+          <span className="opd-chip" style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: "var(--opd-accent-text)", padding: "2px 10px" }}>{String(id) === "0" ? "TUTORIAL" : `CASE #${caseNo}`}</span>
         </div>
 
         <div style={{ fontSize: 22, color: "var(--opd-ink)", lineHeight: 1.2, marginBottom: 9 }}>{data.patient_name || "Unknown Patient"}</div>
